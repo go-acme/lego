@@ -7,10 +7,10 @@ type apiResponse struct {
 
 // Zone is a zone.
 type Zone struct {
-	Name   string
-	Type   string
-	Zone   string
-	Status string // is an integer, but cast as string
+	Name   string `json:"name"`
+	Type   string `json:"type"`
+	Zone   string `json:"zone"`
+	Status string `json:"status"` // is an integer, but cast as string
 }
 
 // TXTRecord is a TXT record.
@@ -33,7 +33,7 @@ type UpdateRecord struct {
 }
 
 type SyncProgress struct {
-	Complete bool
-	Updated  int
-	Total    int
+	Complete bool `json:"complete"`
+	Updated  int  `json:"updated"`
+	Total    int  `json:"total"`
 }

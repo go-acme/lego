@@ -52,6 +52,7 @@ func NewClient(authID, subAuthID, authPassword string) (*Client, error) {
 }
 
 // GetZone Get domain name information for a FQDN.
+// https://www.cloudns.net/wiki/article/134/
 func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, authFQDN)
 	if err != nil {
@@ -92,6 +93,7 @@ func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 }
 
 // FindTxtRecord returns the TXT record a zone ID and a FQDN.
+// https://www.cloudns.net/wiki/article/57/
 func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXTRecord, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
@@ -136,6 +138,7 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 }
 
 // ListTxtRecords returns the TXT records a zone ID and a FQDN.
+// https://www.cloudns.net/wiki/article/57/
 func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]TXTRecord, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
@@ -182,6 +185,7 @@ func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]T
 }
 
 // AddTxtRecord adds a TXT record.
+// https://www.cloudns.net/wiki/article/58/
 func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string, ttl int) error {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
@@ -222,6 +226,7 @@ func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string,
 }
 
 // RemoveTxtRecord removes a TXT record.
+// https://www.cloudns.net/wiki/article/59/
 func (c *Client) RemoveTxtRecord(ctx context.Context, recordID int, zoneName string) error {
 	endpoint := c.BaseURL.JoinPath("delete-record.json")
 
@@ -253,6 +258,7 @@ func (c *Client) RemoveTxtRecord(ctx context.Context, recordID int, zoneName str
 }
 
 // GetUpdateStatus gets sync progress of all CloudDNS NS servers.
+// https://www.cloudns.net/wiki/article/53/
 func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncProgress, error) {
 	endpoint := c.BaseURL.JoinPath("update-status.json")
 

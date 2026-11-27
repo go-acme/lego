@@ -22,4 +22,5 @@ lego run --dns cloudns -d '*.example.com' -d example.com
     CLOUDNS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://www.cloudns.net/wiki/article/42/"
+  API = "https://www.cloudns.net/wiki/article/46/"
+  Auth = "https://www.cloudns.net/wiki/article/42/"

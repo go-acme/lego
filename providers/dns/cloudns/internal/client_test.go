@@ -77,13 +77,13 @@ func TestClient_GetZone(t *testing.T) {
 
 	testCases := []struct {
 		desc        string
-		authFQDN    string
+		zoneName    string
 		apiResponse string
 		expected    expected
 	}{
 		{
 			desc:        "zone found",
-			authFQDN:    "_acme-challenge.foo.com.",
+			zoneName:    "foo.com",
 			apiResponse: `{"name": "foo.com", "type": "master"}`,
 			expected: expected{
 				zone: &Zone{
@@ -94,7 +94,7 @@ func TestClient_GetZone(t *testing.T) {
 		},
 		{
 			desc:        "zone not found",
-			authFQDN:    "_acme-challenge.foo.com.",
+			zoneName:    "foo.com",
 			apiResponse: ``,
 			expected: expected{
 				errorMsg: "zone foo.com not found",
@@ -102,7 +102,7 @@ func TestClient_GetZone(t *testing.T) {
 		},
 		{
 			desc:        "invalid json response",
-			authFQDN:    "_acme-challenge.foo.com.",
+			zoneName:    "foo.com",
 			apiResponse: `[{}]`,
 			expected: expected{
 				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type internal.Zone",
@@ -122,7 +122,7 @@ func TestClient_GetZone(t *testing.T) {
 				).
 				Build(t)
 
-			zone, err := client.GetZone(t.Context(), test.authFQDN)
+			zone, err := client.GetZone(t.Context(), test.zoneName)
 
 			if test.expected.errorMsg != "" {
 				require.EqualError(t, err, test.expected.errorMsg)

@@ -8,24 +8,17 @@ import (
 )
 
 // GetZone Get domain name information for a FQDN.
-func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
-	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, authFQDN)
-	if err != nil {
-		return nil, fmt.Errorf("could not find zone: %w", err)
-	}
-
-	authZoneName := dns01.UnFqdn(authZone)
-
-	zone, err := c.getZone(ctx, authZoneName)
+func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
+	zone, err := c.getZone(ctx, zoneName)
 	if err != nil {
 		return nil, err
 	}
 
-	if zone.Name == authZoneName {
+	if zone.Name == zoneName {
 		return zone, nil
 	}
 
-	return nil, fmt.Errorf("zone %s not found", authZoneName)
+	return nil, fmt.Errorf("zone %s not found", zoneName)
 }
 
 // FindTxtRecord returns the TXT record a zone ID and a FQDN.

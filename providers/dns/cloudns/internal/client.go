@@ -90,11 +90,11 @@ func (c *Client) AddRecord(ctx context.Context, rr RecordRequest) error {
 
 // RemoveRecord removes a record.
 // https://www.cloudns.net/wiki/article/59/
-func (c *Client) RemoveRecord(ctx context.Context, recordID int, domainName string) error {
+func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string) error {
 	endpoint := c.BaseURL.JoinPath("delete-record.json")
 
 	q := endpoint.Query()
-	q.Set("domain-name", domainName)
+	q.Set("domain-name", zoneName)
 	q.Set("record-id", strconv.Itoa(recordID))
 	endpoint.RawQuery = q.Encode()
 
@@ -188,11 +188,11 @@ func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[str
 }
 
 // https://www.cloudns.net/wiki/article/134/
-func (c *Client) getZone(ctx context.Context, domainName string) (*Zone, error) {
+func (c *Client) getZone(ctx context.Context, zoneName string) (*Zone, error) {
 	endpoint := c.BaseURL.JoinPath("get-zone-info.json")
 
 	q := endpoint.Query()
-	q.Set("domain-name", domainName)
+	q.Set("domain-name", zoneName)
 	endpoint.RawQuery = q.Encode()
 
 	req, err := c.newRequest(ctx, http.MethodGet, endpoint)

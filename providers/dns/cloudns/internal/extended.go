@@ -25,7 +25,7 @@ func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 		return zone, nil
 	}
 
-	return nil, fmt.Errorf("zone %s not found for authFQDN %s", authZoneName, authFQDN)
+	return nil, fmt.Errorf("zone %s not found", authZoneName)
 }
 
 // FindTxtRecord returns the TXT record a zone ID and a FQDN.

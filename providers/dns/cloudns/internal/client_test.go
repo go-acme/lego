@@ -97,7 +97,7 @@ func TestClient_GetZone(t *testing.T) {
 			authFQDN:    "_acme-challenge.foo.com.",
 			apiResponse: ``,
 			expected: expected{
-				errorMsg: "zone foo.com not found for authFQDN _acme-challenge.foo.com.",
+				errorMsg: "zone foo.com not found",
 			},
 		},
 		{

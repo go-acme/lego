@@ -212,7 +212,7 @@ func (d *DNSProvider) findZone(ctx context.Context, zoneName string) (*internal.
 func (d *DNSProvider) waitNameservers(ctx context.Context, domain string, zone *internal.Zone) error {
 	return wait.Retry(ctx,
 		func() error {
-			syncProgress, err := d.client.GetUpdateStatus(ctx, zone.Name)
+			syncProgress, err := d.client.GetSyncProgress(ctx, zone.Name)
 			if err != nil {
 				return fmt.Errorf("nameserver sync on %s: %w", domain, err)
 			}

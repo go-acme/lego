@@ -51,6 +51,71 @@ func NewClient(authID, subAuthID, authPassword string) (*Client, error) {
 	}, nil
 }
 
+// GetZone gets domain name information.
+// https://www.cloudns.net/wiki/article/134/
+func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
+	endpoint := c.BaseURL.JoinPath("get-zone-info.json")
+
+	q := endpoint.Query()
+	q.Set("domain-name", zoneName)
+	endpoint.RawQuery = q.Encode()
+
+	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	if err != nil {
+		return nil, err
+	}
+
+	rawResult, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	zone := new(Zone)
+
+	if len(rawResult) > 0 {
+		if err = json.Unmarshal(rawResult, zone); err != nil {
+			return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
+		}
+	}
+
+	return zone, nil
+}
+
+// ListRecords lists records.
+// https://www.cloudns.net/wiki/article/57/
+func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
+	endpoint := c.BaseURL.JoinPath("records.json")
+
+	values, err := querystring.Values(filter)
+	if err != nil {
+		return nil, err
+	}
+
+	endpoint.RawQuery = values.Encode()
+
+	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	if err != nil {
+		return nil, err
+	}
+
+	rawResult, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the API returns [] when there is no records.
+	if string(rawResult) == "[]" {
+		return nil, nil
+	}
+
+	var raw map[string]Record
+	if err = json.Unmarshal(rawResult, &raw); err != nil {
+		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
+	}
+
+	return raw, nil
+}
+
 // AddRecord adds a record.
 // https://www.cloudns.net/wiki/article/58/
 func (c *Client) AddRecord(ctx context.Context, rr RecordRequest) error {
@@ -118,71 +183,6 @@ func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string
 	}
 
 	return nil
-}
-
-// ListRecords lists records.
-// https://www.cloudns.net/wiki/article/57/
-func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
-	endpoint := c.BaseURL.JoinPath("records.json")
-
-	values, err := querystring.Values(filter)
-	if err != nil {
-		return nil, err
-	}
-
-	endpoint.RawQuery = values.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
-	if err != nil {
-		return nil, err
-	}
-
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// the API returns [] when there is no records.
-	if string(rawResult) == "[]" {
-		return nil, nil
-	}
-
-	var raw map[string]Record
-	if err = json.Unmarshal(rawResult, &raw); err != nil {
-		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
-	}
-
-	return raw, nil
-}
-
-// GetZone gets domain name information.
-// https://www.cloudns.net/wiki/article/134/
-func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
-	endpoint := c.BaseURL.JoinPath("get-zone-info.json")
-
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	endpoint.RawQuery = q.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
-	if err != nil {
-		return nil, err
-	}
-
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	zone := new(Zone)
-
-	if len(rawResult) > 0 {
-		if err = json.Unmarshal(rawResult, zone); err != nil {
-			return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
-		}
-	}
-
-	return zone, nil
 }
 
 // listUpdateStatus lists update status.

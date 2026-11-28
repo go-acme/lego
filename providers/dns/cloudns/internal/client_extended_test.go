@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestClient_GetUpdateStatus(t *testing.T) {
+func TestClient_GetSyncProgress(t *testing.T) {
 	type expected struct {
 		progress *SyncProgress
 		errorMsg string
@@ -63,7 +63,7 @@ func TestClient_GetUpdateStatus(t *testing.T) {
 				).
 				Build(t)
 
-			syncProgress, err := client.GetUpdateStatus(t.Context(), test.zoneName)
+			syncProgress, err := client.GetSyncProgress(t.Context(), test.zoneName)
 
 			if test.expected.errorMsg != "" {
 				require.EqualError(t, err, test.expected.errorMsg)

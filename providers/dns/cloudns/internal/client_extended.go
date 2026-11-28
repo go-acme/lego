@@ -4,8 +4,8 @@ import (
 	"context"
 )
 
-// GetUpdateStatus gets sync progress of all CloudDNS NS servers.
-func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncProgress, error) {
+// GetSyncProgress gets sync progress of all CloudDNS NS servers.
+func (c *Client) GetSyncProgress(ctx context.Context, zoneName string) (*SyncProgress, error) {
 	statuses, err := c.listUpdateStatus(ctx, zoneName)
 	if err != nil {
 		return nil, err

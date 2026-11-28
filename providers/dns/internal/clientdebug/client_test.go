@@ -161,8 +161,7 @@ func assertDump(t *testing.T, server *httptest.Server, actual *bytes.Buffer, fil
 	require.NoError(t, err)
 
 	// Remove 'Date' because comparing the two dates at second-level precision can lead to inconsistent results.
-	exp, err := regexp.Compile(`(?m)^Date: .*\n?`)
-	require.NoError(t, err)
+	exp := regexp.MustCompile(`(?m)^Date: .*\n?`)
 
 	da := exp.ReplaceAllString(actual.String(), "")
 

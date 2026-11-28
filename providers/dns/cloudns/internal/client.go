@@ -120,9 +120,9 @@ func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string
 	return nil
 }
 
-// ListUpdateStatus lists update status.
+// listUpdateStatus lists update status.
 // https://www.cloudns.net/wiki/article/53/
-func (c *Client) ListUpdateStatus(ctx context.Context, zoneName string) ([]UpdateStatus, error) {
+func (c *Client) listUpdateStatus(ctx context.Context, zoneName string) ([]UpdateStatus, error) {
 	endpoint := c.BaseURL.JoinPath("update-status.json")
 
 	q := endpoint.Query()
@@ -152,9 +152,9 @@ func (c *Client) ListUpdateStatus(ctx context.Context, zoneName string) ([]Updat
 	return statuses, nil
 }
 
-// ListRecords lists records.
+// listRecords lists records.
 // https://www.cloudns.net/wiki/article/57/
-func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
+func (c *Client) listRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
 	endpoint := c.BaseURL.JoinPath("records.json")
 
 	values, err := querystring.Values(filter)

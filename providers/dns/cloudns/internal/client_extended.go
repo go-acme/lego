@@ -34,7 +34,7 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*Rec
 		Type:       "TXT",
 	}
 
-	raw, err := c.ListRecords(ctx, filter)
+	raw, err := c.listRecords(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]R
 		Type:       "TXT",
 	}
 
-	raw, err := c.ListRecords(ctx, filter)
+	raw, err := c.listRecords(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +79,7 @@ func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]R
 
 // GetUpdateStatus gets sync progress of all CloudDNS NS servers.
 func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncProgress, error) {
-	statuses, err := c.ListUpdateStatus(ctx, zoneName)
+	statuses, err := c.listUpdateStatus(ctx, zoneName)
 	if err != nil {
 		return nil, err
 	}

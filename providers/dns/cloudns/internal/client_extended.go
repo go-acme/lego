@@ -3,8 +3,6 @@ package internal
 import (
 	"context"
 	"fmt"
-
-	"github.com/go-acme/lego/v5/challenge/dns01"
 )
 
 // GetZone Get domain name information for a FQDN.
@@ -19,35 +17,6 @@ func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
 	}
 
 	return nil, fmt.Errorf("zone %s not found", zoneName)
-}
-
-// ListTxtRecords returns the TXT records a zone ID and a FQDN.
-func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]Record, error) {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
-	if err != nil {
-		return nil, err
-	}
-
-	filter := RecordsFilter{
-		DomainName: zoneName,
-		Host:       subDomain,
-		Type:       "TXT",
-	}
-
-	raw, err := c.listRecords(ctx, filter)
-	if err != nil {
-		return nil, err
-	}
-
-	var records []Record
-
-	for _, record := range raw {
-		if record.Host == subDomain && record.Type == "TXT" {
-			records = append(records, record)
-		}
-	}
-
-	return records, nil
 }
 
 // GetUpdateStatus gets sync progress of all CloudDNS NS servers.

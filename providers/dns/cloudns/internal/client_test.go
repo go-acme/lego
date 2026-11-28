@@ -301,6 +301,95 @@ func TestClient_RemoveRecord(t *testing.T) {
 	}
 }
 
+func TestClient_ListRecord(t *testing.T) {
+	type expected struct {
+		txtRecords map[string]Record
+		errorMsg   string
+	}
+
+	testCases := []struct {
+		desc        string
+		authFQDN    string
+		zoneName    string
+		apiResponse string
+		expected    expected
+	}{
+		{
+			desc:        "success",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: "records.json",
+			expected: expected{
+				txtRecords: map[string]Record{
+					"181805209": {
+						ID:     181805209,
+						Type:   "TXT",
+						Host:   "_github-challenge",
+						Record: "b66b8324b5",
+						TTL:    300,
+						Status: 1,
+					},
+					"5769228": {
+						ID:     5769228,
+						Type:   "TXT",
+						Host:   "_acme-challenge",
+						Record: "txtTXTtxtTXTtxtTXTtxtTXT",
+						TTL:    3600,
+						Status: 1,
+					},
+				},
+			},
+		},
+		{
+			desc:        "zero records",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: `[]`,
+		},
+		{
+			desc:        "invalid json response",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: `[{}]`,
+			expected: expected{
+				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type map[string]internal.Record",
+			},
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			client := servermock.NewBuilder[*Client](setupClient("")).
+				Route("GET /records.json",
+					ServerResponse(test.apiResponse),
+					servermock.CheckQueryParameter().Strict().
+						With("auth-id", "myAuthID").
+						With("auth-password", "myAuthPassword").
+						With("type", "TXT").
+						With("host", "_acme-challenge").
+						With("domain-name", test.zoneName),
+				).
+				Build(t)
+
+			filter := RecordsFilter{
+				DomainName: test.zoneName,
+				Host:       "_acme-challenge",
+				Type:       "TXT",
+			}
+
+			txtRecords, err := client.ListRecords(t.Context(), filter)
+			// txtRecords, err := client.ListTxtRecords(t.Context(), test.zoneName, test.authFQDN)
+
+			if test.expected.errorMsg != "" {
+				require.EqualError(t, err, test.expected.errorMsg)
+			} else {
+				require.NoError(t, err)
+				assert.Equal(t, test.expected.txtRecords, txtRecords)
+			}
+		})
+	}
+}
+
 func ServerResponse(resp string) http.Handler {
 	if strings.HasSuffix(resp, ".json") {
 		return servermock.ResponseFromFixture(resp)

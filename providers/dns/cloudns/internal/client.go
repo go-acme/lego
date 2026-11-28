@@ -120,9 +120,9 @@ func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string
 	return nil
 }
 
-// listRecords lists records.
+// ListRecords lists records.
 // https://www.cloudns.net/wiki/article/57/
-func (c *Client) listRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
+func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
 	endpoint := c.BaseURL.JoinPath("records.json")
 
 	values, err := querystring.Values(filter)

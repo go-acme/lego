@@ -160,19 +160,28 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
 
-	records, err := d.client.ListTxtRecords(ctx, zone.Name, info.EffectiveFQDN)
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	if err != nil {
+		return err
+	}
+
+	filter := internal.RecordsFilter{
+		DomainName: zone.Name,
+		Host:       subDomain,
+		Type:       "TXT",
+	}
+
+	records, err := d.client.ListRecords(ctx, filter)
 	if err != nil {
 		return fmt.Errorf("cloudns: list records: %w", err)
 	}
 
-	if len(records) == 0 {
-		return nil
-	}
-
-	for _, record := range records {
-		err = d.client.RemoveRecord(ctx, record.ID, zone.Name)
-		if err != nil {
-			return fmt.Errorf("cloudns: remove record: %w", err)
+	for _, r := range records {
+		if r.Host == subDomain && r.Type == "TXT" {
+			err = d.client.RemoveRecord(ctx, r.ID, zone.Name)
+			if err != nil {
+				return fmt.Errorf("cloudns: remove record: %w", err)
+			}
 		}
 	}
 

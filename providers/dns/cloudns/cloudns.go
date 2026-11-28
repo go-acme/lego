@@ -122,7 +122,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
 
 	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
@@ -157,12 +157,12 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 
 	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
 
 	records, err := d.client.ListTxtRecords(ctx, zone.Name, info.EffectiveFQDN)
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: list records: %w", err)
 	}
 
 	if len(records) == 0 {
@@ -172,7 +172,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	for _, record := range records {
 		err = d.client.RemoveRecord(ctx, record.ID, zone.Name)
 		if err != nil {
-			return fmt.Errorf("cloudns: %w", err)
+			return fmt.Errorf("cloudns: remove record: %w", err)
 		}
 	}
 

@@ -164,7 +164,7 @@ func TestClient_AddRecord(t *testing.T) {
 					"record-type":   {"TXT"},
 					"ttl":           {"300"},
 				},
-				errorMsg: "failed to add TXT record: Failed Invalid TTL. Choose from the list of the values we support.",
+				errorMsg: "Failed: Invalid TTL. Choose from the list of the values we support.",
 			},
 		},
 		{
@@ -258,7 +258,7 @@ func TestClient_RemoveRecord(t *testing.T) {
 					"domain-name":   {"foo.com"},
 					"record-id":     {"5769000"},
 				},
-				errorMsg: "failed to remove TXT record: Failed Invalid record-id param.",
+				errorMsg: "Failed: Invalid record-id param.",
 			},
 		},
 		{

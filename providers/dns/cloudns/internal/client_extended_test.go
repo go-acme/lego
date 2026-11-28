@@ -221,11 +221,11 @@ func TestClient_GetUpdateStatus(t *testing.T) {
 			expected: expected{progress: &SyncProgress{Complete: true, Updated: 2, Total: 2}},
 		},
 		{
-			desc:        "record not found",
+			desc:        "status not found",
 			authFQDN:    "_acme-challenge.foo.com.",
 			zoneName:    "test-zone",
 			apiResponse: `[]`,
-			expected:    expected{errorMsg: "no nameservers records returned"},
+			expected:    expected{errorMsg: "no nameservers status returned"},
 		},
 		{
 			desc:        "invalid json response",

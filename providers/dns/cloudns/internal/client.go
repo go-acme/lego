@@ -82,7 +82,7 @@ func (c *Client) AddRecord(ctx context.Context, rr RecordRequest) error {
 	}
 
 	if result.Status != "Success" {
-		return fmt.Errorf("failed to add TXT record: %s %s", result.Status, result.StatusDescription)
+		return fmt.Errorf("%s: %s", result.Status, result.StatusDescription)
 	}
 
 	return nil
@@ -108,13 +108,13 @@ func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string
 		return err
 	}
 
-	resp := apiResponse{}
-	if err = json.Unmarshal(rawResult, &resp); err != nil {
+	result := apiResponse{}
+	if err = json.Unmarshal(rawResult, &result); err != nil {
 		return errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
-	if resp.Status != "Success" {
-		return fmt.Errorf("failed to remove TXT record: %s %s", resp.Status, resp.StatusDescription)
+	if result.Status != "Success" {
+		return fmt.Errorf("%s: %s", result.Status, result.StatusDescription)
 	}
 
 	return nil
@@ -139,9 +139,9 @@ func (c *Client) listUpdateStatus(ctx context.Context, zoneName string) ([]Updat
 		return nil, err
 	}
 
-	// the API returns [] when there is no records.
+	// the API returns [] when there is no status.
 	if string(rawResult) == "[]" {
-		return nil, errors.New("no nameservers records returned")
+		return nil, errors.New("no nameservers status returned")
 	}
 
 	var statuses []UpdateStatus

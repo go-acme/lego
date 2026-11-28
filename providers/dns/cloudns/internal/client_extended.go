@@ -21,33 +21,6 @@ func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
 	return nil, fmt.Errorf("zone %s not found", zoneName)
 }
 
-// FindTxtRecord returns the TXT record a zone ID and a FQDN.
-func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*Record, error) {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
-	if err != nil {
-		return nil, err
-	}
-
-	filter := RecordsFilter{
-		DomainName: zoneName,
-		Host:       subDomain,
-		Type:       "TXT",
-	}
-
-	raw, err := c.listRecords(ctx, filter)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, record := range raw {
-		if record.Host == subDomain && record.Type == "TXT" {
-			return &record, nil
-		}
-	}
-
-	return nil, nil
-}
-
 // ListTxtRecords returns the TXT records a zone ID and a FQDN.
 func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]Record, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)

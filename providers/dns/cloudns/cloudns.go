@@ -115,14 +115,32 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, err := d.client.GetZone(ctx, info.EffectiveFQDN)
+	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	err = d.client.AddTxtRecord(ctx, zone.Name, info.EffectiveFQDN, info.Value, d.config.TTL)
+	zone, err := d.findZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: get zone: %w", err)
+	}
+
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	if err != nil {
+		return err
+	}
+
+	rr := internal.RecordRequest{
+		DomainName: zone.Name,
+		Host:       subDomain,
+		Value:      info.Value,
+		TTL:        d.config.TTL,
+		Type:       "TXT",
+	}
+
+	err = d.client.AddRecord(ctx, rr)
+	if err != nil {
+		return fmt.Errorf("cloudns: add record: %w", err)
 	}
 
 	return d.waitNameservers(ctx, domain, zone)
@@ -132,24 +150,38 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, err := d.client.GetZone(ctx, info.EffectiveFQDN)
+	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	records, err := d.client.ListTxtRecords(ctx, zone.Name, info.EffectiveFQDN)
+	zone, err := d.findZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
 
-	if len(records) == 0 {
-		return nil
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	if err != nil {
+		return err
 	}
 
-	for _, record := range records {
-		err = d.client.RemoveTxtRecord(ctx, record.ID, zone.Name)
-		if err != nil {
-			return fmt.Errorf("cloudns: %w", err)
+	filter := internal.RecordsFilter{
+		DomainName: zone.Name,
+		Host:       subDomain,
+		Type:       "TXT",
+	}
+
+	records, err := d.client.ListRecords(ctx, filter)
+	if err != nil {
+		return fmt.Errorf("cloudns: list records: %w", err)
+	}
+
+	for _, r := range records {
+		if r.Host == subDomain && r.Type == "TXT" {
+			err = d.client.RemoveRecord(ctx, r.ID, zone.Name)
+			if err != nil {
+				return fmt.Errorf("cloudns: remove record: %w", err)
+			}
 		}
 	}
 
@@ -162,12 +194,25 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
+func (d *DNSProvider) findZone(ctx context.Context, zoneName string) (*internal.Zone, error) {
+	zone, err := d.client.GetZone(ctx, zoneName)
+	if err != nil {
+		return nil, err
+	}
+
+	if zone.Name == zoneName {
+		return zone, nil
+	}
+
+	return nil, fmt.Errorf("zone %s not found", zoneName)
+}
+
 // waitNameservers At the time of writing 4 servers are found as authoritative, but 8 are reported during the sync.
 // If this is not done, the secondary verification done by Let's Encrypt server will fail quire a bit.
 func (d *DNSProvider) waitNameservers(ctx context.Context, domain string, zone *internal.Zone) error {
 	return wait.Retry(ctx,
 		func() error {
-			syncProgress, err := d.client.GetUpdateStatus(ctx, zone.Name)
+			syncProgress, err := d.client.GetSyncProgress(ctx, zone.Name)
 			if err != nil {
 				return fmt.Errorf("nameserver sync on %s: %w", domain, err)
 			}

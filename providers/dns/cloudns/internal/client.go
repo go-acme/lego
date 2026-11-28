@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/errutils"
+	querystring "github.com/google/go-querystring/query"
 )
 
 const defaultBaseURL = "https://api.cloudns.net/dns/"
@@ -51,19 +51,13 @@ func NewClient(authID, subAuthID, authPassword string) (*Client, error) {
 	}, nil
 }
 
-// GetZone Get domain name information for a FQDN.
-func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
-	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, authFQDN)
-	if err != nil {
-		return nil, fmt.Errorf("could not find zone: %w", err)
-	}
-
-	authZoneName := dns01.UnFqdn(authZone)
-
+// GetZone gets domain name information.
+// https://www.cloudns.net/wiki/article/134/
+func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
 	endpoint := c.BaseURL.JoinPath("get-zone-info.json")
 
 	q := endpoint.Query()
-	q.Set("domain-name", authZoneName)
+	q.Set("domain-name", zoneName)
 	endpoint.RawQuery = q.Encode()
 
 	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
@@ -76,35 +70,28 @@ func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 		return nil, err
 	}
 
-	var zone Zone
+	zone := new(Zone)
 
 	if len(rawResult) > 0 {
-		if err = json.Unmarshal(rawResult, &zone); err != nil {
+		if err = json.Unmarshal(rawResult, zone); err != nil {
 			return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 		}
 	}
 
-	if zone.Name == authZoneName {
-		return &zone, nil
-	}
-
-	return nil, fmt.Errorf("zone %s not found for authFQDN %s", authZoneName, authFQDN)
+	return zone, nil
 }
 
-// FindTxtRecord returns the TXT record a zone ID and a FQDN.
-func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXTRecord, error) {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
+// ListRecords lists records.
+// https://www.cloudns.net/wiki/article/57/
+func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
+	endpoint := c.BaseURL.JoinPath("records.json")
+
+	values, err := querystring.Values(filter)
 	if err != nil {
 		return nil, err
 	}
 
-	endpoint := c.BaseURL.JoinPath("records.json")
-
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	q.Set("host", subDomain)
-	q.Set("type", "TXT")
-	endpoint.RawQuery = q.Encode()
+	endpoint.RawQuery = values.Encode()
 
 	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
 	if err != nil {
@@ -121,82 +108,27 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 		return nil, nil
 	}
 
-	var records map[string]TXTRecord
-	if err = json.Unmarshal(rawResult, &records); err != nil {
-		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
-	}
-
-	for _, record := range records {
-		if record.Host == subDomain && record.Type == "TXT" {
-			return &record, nil
-		}
-	}
-
-	return nil, nil
-}
-
-// ListTxtRecords returns the TXT records a zone ID and a FQDN.
-func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]TXTRecord, error) {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
-	if err != nil {
-		return nil, err
-	}
-
-	endpoint := c.BaseURL.JoinPath("records.json")
-
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	q.Set("host", subDomain)
-	q.Set("type", "TXT")
-	endpoint.RawQuery = q.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
-	if err != nil {
-		return nil, err
-	}
-
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// the API returns [] when there is no records.
-	if string(rawResult) == "[]" {
-		return nil, nil
-	}
-
-	var raw map[string]TXTRecord
+	var raw map[string]Record
 	if err = json.Unmarshal(rawResult, &raw); err != nil {
 		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
-	var records []TXTRecord
-
-	for _, record := range raw {
-		if record.Host == subDomain && record.Type == "TXT" {
-			records = append(records, record)
-		}
-	}
-
-	return records, nil
+	return raw, nil
 }
 
-// AddTxtRecord adds a TXT record.
-func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string, ttl int) error {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
+// AddRecord adds a record.
+// https://www.cloudns.net/wiki/article/58/
+func (c *Client) AddRecord(ctx context.Context, rr RecordRequest) error {
+	endpoint := c.BaseURL.JoinPath("add-record.json")
+
+	rr.TTL = ttlRounder(rr.TTL)
+
+	values, err := querystring.Values(rr)
 	if err != nil {
 		return err
 	}
 
-	endpoint := c.BaseURL.JoinPath("add-record.json")
-
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	q.Set("host", subDomain)
-	q.Set("record", value)
-	q.Set("ttl", strconv.Itoa(ttlRounder(ttl)))
-	q.Set("record-type", "TXT")
-	endpoint.RawQuery = q.Encode()
+	endpoint.RawQuery = values.Encode()
 
 	req, err := c.newRequest(ctx, http.MethodPost, endpoint)
 	if err != nil {
@@ -215,14 +147,15 @@ func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string,
 	}
 
 	if result.Status != "Success" {
-		return fmt.Errorf("failed to add TXT record: %s %s", result.Status, result.StatusDescription)
+		return fmt.Errorf("%s: %s", result.Status, result.StatusDescription)
 	}
 
 	return nil
 }
 
-// RemoveTxtRecord removes a TXT record.
-func (c *Client) RemoveTxtRecord(ctx context.Context, recordID int, zoneName string) error {
+// RemoveRecord removes a record.
+// https://www.cloudns.net/wiki/article/59/
+func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string) error {
 	endpoint := c.BaseURL.JoinPath("delete-record.json")
 
 	q := endpoint.Query()
@@ -240,20 +173,39 @@ func (c *Client) RemoveTxtRecord(ctx context.Context, recordID int, zoneName str
 		return err
 	}
 
-	resp := apiResponse{}
-	if err = json.Unmarshal(rawResult, &resp); err != nil {
+	result := apiResponse{}
+	if err = json.Unmarshal(rawResult, &result); err != nil {
 		return errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
-	if resp.Status != "Success" {
-		return fmt.Errorf("failed to remove TXT record: %s %s", resp.Status, resp.StatusDescription)
+	if result.Status != "Success" {
+		return fmt.Errorf("%s: %s", result.Status, result.StatusDescription)
 	}
 
 	return nil
 }
 
-// GetUpdateStatus gets sync progress of all CloudDNS NS servers.
-func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncProgress, error) {
+// GetSyncProgress gets sync progress of all CloudDNS NS servers.
+func (c *Client) GetSyncProgress(ctx context.Context, zoneName string) (*SyncProgress, error) {
+	statuses, err := c.listUpdateStatus(ctx, zoneName)
+	if err != nil {
+		return nil, err
+	}
+
+	updatedCount := 0
+
+	for _, status := range statuses {
+		if status.Updated {
+			updatedCount++
+		}
+	}
+
+	return &SyncProgress{Complete: updatedCount == len(statuses), Updated: updatedCount, Total: len(statuses)}, nil
+}
+
+// listUpdateStatus lists update status.
+// https://www.cloudns.net/wiki/article/53/
+func (c *Client) listUpdateStatus(ctx context.Context, zoneName string) ([]UpdateStatus, error) {
 	endpoint := c.BaseURL.JoinPath("update-status.json")
 
 	q := endpoint.Query()
@@ -270,25 +222,17 @@ func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncPro
 		return nil, err
 	}
 
-	// the API returns [] when there is no records.
+	// the API returns [] when there is no status.
 	if string(rawResult) == "[]" {
-		return nil, errors.New("no nameservers records returned")
+		return nil, errors.New("no nameservers status returned")
 	}
 
-	var records []UpdateRecord
-	if err = json.Unmarshal(rawResult, &records); err != nil {
+	var statuses []UpdateStatus
+	if err = json.Unmarshal(rawResult, &statuses); err != nil {
 		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
-	updatedCount := 0
-
-	for _, record := range records {
-		if record.Updated {
-			updatedCount++
-		}
-	}
-
-	return &SyncProgress{Complete: updatedCount == len(records), Updated: updatedCount, Total: len(records)}, nil
+	return statuses, nil
 }
 
 func (c *Client) newRequest(ctx context.Context, method string, endpoint *url.URL) (*http.Request, error) {
@@ -332,7 +276,7 @@ func (c *Client) do(req *http.Request) (json.RawMessage, error) {
 	return raw, nil
 }
 
-// Rounds the given TTL in seconds to the next accepted value.
+// ttlRounder rounds the given TTL in seconds to the next accepted value.
 // Accepted TTL values are:
 //   - 60 = 1 minute
 //   - 300 = 5 minutes

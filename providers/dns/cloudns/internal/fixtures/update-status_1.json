@@ -1,0 +1,14 @@
+[
+  {
+    "server": "ns101.example.com.",
+    "ip4": "10.11.12.13",
+    "ip6": "2a00:2a00:2a00:9::5",
+    "updated": true
+  },
+  {
+    "server": "ns102.example.com.",
+    "ip4": "10.14.16.17",
+    "ip6": "2100:2100:2100:3::1",
+    "updated": true
+  }
+]

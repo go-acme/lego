@@ -1,0 +1,4 @@
+{
+  "status": "Failed",
+  "statusDescription": "Invalid TTL. Choose from the list of the values we support."
+}

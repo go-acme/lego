@@ -63,7 +63,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://www.cloudns.net/wiki/article/42/)
+- [API documentation](https://www.cloudns.net/wiki/article/46/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/cloudns/cloudns.toml -->

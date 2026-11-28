@@ -7,25 +7,22 @@ type apiResponse struct {
 
 // Zone is a zone.
 type Zone struct {
-	Name   string
-	Type   string
-	Zone   string
-	Status string // is an integer, but cast as string
+	Name string `json:"name"`
+	Type string `json:"type"`
 }
 
-// TXTRecord is a TXT record.
-type TXTRecord struct {
-	ID       int    `json:"id,string"`
-	Type     string `json:"type"`
-	Host     string `json:"host"`
-	Record   string `json:"record"`
-	Failover int    `json:"failover,string"`
-	TTL      int    `json:"ttl,string"`
-	Status   int    `json:"status"`
+// Record is a record.
+type Record struct {
+	ID     int    `json:"id,string"`
+	Type   string `json:"type"`
+	Host   string `json:"host"`
+	Record string `json:"record"`
+	TTL    int    `json:"ttl,string"`
+	Status int    `json:"status"`
 }
 
-// UpdateRecord is a Server Sync Record.
-type UpdateRecord struct {
+// UpdateStatus is a server Sync status.
+type UpdateStatus struct {
 	Server  string `json:"server"`
 	IP4     string `json:"ip4"`
 	IP6     string `json:"ip6"`
@@ -33,7 +30,21 @@ type UpdateRecord struct {
 }
 
 type SyncProgress struct {
-	Complete bool
-	Updated  int
-	Total    int
+	Complete bool `json:"complete"`
+	Updated  int  `json:"updated"`
+	Total    int  `json:"total"`
+}
+
+type RecordsFilter struct {
+	DomainName string `url:"domain-name"`
+	Host       string `url:"host"`
+	Type       string `url:"type"`
+}
+
+type RecordRequest struct {
+	DomainName string `url:"domain-name"`
+	Host       string `url:"host"`
+	Value      string `url:"record"`
+	TTL        int    `url:"ttl"`
+	Type       string `url:"record-type"`
 }

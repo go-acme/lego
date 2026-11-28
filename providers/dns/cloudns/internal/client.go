@@ -120,38 +120,6 @@ func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string
 	return nil
 }
 
-// listUpdateStatus lists update status.
-// https://www.cloudns.net/wiki/article/53/
-func (c *Client) listUpdateStatus(ctx context.Context, zoneName string) ([]UpdateStatus, error) {
-	endpoint := c.BaseURL.JoinPath("update-status.json")
-
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	endpoint.RawQuery = q.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
-	if err != nil {
-		return nil, err
-	}
-
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// the API returns [] when there is no status.
-	if string(rawResult) == "[]" {
-		return nil, errors.New("no nameservers status returned")
-	}
-
-	var statuses []UpdateStatus
-	if err = json.Unmarshal(rawResult, &statuses); err != nil {
-		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
-	}
-
-	return statuses, nil
-}
-
 // listRecords lists records.
 // https://www.cloudns.net/wiki/article/57/
 func (c *Client) listRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
@@ -214,6 +182,38 @@ func (c *Client) getZone(ctx context.Context, zoneName string) (*Zone, error) {
 	}
 
 	return zone, nil
+}
+
+// listUpdateStatus lists update status.
+// https://www.cloudns.net/wiki/article/53/
+func (c *Client) listUpdateStatus(ctx context.Context, zoneName string) ([]UpdateStatus, error) {
+	endpoint := c.BaseURL.JoinPath("update-status.json")
+
+	q := endpoint.Query()
+	q.Set("domain-name", zoneName)
+	endpoint.RawQuery = q.Encode()
+
+	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	if err != nil {
+		return nil, err
+	}
+
+	rawResult, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the API returns [] when there is no status.
+	if string(rawResult) == "[]" {
+		return nil, errors.New("no nameservers status returned")
+	}
+
+	var statuses []UpdateStatus
+	if err = json.Unmarshal(rawResult, &statuses); err != nil {
+		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
+	}
+
+	return statuses, nil
 }
 
 func (c *Client) newRequest(ctx context.Context, method string, endpoint *url.URL) (*http.Request, error) {

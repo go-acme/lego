@@ -40,3 +40,11 @@ type RecordsFilter struct {
 	Host       string `url:"host"`
 	Type       string `url:"type"`
 }
+
+type RecordRequest struct {
+	DomainName string `url:"domain-name"`
+	Host       string `url:"host"`
+	Value      string `url:"record"`
+	TTL        int    `url:"ttl"`
+	Type       string `url:"record-type"`
+}

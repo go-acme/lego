@@ -1,8 +1,10 @@
 package internal
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
@@ -93,7 +95,7 @@ func TestClient_AddRecord(t *testing.T) {
 			host:        "_acme-challenge.foo",
 			value:       "txtTXTtxtTXTtxtTXTtxtTXT",
 			ttl:         60,
-			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
+			apiResponse: "add-record.json",
 			expected: expected{
 				query: url.Values{
 					"auth-id":       {"myAuthID"},
@@ -113,7 +115,7 @@ func TestClient_AddRecord(t *testing.T) {
 			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         60,
-			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
+			apiResponse: "add-record.json",
 			expected: expected{
 				query: url.Values{
 					"auth-id":       {"myAuthID"},
@@ -133,7 +135,7 @@ func TestClient_AddRecord(t *testing.T) {
 			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         60,
-			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
+			apiResponse: "add-record.json",
 			expected: expected{
 				query: url.Values{
 					"auth-password": {"myAuthPassword"},
@@ -153,7 +155,7 @@ func TestClient_AddRecord(t *testing.T) {
 			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         120,
-			apiResponse: `{"status":"Failed","statusDescription":"Invalid TTL. Choose from the list of the values we support."}`,
+			apiResponse: "add-record_error.json",
 			expected: expected{
 				query: url.Values{
 					"auth-id":       {"myAuthID"},
@@ -194,7 +196,7 @@ func TestClient_AddRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient(test.subAuthID)).
 				Route("POST /add-record.json",
-					servermock.RawStringResponse(test.apiResponse),
+					ServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						WithValues(test.expected.query),
 				).
@@ -235,13 +237,13 @@ func TestClient_RemoveRecord(t *testing.T) {
 		{
 			desc:        "record found",
 			id:          5769228,
-			zoneName:    "foo.com",
-			apiResponse: `{ "status": "Success", "statusDescription": "The record was deleted successfully." }`,
+			zoneName:    "example.com",
+			apiResponse: "delete-record.json",
 			expected: expected{
 				query: url.Values{
 					"auth-id":       {"myAuthID"},
 					"auth-password": {"myAuthPassword"},
-					"domain-name":   {"foo.com"},
+					"domain-name":   {"example.com"},
 					"record-id":     {"5769228"},
 				},
 			},
@@ -249,13 +251,13 @@ func TestClient_RemoveRecord(t *testing.T) {
 		{
 			desc:        "record not found",
 			id:          5769000,
-			zoneName:    "foo.com",
-			apiResponse: `{ "status": "Failed", "statusDescription": "Invalid record-id param." }`,
+			zoneName:    "example.com",
+			apiResponse: "delete-record_error.json",
 			expected: expected{
 				query: url.Values{
 					"auth-id":       {"myAuthID"},
 					"auth-password": {"myAuthPassword"},
-					"domain-name":   {"foo.com"},
+					"domain-name":   {"example.com"},
 					"record-id":     {"5769000"},
 				},
 				errorMsg: "Failed: Invalid record-id param.",
@@ -282,7 +284,7 @@ func TestClient_RemoveRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("POST /delete-record.json",
-					servermock.RawStringResponse(test.apiResponse),
+					ServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						WithValues(test.expected.query),
 				).
@@ -297,4 +299,12 @@ func TestClient_RemoveRecord(t *testing.T) {
 			}
 		})
 	}
+}
+
+func ServerResponse(resp string) http.Handler {
+	if strings.HasSuffix(resp, ".json") {
+		return servermock.ResponseFromFixture(resp)
+	}
+
+	return servermock.RawStringResponse(resp)
 }

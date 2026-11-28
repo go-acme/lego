@@ -22,26 +22,26 @@ func TestClient_GetZone(t *testing.T) {
 	}{
 		{
 			desc:        "zone found",
-			zoneName:    "foo.com",
-			apiResponse: `{"name": "foo.com", "type": "master"}`,
+			zoneName:    "example.com",
+			apiResponse: "get-zone-info.json",
 			expected: expected{
 				zone: &Zone{
-					Name: "foo.com",
+					Name: "example.com",
 					Type: "master",
 				},
 			},
 		},
 		{
 			desc:        "zone not found",
-			zoneName:    "foo.com",
+			zoneName:    "example.com",
 			apiResponse: ``,
 			expected: expected{
-				errorMsg: "zone foo.com not found",
+				errorMsg: "zone example.com not found",
 			},
 		},
 		{
 			desc:        "invalid json response",
-			zoneName:    "foo.com",
+			zoneName:    "example.com",
 			apiResponse: `[{}]`,
 			expected: expected{
 				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type internal.Zone",
@@ -53,11 +53,11 @@ func TestClient_GetZone(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /get-zone-info.json",
-					servermock.RawStringResponse(test.apiResponse),
+					ServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").
-						With("domain-name", "foo.com"),
+						With("domain-name", "example.com"),
 				).
 				Build(t)
 
@@ -87,27 +87,10 @@ func TestClient_ListTxtRecord(t *testing.T) {
 		expected    expected
 	}{
 		{
-			desc:     "record found",
-			authFQDN: "_acme-challenge.foo.com.",
-			zoneName: "foo.com",
-			apiResponse: `{
-  "5769228": {
-    "id": "5769228",
-    "type": "TXT",
-    "host": "_acme-challenge",
-    "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "ttl": "3600",
-    "status": 1
-  },
-  "181805209": {
-    "id": "181805209",
-    "type": "TXT",
-    "host": "_github-challenge",
-    "record": "b66b8324b5",
-    "ttl": "300",
-    "status": 1
-  }
-}`,
+			desc:        "record found",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: "records.json",
 			expected: expected{
 				txtRecords: []Record{
 					{
@@ -123,26 +106,10 @@ func TestClient_ListTxtRecord(t *testing.T) {
 		},
 		{
 			desc:     "no record found",
-			authFQDN: "_acme-challenge.foo.com.",
-			zoneName: "foo.com",
-			apiResponse: `{
-  "5769228": {
-    "id": "5769228",
-    "type": "TXT",
-    "host": "_other-challenge",
-    "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "ttl": "3600",
-    "status": 1
-  },
-  "181805209": {
-    "id": "181805209",
-    "type": "TXT",
-    "host": "_github-challenge",
-    "record": "b66b8324b5",
-    "ttl": "300",
-    "status": 1
-  }
-}`,
+			authFQDN: "_acme-challenge.example.com.",
+			zoneName: "example.com",
+
+			apiResponse: "records_1.json",
 		},
 		{
 			desc:        "zero records",
@@ -165,7 +132,7 @@ func TestClient_ListTxtRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /records.json",
-					servermock.RawStringResponse(test.apiResponse),
+					ServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").
@@ -201,35 +168,29 @@ func TestClient_GetUpdateStatus(t *testing.T) {
 		expected    expected
 	}{
 		{
-			desc:     "50% sync",
-			authFQDN: "_acme-challenge.foo.com.",
-			zoneName: "foo.com",
-			apiResponse: `[
-{"server": "ns101.foo.com.", "ip4": "10.11.12.13", "ip6": "2a00:2a00:2a00:9::5", "updated": true },
-{"server": "ns102.foo.com.", "ip4": "10.14.16.17", "ip6": "2100:2100:2100:3::1", "updated": false }
-]`,
-			expected: expected{progress: &SyncProgress{Updated: 1, Total: 2}},
+			desc:        "50% sync",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: "update-status.json",
+			expected:    expected{progress: &SyncProgress{Updated: 1, Total: 2}},
 		},
 		{
-			desc:     "100% sync",
-			authFQDN: "_acme-challenge.foo.com.",
-			zoneName: "foo.com",
-			apiResponse: `[
-{"server": "ns101.foo.com.", "ip4": "10.11.12.13", "ip6": "2a00:2a00:2a00:9::5", "updated": true },
-{"server": "ns102.foo.com.", "ip4": "10.14.16.17", "ip6": "2100:2100:2100:3::1", "updated": true }
-]`,
-			expected: expected{progress: &SyncProgress{Complete: true, Updated: 2, Total: 2}},
+			desc:        "100% sync",
+			authFQDN:    "_acme-challenge.example.com.",
+			zoneName:    "example.com",
+			apiResponse: "update-status_1.json",
+			expected:    expected{progress: &SyncProgress{Complete: true, Updated: 2, Total: 2}},
 		},
 		{
 			desc:        "status not found",
-			authFQDN:    "_acme-challenge.foo.com.",
+			authFQDN:    "_acme-challenge.example.com.",
 			zoneName:    "test-zone",
 			apiResponse: `[]`,
 			expected:    expected{errorMsg: "no nameservers status returned"},
 		},
 		{
 			desc:        "invalid json response",
-			authFQDN:    "_acme-challenge.foo.com.",
+			authFQDN:    "_acme-challenge.example.com.",
 			zoneName:    "test-zone",
 			apiResponse: `[x]`,
 			expected:    expected{errorMsg: "unable to unmarshal response: [status code: 200] body: [x] error: invalid character 'x' looking for beginning of value"},
@@ -240,7 +201,7 @@ func TestClient_GetUpdateStatus(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /update-status.json",
-					servermock.RawStringResponse(test.apiResponse),
+					ServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").

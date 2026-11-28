@@ -95,7 +95,7 @@ func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 
 // FindTxtRecord returns the TXT record a zone ID and a FQDN.
 // https://www.cloudns.net/wiki/article/57/
-func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXTRecord, error) {
+func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*Record, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
 		return nil, err
@@ -107,7 +107,7 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 		Type:       "TXT",
 	}
 
-	raw, err := c.listTXTRecords(ctx, filter)
+	raw, err := c.listRecords(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 }
 
 // ListTxtRecords returns the TXT records a zone ID and a FQDN.
-func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]TXTRecord, error) {
+func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]Record, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
 		return nil, err
@@ -134,12 +134,12 @@ func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]T
 		Type:       "TXT",
 	}
 
-	raw, err := c.listTXTRecords(ctx, filter)
+	raw, err := c.listRecords(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 
-	var records []TXTRecord
+	var records []Record
 
 	for _, record := range raw {
 		if record.Host == subDomain && record.Type == "TXT" {
@@ -191,9 +191,9 @@ func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string,
 	return nil
 }
 
-// RemoveTxtRecord removes a TXT record.
+// RemoveRecord removes a record.
 // https://www.cloudns.net/wiki/article/59/
-func (c *Client) RemoveTxtRecord(ctx context.Context, recordID int, zoneName string) error {
+func (c *Client) RemoveRecord(ctx context.Context, recordID int, zoneName string) error {
 	endpoint := c.BaseURL.JoinPath("delete-record.json")
 
 	q := endpoint.Query()
@@ -247,24 +247,24 @@ func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncPro
 		return nil, errors.New("no nameservers records returned")
 	}
 
-	var records []UpdateRecord
-	if err = json.Unmarshal(rawResult, &records); err != nil {
+	var statuses []UpdateStatus
+	if err = json.Unmarshal(rawResult, &statuses); err != nil {
 		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
 	updatedCount := 0
 
-	for _, record := range records {
-		if record.Updated {
+	for _, status := range statuses {
+		if status.Updated {
 			updatedCount++
 		}
 	}
 
-	return &SyncProgress{Complete: updatedCount == len(records), Updated: updatedCount, Total: len(records)}, nil
+	return &SyncProgress{Complete: updatedCount == len(statuses), Updated: updatedCount, Total: len(statuses)}, nil
 }
 
 // https://www.cloudns.net/wiki/article/57/
-func (c *Client) listTXTRecords(ctx context.Context, filter RecordsFilter) (map[string]TXTRecord, error) {
+func (c *Client) listRecords(ctx context.Context, filter RecordsFilter) (map[string]Record, error) {
 	endpoint := c.BaseURL.JoinPath("records.json")
 
 	values, err := querystring.Values(filter)
@@ -289,7 +289,7 @@ func (c *Client) listTXTRecords(ctx context.Context, filter RecordsFilter) (map[
 		return nil, nil
 	}
 
-	var raw map[string]TXTRecord
+	var raw map[string]Record
 	if err = json.Unmarshal(rawResult, &raw); err != nil {
 		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}

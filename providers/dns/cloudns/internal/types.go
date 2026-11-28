@@ -13,8 +13,8 @@ type Zone struct {
 	Status string `json:"status"` // is an integer, but cast as string
 }
 
-// TXTRecord is a TXT record.
-type TXTRecord struct {
+// Record is a record.
+type Record struct {
 	ID       int    `json:"id,string"`
 	Type     string `json:"type"`
 	Host     string `json:"host"`
@@ -24,8 +24,8 @@ type TXTRecord struct {
 	Status   int    `json:"status"`
 }
 
-// UpdateRecord is a Server Sync Record.
-type UpdateRecord struct {
+// UpdateStatus is a server Sync status.
+type UpdateStatus struct {
 	Server  string `json:"server"`
 	IP4     string `json:"ip4"`
 	IP6     string `json:"ip6"`

@@ -147,7 +147,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	}
 
 	for _, record := range records {
-		err = d.client.RemoveTxtRecord(ctx, record.ID, zone.Name)
+		err = d.client.RemoveRecord(ctx, record.ID, zone.Name)
 		if err != nil {
 			return fmt.Errorf("cloudns: %w", err)
 		}

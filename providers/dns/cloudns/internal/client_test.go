@@ -138,7 +138,7 @@ func TestClient_GetZone(t *testing.T) {
 
 func TestClient_FindTxtRecord(t *testing.T) {
 	type expected struct {
-		txtRecord *TXTRecord
+		txtRecord *Record
 		errorMsg  string
 	}
 
@@ -174,7 +174,7 @@ func TestClient_FindTxtRecord(t *testing.T) {
   }
 }`,
 			expected: expected{
-				txtRecord: &TXTRecord{
+				txtRecord: &Record{
 					ID:       5769228,
 					Type:     "TXT",
 					Host:     "_acme-challenge",
@@ -222,7 +222,7 @@ func TestClient_FindTxtRecord(t *testing.T) {
 			zoneName:    "example.com",
 			apiResponse: `[{}]`,
 			expected: expected{
-				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type map[string]internal.TXTRecord",
+				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type map[string]internal.Record",
 			},
 		},
 	}
@@ -255,7 +255,7 @@ func TestClient_FindTxtRecord(t *testing.T) {
 
 func TestClient_ListTxtRecord(t *testing.T) {
 	type expected struct {
-		txtRecords []TXTRecord
+		txtRecords []Record
 		errorMsg   string
 	}
 
@@ -291,7 +291,7 @@ func TestClient_ListTxtRecord(t *testing.T) {
   }
 }`,
 			expected: expected{
-				txtRecords: []TXTRecord{
+				txtRecords: []Record{
 					{
 						ID:       5769228,
 						Type:     "TXT",
@@ -341,7 +341,7 @@ func TestClient_ListTxtRecord(t *testing.T) {
 			zoneName:    "example.com",
 			apiResponse: `[{}]`,
 			expected: expected{
-				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type map[string]internal.TXTRecord",
+				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type map[string]internal.Record",
 			},
 		},
 	}
@@ -514,7 +514,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 	}
 }
 
-func TestClient_RemoveTxtRecord(t *testing.T) {
+func TestClient_RemoveRecord(t *testing.T) {
 	type expected struct {
 		query    url.Values
 		errorMsg string
@@ -583,7 +583,7 @@ func TestClient_RemoveTxtRecord(t *testing.T) {
 				).
 				Build(t)
 
-			err := client.RemoveTxtRecord(t.Context(), test.id, test.zoneName)
+			err := client.RemoveRecord(t.Context(), test.id, test.zoneName)
 
 			if test.expected.errorMsg != "" {
 				require.EqualError(t, err, test.expected.errorMsg)

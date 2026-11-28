@@ -1,0 +1,12 @@
+{
+  "code": "invalid_parameter",
+  "message": "Invalid request parameters.",
+  "correlationId": "550e8400-e29b-41d4-a716-446655440000",
+  "details": [
+    {
+      "field": "records[0].fields.ip",
+      "code": "invalid_format",
+      "message": "Must be a valid IP address."
+    }
+  ]
+}

@@ -24,7 +24,6 @@ Accept-Encoding: gzip
 HTTP/1.1 200 OK
 Content-Length: 37
 Content-Type: text/plain; charset=utf-8
-Date: {{ .Date }}
 Secret-Response-Header: response-header-aaaa-aaaa
 
 {

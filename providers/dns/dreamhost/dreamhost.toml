@@ -1,5 +1,7 @@
-Name = "DreamHost"
-Description = ''''''
+Name = "DreamHost (DEPRECATED)"
+Description = """
+Deprecated: use `dreamhostv1` instead.
+"""
 URL = "https://www.dreamhost.com"
 Code = "dreamhost"
 Since = "v1.1.0"

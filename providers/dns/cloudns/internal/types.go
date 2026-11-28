@@ -37,3 +37,9 @@ type SyncProgress struct {
 	Updated  int  `json:"updated"`
 	Total    int  `json:"total"`
 }
+
+type RecordsFilter struct {
+	DomainName string `url:"domain-name"`
+	Host       string `url:"host"`
+	Type       string `url:"type"`
+}

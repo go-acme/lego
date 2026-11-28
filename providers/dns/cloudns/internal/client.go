@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/errutils"
+	querystring "github.com/google/go-querystring/query"
 )
 
 const defaultBaseURL = "https://api.cloudns.net/dns/"
@@ -100,35 +101,18 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 		return nil, err
 	}
 
-	endpoint := c.BaseURL.JoinPath("records.json")
+	filter := RecordsFilter{
+		DomainName: zoneName,
+		Host:       subDomain,
+		Type:       "TXT",
+	}
 
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	q.Set("host", subDomain)
-	q.Set("type", "TXT")
-	endpoint.RawQuery = q.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	raw, err := c.listTXTRecords(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// the API returns [] when there is no records.
-	if string(rawResult) == "[]" {
-		return nil, nil
-	}
-
-	var records map[string]TXTRecord
-	if err = json.Unmarshal(rawResult, &records); err != nil {
-		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
-	}
-
-	for _, record := range records {
+	for _, record := range raw {
 		if record.Host == subDomain && record.Type == "TXT" {
 			return &record, nil
 		}
@@ -138,39 +122,21 @@ func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*TXT
 }
 
 // ListTxtRecords returns the TXT records a zone ID and a FQDN.
-// https://www.cloudns.net/wiki/article/57/
 func (c *Client) ListTxtRecords(ctx context.Context, zoneName, fqdn string) ([]TXTRecord, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
 	if err != nil {
 		return nil, err
 	}
 
-	endpoint := c.BaseURL.JoinPath("records.json")
+	filter := RecordsFilter{
+		DomainName: zoneName,
+		Host:       subDomain,
+		Type:       "TXT",
+	}
 
-	q := endpoint.Query()
-	q.Set("domain-name", zoneName)
-	q.Set("host", subDomain)
-	q.Set("type", "TXT")
-	endpoint.RawQuery = q.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	raw, err := c.listTXTRecords(ctx, filter)
 	if err != nil {
 		return nil, err
-	}
-
-	rawResult, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// the API returns [] when there is no records.
-	if string(rawResult) == "[]" {
-		return nil, nil
-	}
-
-	var raw map[string]TXTRecord
-	if err = json.Unmarshal(rawResult, &raw); err != nil {
-		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
 	}
 
 	var records []TXTRecord
@@ -295,6 +261,40 @@ func (c *Client) GetUpdateStatus(ctx context.Context, zoneName string) (*SyncPro
 	}
 
 	return &SyncProgress{Complete: updatedCount == len(records), Updated: updatedCount, Total: len(records)}, nil
+}
+
+// https://www.cloudns.net/wiki/article/57/
+func (c *Client) listTXTRecords(ctx context.Context, filter RecordsFilter) (map[string]TXTRecord, error) {
+	endpoint := c.BaseURL.JoinPath("records.json")
+
+	values, err := querystring.Values(filter)
+	if err != nil {
+		return nil, err
+	}
+
+	endpoint.RawQuery = values.Encode()
+
+	req, err := c.newRequest(ctx, http.MethodGet, endpoint)
+	if err != nil {
+		return nil, err
+	}
+
+	rawResult, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the API returns [] when there is no records.
+	if string(rawResult) == "[]" {
+		return nil, nil
+	}
+
+	var raw map[string]TXTRecord
+	if err = json.Unmarshal(rawResult, &raw); err != nil {
+		return nil, errutils.NewUnmarshalError(req, http.StatusOK, rawResult, err)
+	}
+
+	return raw, nil
 }
 
 func (c *Client) newRequest(ctx context.Context, method string, endpoint *url.URL) (*http.Request, error) {

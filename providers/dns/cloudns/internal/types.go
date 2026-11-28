@@ -7,21 +7,18 @@ type apiResponse struct {
 
 // Zone is a zone.
 type Zone struct {
-	Name   string `json:"name"`
-	Type   string `json:"type"`
-	Zone   string `json:"zone"`
-	Status string `json:"status"` // is an integer, but cast as string
+	Name string `json:"name"`
+	Type string `json:"type"`
 }
 
 // Record is a record.
 type Record struct {
-	ID       int    `json:"id,string"`
-	Type     string `json:"type"`
-	Host     string `json:"host"`
-	Record   string `json:"record"`
-	Failover int    `json:"failover,string"`
-	TTL      int    `json:"ttl,string"`
-	Status   int    `json:"status"`
+	ID     int    `json:"id,string"`
+	Type   string `json:"type"`
+	Host   string `json:"host"`
+	Record string `json:"record"`
+	TTL    int    `json:"ttl,string"`
+	Status int    `json:"status"`
 }
 
 // UpdateStatus is a server Sync status.

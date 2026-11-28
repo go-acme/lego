@@ -84,13 +84,11 @@ func TestClient_GetZone(t *testing.T) {
 		{
 			desc:        "zone found",
 			authFQDN:    "_acme-challenge.foo.com.",
-			apiResponse: `{"name": "foo.com", "type": "master", "zone": "zone", "status": "1"}`,
+			apiResponse: `{"name": "foo.com", "type": "master"}`,
 			expected: expected{
 				zone: &Zone{
-					Name:   "foo.com",
-					Type:   "master",
-					Zone:   "zone",
-					Status: "1",
+					Name: "foo.com",
+					Type: "master",
 				},
 			},
 		},
@@ -159,7 +157,6 @@ func TestClient_FindTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_acme-challenge",
     "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "failover": "0",
     "ttl": "3600",
     "status": 1
   },
@@ -168,20 +165,18 @@ func TestClient_FindTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_github-challenge",
     "record": "b66b8324b5",
-    "failover": "0",
     "ttl": "300",
     "status": 1
   }
 }`,
 			expected: expected{
 				txtRecord: &Record{
-					ID:       5769228,
-					Type:     "TXT",
-					Host:     "_acme-challenge",
-					Record:   "txtTXTtxtTXTtxtTXTtxtTXT",
-					Failover: 0,
-					TTL:      3600,
-					Status:   1,
+					ID:     5769228,
+					Type:   "TXT",
+					Host:   "_acme-challenge",
+					Record: "txtTXTtxtTXTtxtTXTtxtTXT",
+					TTL:    3600,
+					Status: 1,
 				},
 			},
 		},
@@ -195,7 +190,6 @@ func TestClient_FindTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_other-challenge",
     "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "failover": "0",
     "ttl": "3600",
     "status": 1
   },
@@ -204,7 +198,6 @@ func TestClient_FindTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_github-challenge",
     "record": "b66b8324b5",
-    "failover": "0",
     "ttl": "300",
     "status": 1
   }
@@ -276,7 +269,6 @@ func TestClient_ListTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_acme-challenge",
     "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "failover": "0",
     "ttl": "3600",
     "status": 1
   },
@@ -285,7 +277,6 @@ func TestClient_ListTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_github-challenge",
     "record": "b66b8324b5",
-    "failover": "0",
     "ttl": "300",
     "status": 1
   }
@@ -293,13 +284,12 @@ func TestClient_ListTxtRecord(t *testing.T) {
 			expected: expected{
 				txtRecords: []Record{
 					{
-						ID:       5769228,
-						Type:     "TXT",
-						Host:     "_acme-challenge",
-						Record:   "txtTXTtxtTXTtxtTXTtxtTXT",
-						Failover: 0,
-						TTL:      3600,
-						Status:   1,
+						ID:     5769228,
+						Type:   "TXT",
+						Host:   "_acme-challenge",
+						Record: "txtTXTtxtTXTtxtTXTtxtTXT",
+						TTL:    3600,
+						Status: 1,
 					},
 				},
 			},
@@ -314,7 +304,6 @@ func TestClient_ListTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_other-challenge",
     "record": "txtTXTtxtTXTtxtTXTtxtTXT",
-    "failover": "0",
     "ttl": "3600",
     "status": 1
   },
@@ -323,7 +312,6 @@ func TestClient_ListTxtRecord(t *testing.T) {
     "type": "TXT",
     "host": "_github-challenge",
     "record": "b66b8324b5",
-    "failover": "0",
     "ttl": "300",
     "status": 1
   }

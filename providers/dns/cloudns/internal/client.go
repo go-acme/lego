@@ -56,6 +56,8 @@ func NewClient(authID, subAuthID, authPassword string) (*Client, error) {
 func (c *Client) AddRecord(ctx context.Context, rr RecordRequest) error {
 	endpoint := c.BaseURL.JoinPath("add-record.json")
 
+	rr.TTL = ttlRounder(rr.TTL)
+
 	values, err := querystring.Values(rr)
 	if err != nil {
 		return err
@@ -255,7 +257,7 @@ func (c *Client) do(req *http.Request) (json.RawMessage, error) {
 	return raw, nil
 }
 
-// Rounds the given TTL in seconds to the next accepted value.
+// ttlRounder rounds the given TTL in seconds to the next accepted value.
 // Accepted TTL values are:
 //   - 60 = 1 minute
 //   - 300 = 5 minutes

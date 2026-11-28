@@ -120,9 +120,22 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("cloudns: %w", err)
 	}
 
-	err = d.client.AddTxtRecord(ctx, zone.Name, info.EffectiveFQDN, info.Value, d.config.TTL)
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
 	if err != nil {
-		return fmt.Errorf("cloudns: %w", err)
+		return err
+	}
+
+	rr := internal.RecordRequest{
+		DomainName: zone.Name,
+		Host:       subDomain,
+		Value:      info.Value,
+		TTL:        d.config.TTL,
+		Type:       "TXT",
+	}
+
+	err = d.client.AddRecord(ctx, rr)
+	if err != nil {
+		return fmt.Errorf("cloudns: add record: %w", err)
 	}
 
 	return d.waitNameservers(ctx, domain, zone)

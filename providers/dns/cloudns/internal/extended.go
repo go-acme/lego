@@ -28,25 +28,6 @@ func (c *Client) GetZone(ctx context.Context, authFQDN string) (*Zone, error) {
 	return nil, fmt.Errorf("zone %s not found for authFQDN %s", authZoneName, authFQDN)
 }
 
-// AddTxtRecord adds a TXT record.
-// https://www.cloudns.net/wiki/article/58/
-func (c *Client) AddTxtRecord(ctx context.Context, zoneName, fqdn, value string, ttl int) error {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
-	if err != nil {
-		return err
-	}
-
-	rr := RecordRequest{
-		DomainName: zoneName,
-		Host:       subDomain,
-		Value:      value,
-		TTL:        ttlRounder(ttl),
-		Type:       "TXT",
-	}
-
-	return c.AddRecord(ctx, rr)
-}
-
 // FindTxtRecord returns the TXT record a zone ID and a FQDN.
 func (c *Client) FindTxtRecord(ctx context.Context, zoneName, fqdn string) (*Record, error) {
 	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)

@@ -360,7 +360,7 @@ func TestClient_ListTxtRecord(t *testing.T) {
 	}
 }
 
-func TestClient_AddTxtRecord(t *testing.T) {
+func TestClient_AddRecord(t *testing.T) {
 	type expected struct {
 		query    url.Values
 		errorMsg string
@@ -371,7 +371,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 		authID      string
 		subAuthID   string
 		zoneName    string
-		authFQDN    string
+		host        string
 		value       string
 		ttl         int
 		apiResponse string
@@ -381,7 +381,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 			desc:        "sub-zone",
 			authID:      "myAuthID",
 			zoneName:    "example.com",
-			authFQDN:    "_acme-challenge.foo.example.com.",
+			host:        "_acme-challenge.foo",
 			value:       "txtTXTtxtTXTtxtTXTtxtTXT",
 			ttl:         60,
 			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
@@ -401,7 +401,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 			desc:        "main zone (authID)",
 			authID:      "myAuthID",
 			zoneName:    "example.com",
-			authFQDN:    "_acme-challenge.example.com.",
+			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         60,
 			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
@@ -421,7 +421,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 			desc:        "main zone (subAuthID)",
 			subAuthID:   "mySubAuthID",
 			zoneName:    "example.com",
-			authFQDN:    "_acme-challenge.example.com.",
+			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         60,
 			apiResponse: `{"status":"Success","statusDescription":"The record was added successfully."}`,
@@ -441,7 +441,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 			desc:        "invalid status",
 			authID:      "myAuthID",
 			zoneName:    "example.com",
-			authFQDN:    "_acme-challenge.example.com.",
+			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
 			ttl:         120,
 			apiResponse: `{"status":"Failed","statusDescription":"Invalid TTL. Choose from the list of the values we support."}`,
@@ -462,9 +462,9 @@ func TestClient_AddTxtRecord(t *testing.T) {
 			desc:        "invalid json response",
 			authID:      "myAuthID",
 			zoneName:    "example.com",
-			authFQDN:    "_acme-challenge.example.com.",
+			host:        "_acme-challenge",
 			value:       "TXTtxtTXTtxtTXTtxtTXTtxt",
-			ttl:         120,
+			ttl:         300,
 			apiResponse: `[{}]`,
 			expected: expected{
 				query: url.Values{
@@ -491,7 +491,15 @@ func TestClient_AddTxtRecord(t *testing.T) {
 				).
 				Build(t)
 
-			err := client.AddTxtRecord(t.Context(), test.zoneName, test.authFQDN, test.value, test.ttl)
+			rr := RecordRequest{
+				DomainName: test.zoneName,
+				Host:       test.host,
+				Value:      test.value,
+				TTL:        test.ttl,
+				Type:       "TXT",
+			}
+
+			err := client.AddRecord(t.Context(), rr)
 
 			if test.expected.errorMsg != "" {
 				require.EqualError(t, err, test.expected.errorMsg)

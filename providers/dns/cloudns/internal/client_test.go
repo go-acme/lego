@@ -108,7 +108,7 @@ func TestClient_GetZone(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /get-zone-info.json",
-					ServerResponse(test.apiResponse),
+					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").
@@ -188,7 +188,7 @@ func TestClient_ListRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /records.json",
-					ServerResponse(test.apiResponse),
+					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").
@@ -342,7 +342,7 @@ func TestClient_AddRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient(test.subAuthID)).
 				Route("POST /add-record.json",
-					ServerResponse(test.apiResponse),
+					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						WithValues(test.expected.query),
 				).
@@ -430,7 +430,7 @@ func TestClient_RemoveRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("POST /delete-record.json",
-					ServerResponse(test.apiResponse),
+					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						WithValues(test.expected.query),
 				).
@@ -447,7 +447,7 @@ func TestClient_RemoveRecord(t *testing.T) {
 	}
 }
 
-func ServerResponse(resp string) http.Handler {
+func mockServerResponse(resp string) http.Handler {
 	if strings.HasSuffix(resp, ".json") {
 		return servermock.ResponseFromFixture(resp)
 	}

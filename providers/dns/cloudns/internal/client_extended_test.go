@@ -55,7 +55,7 @@ func TestClient_GetSyncProgress(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := servermock.NewBuilder[*Client](setupClient("")).
 				Route("GET /update-status.json",
-					ServerResponse(test.apiResponse),
+					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
 						With("auth-id", "myAuthID").
 						With("auth-password", "myAuthPassword").

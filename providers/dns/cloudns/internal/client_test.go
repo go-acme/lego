@@ -205,7 +205,6 @@ func TestClient_ListRecord(t *testing.T) {
 			}
 
 			txtRecords, err := client.ListRecords(t.Context(), filter)
-			// txtRecords, err := client.ListTxtRecords(t.Context(), test.zoneName, test.authFQDN)
 
 			if test.expected.errorMsg != "" {
 				require.EqualError(t, err, test.expected.errorMsg)

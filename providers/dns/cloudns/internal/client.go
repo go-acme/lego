@@ -155,8 +155,9 @@ func (c *Client) ListRecords(ctx context.Context, filter RecordsFilter) (map[str
 	return raw, nil
 }
 
+// GetZone gets domain name information.
 // https://www.cloudns.net/wiki/article/134/
-func (c *Client) getZone(ctx context.Context, zoneName string) (*Zone, error) {
+func (c *Client) GetZone(ctx context.Context, zoneName string) (*Zone, error) {
 	endpoint := c.BaseURL.JoinPath("get-zone-info.json")
 
 	q := endpoint.Query()

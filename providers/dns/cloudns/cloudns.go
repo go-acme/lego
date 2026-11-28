@@ -120,7 +120,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("cloudns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(authZone))
+	zone, err := d.findZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
 		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
@@ -155,7 +155,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("cloudns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(authZone))
+	zone, err := d.findZone(ctx, dns01.UnFqdn(authZone))
 	if err != nil {
 		return fmt.Errorf("cloudns: get zone: %w", err)
 	}
@@ -192,6 +192,19 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 // Adjusting here to cope with spikes in propagation times.
 func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
+}
+
+func (d *DNSProvider) findZone(ctx context.Context, zoneName string) (*internal.Zone, error) {
+	zone, err := d.client.GetZone(ctx, zoneName)
+	if err != nil {
+		return nil, err
+	}
+
+	if zone.Name == zoneName {
+		return zone, nil
+	}
+
+	return nil, fmt.Errorf("zone %s not found", zoneName)
 }
 
 // waitNameservers At the time of writing 4 servers are found as authoritative, but 8 are reported during the sync.

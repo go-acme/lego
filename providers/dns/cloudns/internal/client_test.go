@@ -390,6 +390,63 @@ func TestClient_ListRecord(t *testing.T) {
 	}
 }
 
+func TestClient_GetZone(t *testing.T) {
+	type expected struct {
+		zone     *Zone
+		errorMsg string
+	}
+
+	testCases := []struct {
+		desc        string
+		zoneName    string
+		apiResponse string
+		expected    expected
+	}{
+		{
+			desc:        "success",
+			zoneName:    "example.com",
+			apiResponse: "get-zone-info.json",
+			expected: expected{
+				zone: &Zone{
+					Name: "example.com",
+					Type: "master",
+				},
+			},
+		},
+		{
+			desc:        "invalid json response",
+			zoneName:    "example.com",
+			apiResponse: `[{}]`,
+			expected: expected{
+				errorMsg: "unable to unmarshal response: [status code: 200] body: [{}] error: json: cannot unmarshal array into Go value of type internal.Zone",
+			},
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			client := servermock.NewBuilder[*Client](setupClient("")).
+				Route("GET /get-zone-info.json",
+					ServerResponse(test.apiResponse),
+					servermock.CheckQueryParameter().Strict().
+						With("auth-id", "myAuthID").
+						With("auth-password", "myAuthPassword").
+						With("domain-name", "example.com"),
+				).
+				Build(t)
+
+			zone, err := client.GetZone(t.Context(), test.zoneName)
+
+			if test.expected.errorMsg != "" {
+				require.EqualError(t, err, test.expected.errorMsg)
+			} else {
+				require.NoError(t, err)
+				assert.Equal(t, test.expected.zone, zone)
+			}
+		})
+	}
+}
+
 func ServerResponse(resp string) http.Handler {
 	if strings.HasSuffix(resp, ".json") {
 		return servermock.ResponseFromFixture(resp)

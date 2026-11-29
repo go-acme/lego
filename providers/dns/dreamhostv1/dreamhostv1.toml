@@ -13,8 +13,8 @@ lego run --dns dreamhostv1 -d '*.example.com' -d example.com
   [Configuration.Credentials]
     DREAMHOSTV1_API_KEY = "API key"
   [Configuration.Additional]
-    DREAMHOSTV1_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
-    DREAMHOSTV1_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    DREAMHOSTV1_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 60)"
+    DREAMHOSTV1_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 3600)"
     DREAMHOSTV1_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]

@@ -2,36 +2,17 @@ package dreamhost
 
 import (
 	"net/http/httptest"
+	"net/url"
 	"testing"
-	"time"
 
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 const envDomain = envNamespace + "DOMAIN"
 
-var envTest = tester.NewEnvTest(EnvAPIKey).
-	WithDomain(envDomain)
-
-const (
-	fakeAPIKey         = "asdf1234"
-	fakeChallengeToken = "foobar"
-	fakeKeyAuth        = "w6uP8Tcg6K2QR905Rms8iXTlksL6OD1KOWBxTK7wxPI"
-)
-
-func mockBuilder() *servermock.Builder[*DNSProvider] {
-	return servermock.NewBuilder(func(server *httptest.Server) (*DNSProvider, error) {
-		config := NewDefaultConfig()
-		config.APIKey = fakeAPIKey
-		config.BaseURL = server.URL
-		config.HTTPClient = server.Client()
-
-		return NewDNSProviderConfig(config)
-	})
-}
+var envTest = tester.NewEnvTest(EnvAPIKey).WithDomain(envDomain)
 
 func TestNewDNSProvider(t *testing.T) {
 	testCases := []struct {
@@ -42,14 +23,12 @@ func TestNewDNSProvider(t *testing.T) {
 		{
 			desc: "success",
 			envVars: map[string]string{
-				EnvAPIKey: "123",
+				EnvAPIKey: "secret",
 			},
 		},
 		{
-			desc: "missing API key",
-			envVars: map[string]string{
-				EnvAPIKey: "",
-			},
+			desc:     "missing credentials",
+			envVars:  map[string]string{},
 			expected: "dreamhost: some credentials information are missing: DREAMHOST_API_KEY",
 		},
 	}
@@ -65,8 +44,10 @@ func TestNewDNSProvider(t *testing.T) {
 			p, err := NewDNSProvider()
 
 			if test.expected == "" {
-				assert.NoError(t, err)
-				assert.NotNil(t, p)
+				require.NoError(t, err)
+				require.NotNil(t, p)
+				require.NotNil(t, p.config)
+				require.NotNil(t, p.client)
 			} else {
 				require.EqualError(t, err, test.expected)
 			}
@@ -82,7 +63,7 @@ func TestNewDNSProviderConfig(t *testing.T) {
 	}{
 		{
 			desc:   "success",
-			apiKey: "123",
+			apiKey: "secret",
 		},
 		{
 			desc:     "missing credentials",
@@ -98,8 +79,10 @@ func TestNewDNSProviderConfig(t *testing.T) {
 			p, err := NewDNSProviderConfig(config)
 
 			if test.expected == "" {
-				assert.NoError(t, err)
-				assert.NotNil(t, p)
+				require.NoError(t, err)
+				require.NotNil(t, p)
+				require.NotNil(t, p.config)
+				require.NotNil(t, p.client)
 			} else {
 				require.EqualError(t, err, test.expected)
 			}
@@ -107,55 +90,7 @@ func TestNewDNSProviderConfig(t *testing.T) {
 	}
 }
 
-func TestDNSProvider_Present(t *testing.T) {
-	provider := mockBuilder().
-		Route("GET /",
-			servermock.RawStringResponse(`{"data":"record_added","result":"success"}`),
-			servermock.CheckQueryParameter().Strict().
-				With("cmd", "dns-add_record").
-				With("comment", "Managed+By+lego").
-				With("format", "json").
-				With("record", "_acme-challenge.example.com").
-				With("type", "TXT").
-				With("key", fakeAPIKey).
-				With("value", fakeKeyAuth),
-		).
-		Build(t)
-
-	err := provider.Present(t.Context(), "example.com", "", fakeChallengeToken)
-	require.NoError(t, err)
-}
-
-func TestDNSProvider_PresentFailed(t *testing.T) {
-	provider := mockBuilder().
-		Route("GET /",
-			servermock.RawStringResponse(`{"data":"record_already_exists_remove_first","result":"error"}`)).
-		Build(t)
-
-	err := provider.Present(t.Context(), "example.com", "", fakeChallengeToken)
-	require.EqualError(t, err, "dreamhost: add TXT record failed: record_already_exists_remove_first")
-}
-
-func TestDNSProvider_Cleanup(t *testing.T) {
-	provider := mockBuilder().
-		Route("GET /",
-			servermock.RawStringResponse(`{"data":"record_removed","result":"success"}`),
-			servermock.CheckQueryParameter().Strict().
-				With("cmd", "dns-remove_record").
-				With("comment", "Managed+By+lego").
-				With("format", "json").
-				With("record", "_acme-challenge.example.com").
-				With("type", "TXT").
-				With("key", fakeAPIKey).
-				With("value", fakeKeyAuth),
-		).
-		Build(t)
-
-	err := provider.CleanUp(t.Context(), "example.com", "", fakeChallengeToken)
-	require.NoError(t, err)
-}
-
-func TestLivePresentAndCleanUp(t *testing.T) {
+func TestLivePresent(t *testing.T) {
 	if !envTest.IsLiveTest() {
 		t.Skip("skipping live test")
 	}
@@ -167,9 +102,70 @@ func TestLivePresentAndCleanUp(t *testing.T) {
 
 	err = provider.Present(t.Context(), envTest.GetDomain(), "", "123d==")
 	require.NoError(t, err)
+}
 
-	time.Sleep(1 * time.Second)
+func TestLiveCleanUp(t *testing.T) {
+	if !envTest.IsLiveTest() {
+		t.Skip("skipping live test")
+	}
+
+	envTest.RestoreEnv()
+
+	provider, err := NewDNSProvider()
+	require.NoError(t, err)
 
 	err = provider.CleanUp(t.Context(), envTest.GetDomain(), "", "123d==")
+	require.NoError(t, err)
+}
+
+func mockBuilder() *servermock.Builder[*DNSProvider] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*DNSProvider, error) {
+			config := NewDefaultConfig()
+			config.APIKey = "secret"
+			config.HTTPClient = server.Client()
+
+			p, err := NewDNSProviderConfig(config)
+			if err != nil {
+				return nil, err
+			}
+
+			p.client.BaseURL, _ = url.Parse(server.URL)
+
+			return p, nil
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithAuthorization("Bearer secret"),
+	)
+}
+
+func TestDNSProvider_Present(t *testing.T) {
+	provider := mockBuilder().
+		Route("POST /dns/example.com",
+			servermock.ResponseFromInternal("create_record.json"),
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
+		Route("GET /tasks/928144",
+			servermock.ResponseFromInternal("task_status_success.json"),
+		).
+		Build(t)
+
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
+	require.NoError(t, err)
+}
+
+func TestDNSProvider_CleanUp(t *testing.T) {
+	provider := mockBuilder().
+		Route("DELETE /dns/example.com",
+			servermock.ResponseFromInternal("delete_record.json"),
+			servermock.CheckRequestJSONBodyFromInternal("delete_record-request.json"),
+		).
+		Route("GET /tasks/928145",
+			servermock.ResponseFromInternal("task_status_success.json"),
+		).
+		Build(t)
+
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }

@@ -1,8 +1,10 @@
 package internal
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,79 +12,98 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/internal/errutils"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
-// DefaultBaseURL the default API endpoint.
-const DefaultBaseURL = "https://api.dreamhost.com"
+const defaultBaseURL = "https://api.dreamhost.com/v1"
 
-const (
-	cmdAddRecord    = "dns-add_record"
-	cmdRemoveRecord = "dns-remove_record"
-)
-
-// Client the Dreamhost API client.
+// Client the DreamHost API client.
 type Client struct {
 	apiKey string
 
-	BaseURL    string
+	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
-// NewClient Creates a new Client.
-func NewClient(apiKey string) *Client {
+// NewClient creates a new Client.
+func NewClient(apiKey string) (*Client, error) {
+	if apiKey == "" {
+		return nil, errors.New("credentials missing")
+	}
+
+	baseURL, _ := url.Parse(defaultBaseURL)
+
 	return &Client{
 		apiKey:     apiKey,
-		BaseURL:    DefaultBaseURL,
-		HTTPClient: &http.Client{Timeout: 5 * time.Second},
-	}
+		BaseURL:    baseURL,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
+	}, nil
 }
 
-// AddRecord adds a TXT record.
-func (c *Client) AddRecord(ctx context.Context, domain, value string) error {
-	query, err := c.buildEndpoint(cmdAddRecord, domain, value)
-	if err != nil {
-		return err
-	}
+// CreateRecord creates one or more DNS records for a domain asynchronously.
+// https://developers.dreamhost.com/#tag/dns-management/POST/v1/dns/{domain}
+func (c *Client) CreateRecord(ctx context.Context, domain string, record CreateRecordRequest) (*APIResponse, error) {
+	endpoint := c.BaseURL.JoinPath("dns", domain)
 
-	return c.updateTxtRecord(ctx, query)
-}
-
-// RemoveRecord removes a TXT record.
-func (c *Client) RemoveRecord(ctx context.Context, domain, value string) error {
-	query, err := c.buildEndpoint(cmdRemoveRecord, domain, value)
-	if err != nil {
-		return err
-	}
-
-	return c.updateTxtRecord(ctx, query)
-}
-
-// action is either cmdAddRecord or cmdRemoveRecord.
-func (c *Client) buildEndpoint(action, domain, txt string) (*url.URL, error) {
-	endpoint, err := url.Parse(c.BaseURL)
+	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, record)
 	if err != nil {
 		return nil, err
 	}
 
-	query := endpoint.Query()
-	query.Set("key", c.apiKey)
-	query.Set("cmd", action)
-	query.Set("format", "json")
-	query.Set("record", domain)
-	query.Set("type", "TXT")
-	query.Set("value", txt)
-	query.Set("comment", url.QueryEscape("Managed By lego"))
-	endpoint.RawQuery = query.Encode()
+	result := new(APIResponse)
 
-	return endpoint, nil
+	err = c.do(req, result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }
 
-// updateTxtRecord will either add or remove a TXT record.
-func (c *Client) updateTxtRecord(ctx context.Context, endpoint *url.URL) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), http.NoBody)
+// DeleteRecord deletes an existing DNS record asynchronously.
+// https://developers.dreamhost.com/#tag/dns-management/DELETE/v1/dns/{domain}
+func (c *Client) DeleteRecord(ctx context.Context, domain string, record DeleteRecordRequest) (*APIResponse, error) {
+	endpoint := c.BaseURL.JoinPath("dns", domain)
+
+	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, record)
 	if err != nil {
-		return fmt.Errorf("unable to create request: %w", err)
+		return nil, err
 	}
+
+	result := new(APIResponse)
+
+	err = c.do(req, result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
+}
+
+// GetTaskStatus returns the current status of an asynchronous API operation.
+// https://developers.dreamhost.com/#tag/dns-management/POST/v1/dns/tag/tasks-overview/GET/v1/tasks/{taskId}
+func (c *Client) GetTaskStatus(ctx context.Context, taskID string) (*APIResponse, error) {
+	endpoint := c.BaseURL.JoinPath("tasks", taskID)
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	result := new(APIResponse)
+
+	err = c.do(req, result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
+}
+
+func (c *Client) do(req *http.Request, result any) error {
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
@@ -91,8 +112,12 @@ func (c *Client) updateTxtRecord(ctx context.Context, endpoint *url.URL) error {
 
 	defer func() { _ = resp.Body.Close() }()
 
-	if resp.StatusCode != http.StatusOK {
-		return errutils.NewUnexpectedResponseStatusCodeError(req, resp)
+	if resp.StatusCode/100 != 2 {
+		return parseError(req, resp)
+	}
+
+	if result == nil {
+		return nil
 	}
 
 	raw, err := io.ReadAll(resp.Body)
@@ -100,16 +125,47 @@ func (c *Client) updateTxtRecord(ctx context.Context, endpoint *url.URL) error {
 		return errutils.NewReadResponseError(req, resp.StatusCode, err)
 	}
 
-	var response apiResponse
-
-	err = json.Unmarshal(raw, &response)
+	err = json.Unmarshal(raw, result)
 	if err != nil {
 		return errutils.NewUnmarshalError(req, resp.StatusCode, raw, err)
 	}
 
-	if response.Result == "error" {
-		return fmt.Errorf("add TXT record failed: %s", response.Data)
+	return nil
+}
+
+func newJSONRequest(ctx context.Context, method string, endpoint *url.URL, payload any) (*http.Request, error) {
+	buf := new(bytes.Buffer)
+
+	if payload != nil {
+		err := json.NewEncoder(buf).Encode(payload)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create request JSON body: %w", err)
+		}
 	}
 
-	return nil
+	req, err := http.NewRequestWithContext(ctx, method, endpoint.String(), buf)
+	if err != nil {
+		return nil, fmt.Errorf("unable to create request: %w", err)
+	}
+
+	req.Header.Set("Accept", "application/json")
+
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+
+	return req, nil
+}
+
+func parseError(req *http.Request, resp *http.Response) error {
+	raw, _ := io.ReadAll(resp.Body)
+
+	errAPI := new(APIError)
+
+	err := json.Unmarshal(raw, errAPI)
+	if err != nil {
+		return errutils.NewUnexpectedStatusCodeError(req, resp.StatusCode, raw)
+	}
+
+	return errAPI
 }

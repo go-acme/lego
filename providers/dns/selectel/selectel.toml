@@ -1,5 +1,7 @@
-Name = "Selectel"
-Description = ''''''
+Name = "Selectel (DEPRECATED)"
+Description = """
+Deprecated: use `selectelv2` instead.
+"""
 URL = "https://kb.selectel.com/"
 Code = "selectel"
 Since = "v1.2.0"

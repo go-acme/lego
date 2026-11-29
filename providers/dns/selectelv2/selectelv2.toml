@@ -29,5 +29,5 @@ lego run --dns selectelv2 -d '*.example.com' -d example.com
     SELECTELV2_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://developers.selectel.ru/docs/cloud-services/dns_api/dns_api_actual/"
+  API = "https://docs.selectel.ru/en/api/dns-actual/"
   GoClient = "https://github.com/selectel/domains-go"

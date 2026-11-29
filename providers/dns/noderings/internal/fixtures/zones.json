@@ -1,0 +1,25 @@
+{
+  "zones": [
+    {
+      "id": "z123",
+      "name": "example.com",
+      "state": "ACTIVE",
+      "assignedNameservers": [
+        "ans1.nrings.io",
+        "ans2.nrings.io"
+      ],
+      "delegationOk": true
+    },
+    {
+      "id": "zone-2",
+      "name": "example.org",
+      "state": "ACTIVE",
+      "assignedNameservers": [
+        "ans1.nrings.io",
+        "ans2.nrings.io"
+      ],
+      "delegationOk": true
+    }
+  ],
+  "totalCount": "2"
+}

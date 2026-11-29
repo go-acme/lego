@@ -1,0 +1,10 @@
+{
+  "record": {
+    "name": "_acme-challenge",
+    "type": "TXT",
+    "ttl": 120,
+    "rdata": [
+      "\"other\""
+    ]
+  }
+}

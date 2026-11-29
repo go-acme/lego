@@ -26,7 +26,7 @@ Configuration for [DreamHost](https://www.dreamhost.com).
 Here is an example bash command using the DreamHost provider:
 
 ```bash
-DREAMHOST_API_KEY="YOURAPIKEY" \
+DREAMHOST_API_KEY="xxx" \
 lego run --dns dreamhost -d '*.example.com' -d example.com
 ```
 
@@ -37,7 +37,7 @@ lego run --dns dreamhost -d '*.example.com' -d example.com
 
 | Environment Variable Name | Description |
 |-----------------------|-------------|
-| `DREAMHOST_API_KEY` | The API key |
+| `DREAMHOST_API_KEY` | API key |
 
 The environment variable names can be suffixed by `_FILE` to reference a file instead of a value.
 More information [here]({{% ref "dns#configuration-and-credentials" %}}).
@@ -59,7 +59,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://help.dreamhost.com/hc/en-us/articles/217560167-API_overview)
+- [API documentation](https://developers.dreamhost.com/#description/introduction)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/dreamhost/dreamhost.toml -->

@@ -2025,7 +2025,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "godaddyv3":
 		// generated from: providers/dns/godaddyv3/godaddyv3.toml
-		ew.writeln(`Configuration for Go Daddy (v3).`)
+		ew.writeln(`Configuration for Go Daddy v3.`)
 		ew.writeln(`Code:	'godaddyv3'`)
 		ew.writeln(`Since:	'v5.6.0'`)
 		ew.writeln()
@@ -2719,7 +2719,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "linode":
 		// generated from: providers/dns/linode/linode.toml
-		ew.writeln(`Configuration for Linode (v4).`)
+		ew.writeln(`Configuration for Linode v4.`)
 		ew.writeln(`Code:	'linode'`)
 		ew.writeln(`Since:	'v1.1.0'`)
 		ew.writeln()
@@ -3340,7 +3340,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "nicru":
 		// generated from: providers/dns/nicru/nicru.toml
-		ew.writeln(`Configuration for RU CENTER.`)
+		ew.writeln(`Configuration for RU Center.`)
 		ew.writeln(`Code:	'nicru'`)
 		ew.writeln(`Since:	'v4.24.0'`)
 		ew.writeln()
@@ -4057,7 +4057,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "selectel":
 		// generated from: providers/dns/selectel/selectel.toml
-		ew.writeln(`Configuration for Selectel.`)
+		ew.writeln(`Configuration for Selectel (DEPRECATED).`)
 		ew.writeln(`Code:	'selectel'`)
 		ew.writeln(`Since:	'v1.2.0'`)
 		ew.writeln()
@@ -4126,7 +4126,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "selfhostdev2":
 		// generated from: providers/dns/selfhostdev2/selfhostdev2.toml
-		ew.writeln(`Configuration for SelfHost.(de|eu).`)
+		ew.writeln(`Configuration for SelfHost.(de|eu) v2.`)
 		ew.writeln(`Code:	'selfhostdev2'`)
 		ew.writeln(`Since:	'v5.6.0'`)
 		ew.writeln()

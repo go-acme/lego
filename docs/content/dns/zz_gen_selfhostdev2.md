@@ -1,5 +1,5 @@
 ---
-title: "SelfHost.(de|eu)"
+title: "SelfHost.(de|eu) v2"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: selfhostdev2
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [SelfHost.(de|eu)](https://www.selfhost.de).
+Configuration for [SelfHost.(de|eu) v2](https://www.selfhost.de).
 
 
 <!--more-->
@@ -23,7 +23,7 @@ Configuration for [SelfHost.(de|eu)](https://www.selfhost.de).
 - Since: v5.6.0
 
 
-Here is an example bash command using the SelfHost.(de|eu) provider:
+Here is an example bash command using the SelfHost.(de|eu) v2 provider:
 
 ```bash
 SELFHOSTDEV2_API_KEYS="example.com:xx.yy,example.org:ww.zz" \

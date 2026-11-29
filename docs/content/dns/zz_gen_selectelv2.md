@@ -70,7 +70,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://developers.selectel.ru/docs/cloud-services/dns_api/dns_api_actual/)
+- [API documentation](https://docs.selectel.ru/en/api/dns-actual/)
 - [Go client](https://github.com/selectel/domains-go)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->

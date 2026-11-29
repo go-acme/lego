@@ -1,5 +1,5 @@
 ---
-title: "Go Daddy (v3)"
+title: "Go Daddy v3"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: godaddyv3
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [Go Daddy (v3)](https://godaddy.com).
+Configuration for [Go Daddy v3](https://godaddy.com).
 
 
 <!--more-->
@@ -23,7 +23,7 @@ Configuration for [Go Daddy (v3)](https://godaddy.com).
 - Since: v5.6.0
 
 
-Here is an example bash command using the Go Daddy (v3) provider:
+Here is an example bash command using the Go Daddy v3 provider:
 
 ```bash
 GODADDYV3_PERSONAL_ACCESS_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \

@@ -1,5 +1,5 @@
 ---
-title: "Linode (v4)"
+title: "Linode v4"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: linode
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [Linode (v4)](https://www.linode.com/).
+Configuration for [Linode v4](https://www.linode.com/).
 
 
 <!--more-->
@@ -23,7 +23,7 @@ Configuration for [Linode (v4)](https://www.linode.com/).
 - Since: v1.1.0
 
 
-Here is an example bash command using the Linode (v4) provider:
+Here is an example bash command using the Linode v4 provider:
 
 ```bash
 LINODE_TOKEN=xxxxx \

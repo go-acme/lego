@@ -1,103 +1,140 @@
 package internal
 
 import (
+	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
+	"time"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("secret")
-	client.BaseURL = server.URL
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder[*Client](
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient("secret")
+			if err != nil {
+				return nil, err
+			}
 
-	return client, nil
-}
+			client.BaseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
 
-func TestClient_AddRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("GET /", servermock.RawStringResponse(`{}`),
-			servermock.CheckQueryParameter().Strict().
-				With("cmd", "dns-add_record").
-				With("comment", "Managed+By+lego").
-				With("format", "json").
-				With("key", "secret").
-				With("record", "example.com").
-				With("type", "TXT").
-				With("value", "aaa")).
-		Build(t)
-
-	err := client.AddRecord(t.Context(), "example.com", "aaa")
-	require.NoError(t, err)
-}
-
-func TestClient_RemoveRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("GET /", servermock.RawStringResponse(`{}`),
-			servermock.CheckQueryParameter().Strict().
-				With("cmd", "dns-remove_record").
-				With("comment", "Managed+By+lego").
-				With("format", "json").
-				With("key", "secret").
-				With("record", "example.com").
-				With("type", "TXT").
-				With("value", "aaa")).
-		Build(t)
-
-	err := client.RemoveRecord(t.Context(), "example.com", "aaa")
-	require.NoError(t, err)
-}
-
-func TestClient_buildQuery(t *testing.T) {
-	const fakeAPIKey = "asdf1234"
-
-	testCases := []struct {
-		desc     string
-		apiKey   string
-		baseURL  string
-		action   string
-		domain   string
-		txt      string
-		expected string
-	}{
-		{
-			desc:     "success",
-			apiKey:   fakeAPIKey,
-			action:   cmdAddRecord,
-			domain:   "domain",
-			txt:      "TXTtxtTXT",
-			expected: "https://api.dreamhost.com?cmd=dns-add_record&comment=Managed%2BBy%2Blego&format=json&key=asdf1234&record=domain&type=TXT&value=TXTtxtTXT",
+			return client, nil
 		},
-		{
-			desc:    "Invalid base URL",
-			apiKey:  fakeAPIKey,
-			baseURL: ":",
-			action:  cmdAddRecord,
-			domain:  "domain",
-			txt:     "TXTtxtTXT",
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithAuthorization("Bearer secret"),
+	)
+}
+
+func TestClient_CreateRecord(t *testing.T) {
+	client := mockBuilder().
+		Route("POST /dns/example.com",
+			servermock.ResponseFromFixture("create_record.json"),
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
+		Build(t)
+
+	request := CreateRecordRequest{
+		Records: []DNSRecordInput{{
+			Name: "_acme-challenge",
+			Type: "TXT",
+			Fields: Fields{
+				Content: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+			},
+		}},
+	}
+
+	result, err := client.CreateRecord(t.Context(), "example.com", request)
+	require.NoError(t, err)
+
+	expected := &APIResponse{
+		Status:      "scheduled",
+		TaskID:      "928144",
+		CreatedAt:   time.Date(2026, time.September, 28, 10, 15, 24, 0, time.UTC),
+		CompletedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
+
+	assert.Equal(t, expected, result)
+}
+
+func TestClient_CreateRecord_error_400(t *testing.T) {
+	client := mockBuilder().
+		Route("POST /dns/example.com",
+			servermock.ResponseFromFixture("error_400.json").
+				WithStatusCode(http.StatusBadRequest),
+		).
+		Build(t)
+
+	request := CreateRecordRequest{}
+
+	_, err := client.CreateRecord(t.Context(), "example.com", request)
+	require.EqualError(t, err, "invalid_parameter: Invalid request parameters.; invalid_format: records[0].fields.ip: Must be a valid IP address. (correlationId: 550e8400-e29b-41d4-a716-446655440000)")
+}
+
+func TestClient_CreateRecord_error_403(t *testing.T) {
+	client := mockBuilder().
+		Route("POST /dns/example.com",
+			servermock.ResponseFromFixture("error_403.json").
+				WithStatusCode(http.StatusBadRequest),
+		).
+		Build(t)
+
+	request := CreateRecordRequest{}
+
+	_, err := client.CreateRecord(t.Context(), "example.com", request)
+	require.EqualError(t, err, "forbidden: You do not have permission to perform this operation.; required permissions: dns:write (correlationId: 550e8400-e29b-41d4-a716-446655440000)")
+}
+
+func TestClient_DeleteRecord(t *testing.T) {
+	client := mockBuilder().
+		Route("DELETE /dns/example.com",
+			servermock.ResponseFromFixture("delete_record.json"),
+			servermock.CheckRequestJSONBodyFromFixture("delete_record-request.json"),
+		).
+		Build(t)
+
+	request := DeleteRecordRequest{
+		Record: DNSRecordCriteria{
+			Name:  "_acme-challenge",
+			Type:  "TXT",
+			Value: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		},
 	}
 
-	for _, test := range testCases {
-		t.Run(test.desc, func(t *testing.T) {
-			t.Parallel()
+	result, err := client.DeleteRecord(t.Context(), "example.com", request)
+	require.NoError(t, err)
 
-			client := NewClient(test.apiKey)
-			if test.baseURL != "" {
-				client.BaseURL = test.baseURL
-			}
-
-			endpoint, err := client.buildEndpoint(test.action, test.domain, test.txt)
-
-			if test.expected == "" {
-				require.Error(t, err)
-			} else {
-				require.NoError(t, err)
-				assert.Equal(t, test.expected, endpoint.String())
-			}
-		})
+	expected := &APIResponse{
+		Status:      "scheduled",
+		TaskID:      "928145",
+		CreatedAt:   time.Date(2026, time.September, 28, 10, 15, 24, 0, time.UTC),
+		CompletedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}
+
+	assert.Equal(t, expected, result)
+}
+
+func TestClient_GetTaskStatus(t *testing.T) {
+	client := mockBuilder().
+		Route("GET /tasks/928144",
+			servermock.ResponseFromFixture("task_status_scheduled.json"),
+		).
+		Build(t)
+
+	result, err := client.GetTaskStatus(t.Context(), "928144")
+	require.NoError(t, err)
+
+	expected := &APIResponse{
+		Status:      "scheduled",
+		TaskID:      "928144",
+		CreatedAt:   time.Date(2026, time.September, 28, 10, 15, 24, 0, time.UTC),
+		CompletedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
+
+	assert.Equal(t, expected, result)
 }

@@ -1377,7 +1377,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 
 		ew.writeln(`Credentials:`)
-		ew.writeln(`	- "DREAMHOST_API_KEY":	The API key`)
+		ew.writeln(`	- "DREAMHOST_API_KEY":	API key`)
 		ew.writeln()
 
 		ew.writeln(`Additional Configuration:`)

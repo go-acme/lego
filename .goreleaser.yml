@@ -58,6 +58,8 @@ changelog:
     exclude:
       - '(?i)^chore:'
       - '(?i)^chore\([^:]+\):'
+      - '(?i)^tests:'
+      - '(?i)^tests\([^:]+\):'
       - '(?i)^refactor:'
       - '(?i)^refactor\([^:]+\):'
       - '(?i)^Detach v[\d|.]+'

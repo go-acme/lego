@@ -44,6 +44,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/conoha"
 	"github.com/go-acme/lego/v5/providers/dns/conohav3"
 	"github.com/go-acme/lego/v5/providers/dns/constellix"
+	"github.com/go-acme/lego/v5/providers/dns/contabo"
 	"github.com/go-acme/lego/v5/providers/dns/corenetworks"
 	"github.com/go-acme/lego/v5/providers/dns/cpanel"
 	"github.com/go-acme/lego/v5/providers/dns/curanet"
@@ -322,6 +323,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return conohav3.NewDNSProvider()
 	case "constellix":
 		return constellix.NewDNSProvider()
+	case "contabo":
+		return contabo.NewDNSProvider()
 	case "corenetworks":
 		return corenetworks.NewDNSProvider()
 	case "cpanel":
@@ -768,6 +771,7 @@ func GetProviderCodes() []string {
 		"conoha",
 		"conohav3",
 		"constellix",
+		"contabo",
 		"corenetworks",
 		"cpanel",
 		"curanet",

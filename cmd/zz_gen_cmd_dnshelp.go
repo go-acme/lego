@@ -810,6 +810,29 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/constellix`)
 
+	case "contabo":
+		// generated from: providers/dns/contabo/contabo.toml
+		ew.writeln(`Configuration for Contabo.`)
+		ew.writeln(`Code:	'contabo'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "CONTABO_CLIENT_ID":	Client ID`)
+		ew.writeln(`	- "CONTABO_CLIENT_SECRET":	Client Secret`)
+		ew.writeln(`	- "CONTABO_PASSWORD":	Password`)
+		ew.writeln(`	- "CONTABO_USERNAME":	Username`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "CONTABO_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "CONTABO_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "CONTABO_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "CONTABO_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/contabo`)
+
 	case "corenetworks":
 		// generated from: providers/dns/corenetworks/corenetworks.toml
 		ew.writeln(`Configuration for Core-Networks.`)

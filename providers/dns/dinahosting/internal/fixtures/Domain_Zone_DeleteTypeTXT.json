@@ -1,0 +1,6 @@
+{
+  "responseCode": 1000,
+  "message": "Success.",
+  "data": null,
+  "command": "Domain_Zone_DeleteTypeTXT"
+}

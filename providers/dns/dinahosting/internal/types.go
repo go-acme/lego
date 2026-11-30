@@ -1,18 +1,22 @@
 package internal
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 )
 
-type APIError struct {
-	ResponseCode  int            `json:"responseCode"`
-	Command       string         `json:"command"`
-	TransactionID string         `json:"trId"`
-	Errors        []ErrorDetails `json:"errors"`
+type APIEnvelope struct {
+	ResponseCode  int             `json:"responseCode"`
+	Message       string          `json:"message"`
+	Command       string          `json:"command"`
+	Data          json.RawMessage `json:"data"`
+	TransactionID string          `json:"trId"`
+	Errors        []ErrorDetails  `json:"errors"`
 }
 
-func (a *APIError) Error() string {
+func (a *APIEnvelope) AsError() error {
 	msg := new(strings.Builder)
 
 	_, _ = fmt.Fprintf(msg, "%d: %s (%s)", a.ResponseCode, a.Command, a.TransactionID)
@@ -21,7 +25,7 @@ func (a *APIError) Error() string {
 		msg.WriteString(": " + details.String())
 	}
 
-	return msg.String()
+	return errors.New(msg.String())
 }
 
 type ErrorDetails struct {

@@ -1,0 +1,147 @@
+package stationcz
+
+import (
+	"testing"
+
+	"github.com/go-acme/lego/v5/internal/tester"
+	"github.com/stretchr/testify/require"
+)
+
+const envDomain = envNamespace + "DOMAIN"
+
+var envTest = tester.NewEnvTest(EnvLogin, EnvPassword).WithDomain(envDomain)
+
+func TestNewDNSProvider(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		envVars  map[string]string
+		expected string
+	}{
+		{
+			desc: "success",
+			envVars: map[string]string{
+				EnvLogin:    "user123",
+				EnvPassword: "pass123",
+			},
+		},
+		{
+			desc: "missing credentials",
+			envVars: map[string]string{
+				EnvLogin:    "",
+				EnvPassword: "",
+			},
+			expected: "stationcz: some credentials information are missing: STATIONCZ_LOGIN,STATIONCZ_PASSWORD",
+		},
+		{
+			desc: "missing credentials: login",
+			envVars: map[string]string{
+				EnvLogin:    "",
+				EnvPassword: "pass123",
+			},
+			expected: "stationcz: some credentials information are missing: STATIONCZ_LOGIN",
+		},
+		{
+			desc: "missing credentials: password",
+			envVars: map[string]string{
+				EnvLogin:    "user123",
+				EnvPassword: "",
+			},
+			expected: "stationcz: some credentials information are missing: STATIONCZ_PASSWORD",
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			defer envTest.RestoreEnv()
+
+			envTest.ClearEnv()
+
+			envTest.Apply(test.envVars)
+
+			p, err := NewDNSProvider()
+
+			if test.expected == "" {
+				require.NoError(t, err)
+				require.NotNil(t, p)
+				require.NotNil(t, p.prv)
+			} else {
+				require.EqualError(t, err, test.expected)
+			}
+		})
+	}
+}
+
+func TestNewDNSProviderConfig(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		login    string
+		password string
+		expected string
+	}{
+		{
+			desc:     "success",
+			login:    "user123",
+			password: "pass123",
+		},
+		{
+			desc:     "credentials missing: login",
+			password: "pass123",
+			expected: "stationcz: credentials missing",
+		},
+		{
+			desc:     "credentials missing: password",
+			login:    "user123",
+			expected: "stationcz: credentials missing",
+		},
+		{
+			desc:     "credentials missing",
+			expected: "stationcz: credentials missing",
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			config := NewDefaultConfig()
+			config.Login = test.login
+			config.Password = test.password
+
+			p, err := NewDNSProviderConfig(config)
+
+			if test.expected == "" {
+				require.NoError(t, err)
+				require.NotNil(t, p)
+				require.NotNil(t, p.prv)
+			} else {
+				require.EqualError(t, err, test.expected)
+			}
+		})
+	}
+}
+
+func TestLivePresent(t *testing.T) {
+	if !envTest.IsLiveTest() {
+		t.Skip("skipping live test")
+	}
+
+	envTest.RestoreEnv()
+
+	provider, err := NewDNSProvider()
+	require.NoError(t, err)
+
+	err = provider.Present(t.Context(), envTest.GetDomain(), "", "123d==")
+	require.NoError(t, err)
+}
+
+func TestLiveCleanUp(t *testing.T) {
+	if !envTest.IsLiveTest() {
+		t.Skip("skipping live test")
+	}
+
+	envTest.RestoreEnv()
+
+	provider, err := NewDNSProvider()
+	require.NoError(t, err)
+
+	err = provider.CleanUp(t.Context(), envTest.GetDomain(), "", "123d==")
+	require.NoError(t, err)
+}

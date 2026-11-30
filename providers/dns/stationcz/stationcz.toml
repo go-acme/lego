@@ -1,0 +1,24 @@
+Name = "Station"
+Description = ''''''
+URL = "https://station.cz/en/"
+Code = "stationcz"
+Since = "v5.9.0"
+
+Example = '''
+STATIONCZ_LOGIN="xxx" \
+STATIONCZ_PASSWORD="yyy" \
+lego run --dns stationcz -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    STATIONCZ_LOGIN = "Login"
+    STATIONCZ_PASSWORD = "Password"
+  [Configuration.Additional]
+    STATIONCZ_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    STATIONCZ_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    STATIONCZ_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    STATIONCZ_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APISoap = "https://station.cz/manual/"

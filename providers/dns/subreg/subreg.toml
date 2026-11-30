@@ -1,0 +1,25 @@
+Name = "Subreg"
+Description = ''''''
+URL = "https://subreg.cz/en/"
+Code = "subreg"
+Since = "v5.9.0"
+
+Example = '''
+SUBREG_TOKEN="xxx" \
+lego run --dns subreg -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    SUBREG_TOKEN = "Token (recommended)"
+    SUBREG_LOGIN = "Login (mutuality exclusive with token)"
+    SUBREG_PASSWORD = "Password (mutuality exclusive with token)"
+  [Configuration.Additional]
+    SUBREG_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    SUBREG_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    SUBREG_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    SUBREG_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APIRest = "https://api.subreg.cz"
+  APISoap = "https://subreg.cz/manual/"

@@ -1,0 +1,24 @@
+Name = "Regnames"
+Description = ''''''
+URL = "https://regnames.ua/"
+Code = "regnames"
+Since = "v5.9.0"
+
+Example = '''
+REGNAMES_LOGIN="xxx" \
+REGNAMES_PASSWORD="yyy" \
+lego run --dns regnames -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    REGNAMES_LOGIN = "Login"
+    REGNAMES_PASSWORD = "Password"
+  [Configuration.Additional]
+    REGNAMES_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    REGNAMES_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    REGNAMES_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    REGNAMES_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APISoap = "https://regnames.eu/manual/"

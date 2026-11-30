@@ -1,0 +1,24 @@
+Name = "Domain.MR"
+Description = ''''''
+URL = "https://domain.mr/"
+Code = "domainmr"
+Since = "v5.9.0"
+
+Example = '''
+DOMAINMR_LOGIN="xxx" \
+DOMAINMR_PASSWORD="yyy" \
+lego run --dns domainmr -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    DOMAINMR_LOGIN = "Login"
+    DOMAINMR_PASSWORD = "Password"
+  [Configuration.Additional]
+    DOMAINMR_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    DOMAINMR_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    DOMAINMR_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    DOMAINMR_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APISoap = "https://domain.mr/manual/"

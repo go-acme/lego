@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns:Delete_DNS_Record xmlns:ns="http://subreg.cz/types">
+      <ssid>sid123</ssid>
+      <domain>example.com</domain>
+      <record>
+        <id>160</id>
+      </record>
+    </ns:Delete_DNS_Record>
+  </soap:Body>
+</soap:Envelope>

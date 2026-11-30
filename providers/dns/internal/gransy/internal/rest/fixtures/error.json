@@ -1,0 +1,5 @@
+{
+  "error": "Incorrect authorization token",
+  "code_major": 500,
+  "code_minor": 104
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns:Login xmlns:ns="http://subreg.cz/types">
+      <login>user</login>
+      <password>secret</password>
+    </ns:Login>
+  </soap:Body>
+</soap:Envelope>

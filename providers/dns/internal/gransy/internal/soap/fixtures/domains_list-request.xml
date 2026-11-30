@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns:Domains_List xmlns:ns="http://subreg.cz/types">
+      <ssid>sid123</ssid>
+    </ns:Domains_List>
+  </soap:Body>
+</soap:Envelope>

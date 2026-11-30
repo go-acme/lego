@@ -1,0 +1,15 @@
+{
+  "domains": [
+    {
+      "name": "example.com",
+      "expire": "2030-02-10",
+      "autorenew": "1"
+    },
+    {
+      "name": "example.org",
+      "expire": "2031-05-01",
+      "autorenew": "0"
+    }
+  ],
+  "count": 2
+}

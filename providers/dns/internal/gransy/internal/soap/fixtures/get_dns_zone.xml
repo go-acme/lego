@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="http://subreg.cz/types">
+  <SOAP-ENV:Body>
+    <ns1:Get_DNS_Zone_Container>
+      <response>
+        <status>ok</status>
+        <data>
+          <domain>example.com</domain>
+          <records>
+            <id>160</id>
+            <name></name>
+            <type>A</type>
+            <content>192.0.2.1</content>
+            <ttl>3600</ttl>
+          </records>
+          <records>
+            <id>161</id>
+            <name>mail</name>
+            <type>MX</type>
+            <content>smtp.example.com</content>
+            <prio>10</prio>
+            <ttl>1800</ttl>
+          </records>
+          <records>
+            <id>162</id>
+            <name>_acme-challenge</name>
+            <type>TXT</type>
+            <content>txt-value</content>
+          </records>
+        </data>
+      </response>
+    </ns1:Get_DNS_Zone_Container>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

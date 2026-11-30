@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="http://subreg.cz/types">
+  <SOAP-ENV:Body>
+    <ns1:Login_Container>
+      <response>
+        <status>ok</status>
+        <data>
+          <ssid>sid123</ssid>
+        </data>
+      </response>
+    </ns1:Login_Container>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

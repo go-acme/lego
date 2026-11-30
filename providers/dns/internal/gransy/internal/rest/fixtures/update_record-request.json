@@ -1,0 +1,5 @@
+{
+  "type": "TXT",
+  "content": "new-value",
+  "ttl": 300
+}

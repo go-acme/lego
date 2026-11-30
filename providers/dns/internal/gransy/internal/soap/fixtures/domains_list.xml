@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="http://subreg.cz/types">
+  <SOAP-ENV:Body>
+    <ns1:Domains_List_Container>
+      <response>
+        <status>ok</status>
+        <data>
+          <count>2</count>
+          <domains>
+            <name>example.com</name>
+            <expire>2030-02-10</expire>
+            <autorenew>1</autorenew>
+          </domains>
+          <domains>
+            <name>example.org</name>
+            <expire>2031-05-01</expire>
+            <autorenew>0</autorenew>
+          </domains>
+        </data>
+      </response>
+    </ns1:Domains_List_Container>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

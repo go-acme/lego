@@ -45,5 +45,5 @@ func (e *ErrorDetails) String() string {
 type TXTRecord struct {
 	Domain   string `url:"domain,omitempty"`
 	Hostname string `url:"hostname,omitempty"`
-	Value    string `url:"value,omitempty"`
+	Text     string `url:"text,omitempty"`
 }

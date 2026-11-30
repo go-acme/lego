@@ -113,7 +113,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	record := internal.TXTRecord{
 		Domain:   dns01.UnFqdn(authZone),
 		Hostname: subDomain,
-		Value:    info.Value,
+		Text:     info.Value,
 	}
 
 	err = d.client.AddTXTRecord(ctx, record)
@@ -141,7 +141,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	record := internal.TXTRecord{
 		Domain:   dns01.UnFqdn(authZone),
 		Hostname: subDomain,
-		Value:    info.Value,
+		Text:     info.Value,
 	}
 
 	err = d.client.DeleteTXTRecord(ctx, record)

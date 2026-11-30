@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "tenantId": "DE",
+      "customerId": "3f184ab8-a600-4e7c-8c9b-3413e21a3752",
+      "recordId": 1122,
+      "name": "_acme-challenge.example.com",
+      "type": "TXT",
+      "ttl": 120,
+      "prio": 0,
+      "data": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+      "port": "",
+      "weight": 1,
+      "flag": 1,
+      "tag": "issue"
+    }
+  ],
+  "_links": {
+    "self": "/v1/dns/zones/:zoneName/records"
+  }
+}

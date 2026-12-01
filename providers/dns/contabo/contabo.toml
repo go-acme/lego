@@ -19,8 +19,8 @@ lego run --dns contabo -d '*.example.com' -d example.com
     CONTABO_CLIENT_ID = "Client ID"
     CONTABO_CLIENT_SECRET = "Client Secret"
   [Configuration.Additional]
-    CONTABO_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
-    CONTABO_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    CONTABO_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 10)"
+    CONTABO_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 300)"
     CONTABO_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
     CONTABO_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 

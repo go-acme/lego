@@ -61,6 +61,11 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 The environment variable names can be suffixed by `_FILE` to reference a file instead of a value.
 More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
+## Description
+
+Note:
+The role 'Technician' is missing the permissions to delete TXT records, you must use the role 'Full Access'.
+This is a problem with Contabo itself, we recommend to report the problem to them.
 
 
 

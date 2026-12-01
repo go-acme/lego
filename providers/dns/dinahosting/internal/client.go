@@ -12,7 +12,6 @@ import (
 
 	"github.com/go-acme/lego/v5/internal/errutils"
 	"github.com/go-acme/lego/v5/internal/useragent"
-	querystring "github.com/google/go-querystring/query"
 )
 
 const defaultBaseURL = "https://dinahosting.com/special/api.php"
@@ -44,7 +43,13 @@ func NewClient(username, password string) (*Client, error) {
 }
 
 func (c *Client) AddTXTRecord(ctx context.Context, record TXTRecord) error {
-	req, err := c.newRequest(ctx, "Domain_Zone_AddTypeTXT", record)
+	payload := url.Values{
+		"domain":   {record.Domain},
+		"hostname": {record.Hostname},
+		"text":     {record.Value},
+	}
+
+	req, err := c.newRequest(ctx, "Domain_Zone_AddTypeTXT", payload)
 	if err != nil {
 		return err
 	}
@@ -53,7 +58,13 @@ func (c *Client) AddTXTRecord(ctx context.Context, record TXTRecord) error {
 }
 
 func (c *Client) DeleteTXTRecord(ctx context.Context, record TXTRecord) error {
-	req, err := c.newRequest(ctx, "Domain_Zone_DeleteTypeTXT", record)
+	payload := url.Values{
+		"domain":   {record.Domain},
+		"hostname": {record.Hostname},
+		"value":    {record.Value},
+	}
+
+	req, err := c.newRequest(ctx, "Domain_Zone_DeleteTypeTXT", payload)
 	if err != nil {
 		return err
 	}
@@ -94,15 +105,10 @@ func (c *Client) do(req *http.Request) error {
 	return nil
 }
 
-func (c *Client) newRequest(ctx context.Context, command string, data any) (*http.Request, error) {
+func (c *Client) newRequest(ctx context.Context, command string, values url.Values) (*http.Request, error) {
 	endpoint, err := url.Parse(c.BaseURL)
 	if err != nil {
 		return nil, err
-	}
-
-	values, err := querystring.Values(data)
-	if err != nil {
-		return nil, fmt.Errorf("unable to encode parameters: %w", err)
 	}
 
 	values.Set("AUTH_USER", c.username)

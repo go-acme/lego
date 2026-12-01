@@ -43,7 +43,7 @@ func TestClient_AddTXTRecord(t *testing.T) {
 	record := TXTRecord{
 		Domain:   "example.com",
 		Hostname: "_acme-challenge",
-		Text:     "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		Value:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 	}
 
 	err := client.AddTXTRecord(t.Context(), record)
@@ -60,7 +60,7 @@ func TestClient_AddTXTRecord_error(t *testing.T) {
 	record := TXTRecord{
 		Domain:   "example.com",
 		Hostname: "_acme-challenge",
-		Text:     "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		Value:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 	}
 
 	err := client.AddTXTRecord(t.Context(), record)
@@ -74,7 +74,7 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").
-				With("text", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
+				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
 				With("command", "Domain_Zone_DeleteTypeTXT"),
 		).
 		Build(t)
@@ -82,7 +82,7 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 	record := TXTRecord{
 		Domain:   "example.com",
 		Hostname: "_acme-challenge",
-		Text:     "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		Value:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 	}
 
 	err := client.DeleteTXTRecord(t.Context(), record)

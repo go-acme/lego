@@ -194,7 +194,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").
-				With("text", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
+				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
 				With("command", "Domain_Zone_DeleteTypeTXT"),
 		).
 		Build(t)

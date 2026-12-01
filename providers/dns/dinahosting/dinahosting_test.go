@@ -174,11 +174,11 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /",
-			servermock.Noop(),
+			servermock.ResponseFromInternal("Domain_Zone_AddTypeTXT.json"),
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").
-				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
+				With("text", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
 				With("command", "Domain_Zone_AddTypeTXT"),
 		).
 		Build(t)
@@ -190,7 +190,7 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /",
-			servermock.Noop(),
+			servermock.ResponseFromInternal("Domain_Zone_DeleteTypeTXT.json"),
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").

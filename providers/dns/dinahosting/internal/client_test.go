@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"net/http"
 	"net/http/httptest"
 	"testing"
 
@@ -32,11 +31,11 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /",
-			servermock.Noop(),
+			servermock.ResponseFromFixture("Domain_Zone_AddTypeTXT.json"),
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").
-				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
+				With("text", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
 				With("command", "Domain_Zone_AddTypeTXT"),
 		).
 		Build(t)
@@ -54,8 +53,7 @@ func TestClient_AddTXTRecord(t *testing.T) {
 func TestClient_AddTXTRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /",
-			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized),
+			servermock.ResponseFromFixture("error.json"),
 		).
 		Build(t)
 
@@ -72,7 +70,7 @@ func TestClient_AddTXTRecord_error(t *testing.T) {
 func TestClient_DeleteTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /",
-			servermock.Noop(),
+			servermock.ResponseFromFixture("Domain_Zone_DeleteTypeTXT.json"),
 			servermock.CheckQueryParameter().
 				With("domain", "example.com").
 				With("hostname", "_acme-challenge").

@@ -11,6 +11,13 @@ CONTABO_CLIENT_ID="iii" \
 CONTABO_CLIENT_SECRET="sss" \
 lego run --dns contabo -d '*.example.com' -d example.com
 '''
+Additional = '''
+## Description
+
+Note:
+The role 'Technician' is missing the permissions to delete TXT records, you must use the role 'Full Access'.
+This is a problem with Contabo itself, we recommend to report the problem to them.
+'''
 
 [Configuration]
   [Configuration.Credentials]

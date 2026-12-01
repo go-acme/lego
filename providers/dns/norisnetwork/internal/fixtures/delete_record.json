@@ -1,0 +1,11 @@
+{
+  "_data": [
+    {
+      "id": 1,
+      "name_idna": "example.com",
+      "name": "example.com",
+      "ttl": 1,
+      "_title": "example.com"
+    }
+  ]
+}

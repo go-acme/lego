@@ -1,0 +1,20 @@
+{
+  "_data": [
+    {
+      "id": 1,
+      "name_prefix": "www",
+      "dns_rr_type": {
+        "_title": "A"
+      },
+      "rdata": "192.0.2.1"
+    },
+    {
+      "id": 456,
+      "name_prefix": "_acme-challenge",
+      "dns_rr_type": {
+        "_title": "TXT"
+      },
+      "rdata": "\"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY\""
+    }
+  ]
+}

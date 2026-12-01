@@ -1,0 +1,14 @@
+{
+  "_attributes": {
+    "_log_message": "dns-01 challenge create",
+    "_create": [
+      {
+        "name": "_acme-challenge",
+        "type": "TXT",
+        "ttl": 120,
+        "rdata": "\"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY\""
+      }
+    ],
+    "_delete": []
+  }
+}

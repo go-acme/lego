@@ -18,8 +18,8 @@ type APIResponse[D any] struct {
 type Record struct {
 	ID       int64  `json:"recordId,omitempty"`
 	Name     string `json:"name,omitempty"`
-	Type     string `json:"type,omitempty"`
-	TTL      int    `json:"ttl,omitempty"`
-	Priority int    `json:"prio,omitempty"`
-	Data     string `json:"data,omitempty"`
+	Type     string `json:"type"`
+	TTL      int    `json:"ttl"`
+	Priority int    `json:"prio"`
+	Data     string `json:"data"`
 }

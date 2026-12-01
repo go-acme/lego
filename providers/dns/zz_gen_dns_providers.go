@@ -185,6 +185,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/porkbun"
 	"github.com/go-acme/lego/v5/providers/dns/poweradmin"
 	"github.com/go-acme/lego/v5/providers/dns/primedns"
+	"github.com/go-acme/lego/v5/providers/dns/rackcorp"
 	"github.com/go-acme/lego/v5/providers/dns/rackspace"
 	"github.com/go-acme/lego/v5/providers/dns/rage4"
 	"github.com/go-acme/lego/v5/providers/dns/rainyun"
@@ -604,6 +605,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return poweradmin.NewDNSProvider()
 	case "primedns":
 		return primedns.NewDNSProvider()
+	case "rackcorp":
+		return rackcorp.NewDNSProvider()
 	case "rackspace":
 		return rackspace.NewDNSProvider()
 	case "rage4":
@@ -909,6 +912,7 @@ func GetProviderCodes() []string {
 		"porkbun",
 		"poweradmin",
 		"primedns",
+		"rackcorp",
 		"rackspace",
 		"rage4",
 		"rainyun",

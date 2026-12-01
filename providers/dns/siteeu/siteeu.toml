@@ -1,0 +1,22 @@
+Name = "Site.eu"
+Description = ''''''
+URL = "https://site.eu/"
+Code = "siteeu"
+Since = "v5.9.0"
+
+Example = '''
+SITEEU_API_TOKEN="xxx" \
+lego run --dns siteeu -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    SITEEU_API_TOKEN = "API token"
+  [Configuration.Additional]
+    SITEEU_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    SITEEU_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    SITEEU_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    SITEEU_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://backend.site.eu/v2"

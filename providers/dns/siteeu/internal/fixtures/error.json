@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "DNS_001",
+    "message": "name or value is not valid, or name is a CNAME or uses other nameservers",
+    "fields": {
+      "phone_number": ["phone.constraint.invalid"]
+    }
+  }
+}

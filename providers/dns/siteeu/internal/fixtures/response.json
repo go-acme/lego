@@ -1,0 +1,8 @@
+{
+  "changed": true,
+  "name": "_acme-challenge.www.example.com.",
+  "zone": "example.com",
+  "values": [
+    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"
+  ]
+}

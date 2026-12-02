@@ -3026,6 +3026,26 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/mittwald`)
 
+	case "muumuu":
+		// generated from: providers/dns/muumuu/muumuu.toml
+		ew.writeln(`Configuration for Muumuu Domain/ムームードメイン.`)
+		ew.writeln(`Code:	'muumuu'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "MUUMUU_TOKEN":	Token`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "MUUMUU_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "MUUMUU_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "MUUMUU_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "MUUMUU_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/muumuu`)
+
 	case "myaddr":
 		// generated from: providers/dns/myaddr/myaddr.toml
 		ew.writeln(`Configuration for myaddr.{tools,dev,io}.`)

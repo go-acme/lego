@@ -18,9 +18,9 @@ limitations under the License.
 package internal
 
 import (
-	httpclient "github.com/huaweicloud/huaweicloud-sdk-go-v3/core"
-	hwdns "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2"
-	"github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/model"
+	httpclient "github.com/go-acme/huaweicloudv3dns/core"
+	hwdns "github.com/go-acme/huaweicloudv3dns/services/dns/v2"
+	"github.com/go-acme/huaweicloudv3dns/services/dns/v2/model"
 )
 
 type DnsClient struct {

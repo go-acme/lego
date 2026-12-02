@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
+	hwregion "github.com/go-acme/huaweicloudv3dns/services/dns/v2/region"
 	"github.com/go-acme/lego/v5/internal/tester"
-	hwregion "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/region"
 	"github.com/stretchr/testify/require"
 )
 

@@ -11,11 +11,12 @@ import (
 // FormLink is a type used for validating and processing form data in HTTP requests.
 // It supports strict validation, predefined values, and regex-based checks to ensure form compliance.
 type FormLink struct {
-	values      url.Values
-	regexes     map[string]*regexp.Regexp
-	strict      bool
-	usePostForm bool
-	statusCode  int
+	values       url.Values
+	regexes      map[string]*regexp.Regexp
+	strict       bool
+	usePostForm  bool
+	useMultipart bool
+	statusCode   int
 }
 
 func CheckForm() *FormLink {
@@ -26,9 +27,23 @@ func CheckForm() *FormLink {
 	}
 }
 
+func CheckMultipartForm() *FormLink {
+	link := CheckForm()
+	link.useMultipart = true
+
+	return link
+}
+
 func (l *FormLink) Bind(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-		err := req.ParseForm()
+		var err error
+
+		if l.useMultipart {
+			err = req.ParseMultipartForm(32 << 20)
+		} else {
+			err = req.ParseForm()
+		}
+
 		if err != nil {
 			http.Error(rw, err.Error(), l.statusCode)
 			return

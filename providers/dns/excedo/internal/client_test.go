@@ -89,6 +89,9 @@ func TestClient_DeleteRecord(t *testing.T) {
 			servermock.ResponseFromFixture("deleterecord.json"),
 			servermock.CheckHeader().
 				WithAuthorization("Bearer session-token"),
+			servermock.CheckMultipartForm().Strict().
+				With("domainname", "example.com").
+				With("recordid", "19695822"),
 		).
 		Build(t)
 

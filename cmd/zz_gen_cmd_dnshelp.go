@@ -1351,6 +1351,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/domainchief`)
 
+	case "domainmr":
+		// generated from: providers/dns/domainmr/domainmr.toml
+		ew.writeln(`Configuration for Domain.MR.`)
+		ew.writeln(`Code:	'domainmr'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "DOMAINMR_LOGIN":	Login`)
+		ew.writeln(`	- "DOMAINMR_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "DOMAINMR_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "DOMAINMR_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "DOMAINMR_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "DOMAINMR_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/domainmr`)
+
 	case "domeneshop":
 		// generated from: providers/dns/domeneshop/domeneshop.toml
 		ew.writeln(`Configuration for Domeneshop.`)
@@ -1959,6 +1980,48 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/gehirn`)
+
+	case "ghostingcz":
+		// generated from: providers/dns/ghostingcz/ghostingcz.toml
+		ew.writeln(`Configuration for G-Hosting.`)
+		ew.writeln(`Code:	'ghostingcz'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "GHOSTINGCZ_LOGIN":	Login`)
+		ew.writeln(`	- "GHOSTINGCZ_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "GHOSTINGCZ_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "GHOSTINGCZ_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "GHOSTINGCZ_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "GHOSTINGCZ_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/ghostingcz`)
+
+	case "ghostingrs":
+		// generated from: providers/dns/ghostingrs/ghostingrs.toml
+		ew.writeln(`Configuration for G-Hosting Serbia.`)
+		ew.writeln(`Code:	'ghostingrs'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "GHOSTINGRS_LOGIN":	Login`)
+		ew.writeln(`	- "GHOSTINGRS_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "GHOSTINGRS_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "GHOSTINGRS_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "GHOSTINGRS_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "GHOSTINGRS_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/ghostingrs`)
 
 	case "gigahostno":
 		// generated from: providers/dns/gigahostno/gigahostno.toml
@@ -3963,6 +4026,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/regfish`)
 
+	case "regnames":
+		// generated from: providers/dns/regnames/regnames.toml
+		ew.writeln(`Configuration for Regnames.`)
+		ew.writeln(`Code:	'regnames'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "REGNAMES_LOGIN":	Login`)
+		ew.writeln(`	- "REGNAMES_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "REGNAMES_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "REGNAMES_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "REGNAMES_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "REGNAMES_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/regnames`)
+
 	case "regru":
 		// generated from: providers/dns/regru/regru.toml
 		ew.writeln(`Configuration for reg.ru.`)
@@ -3985,6 +4069,28 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/regru`)
+
+	case "regtons":
+		// generated from: providers/dns/regtons/regtons.toml
+		ew.writeln(`Configuration for Regtons.`)
+		ew.writeln(`Code:	'regtons'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "REGTONS_LOGIN":	Login (mutuality exclusive with token)`)
+		ew.writeln(`	- "REGTONS_PASSWORD":	Password (mutuality exclusive with token)`)
+		ew.writeln(`	- "REGTONS_TOKEN":	Token (recommended)`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "REGTONS_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "REGTONS_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "REGTONS_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "REGTONS_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/regtons`)
 
 	case "rimuhosting":
 		// generated from: providers/dns/rimuhosting/rimuhosting.toml
@@ -4375,6 +4481,49 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/stackpath`)
 
+	case "stationcz":
+		// generated from: providers/dns/stationcz/stationcz.toml
+		ew.writeln(`Configuration for Station.`)
+		ew.writeln(`Code:	'stationcz'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "STATIONCZ_LOGIN":	Login`)
+		ew.writeln(`	- "STATIONCZ_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "STATIONCZ_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "STATIONCZ_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "STATIONCZ_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "STATIONCZ_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/stationcz`)
+
+	case "subreg":
+		// generated from: providers/dns/subreg/subreg.toml
+		ew.writeln(`Configuration for Subreg.`)
+		ew.writeln(`Code:	'subreg'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "SUBREG_LOGIN":	Login (mutuality exclusive with token)`)
+		ew.writeln(`	- "SUBREG_PASSWORD":	Password (mutuality exclusive with token)`)
+		ew.writeln(`	- "SUBREG_TOKEN":	Token (recommended)`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "SUBREG_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "SUBREG_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "SUBREG_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "SUBREG_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/subreg`)
+
 	case "syse":
 		// generated from: providers/dns/syse/syse.toml
 		ew.writeln(`Configuration for Syse.`)
@@ -4478,6 +4627,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/timewebcloud`)
+
+	case "tldsafrica":
+		// generated from: providers/dns/tldsafrica/tldsafrica.toml
+		ew.writeln(`Configuration for TLDS.Africa.`)
+		ew.writeln(`Code:	'tldsafrica'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "TLDSAFRICA_LOGIN":	Login`)
+		ew.writeln(`	- "TLDSAFRICA_PASSWORD":	Password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "TLDSAFRICA_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "TLDSAFRICA_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "TLDSAFRICA_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "TLDSAFRICA_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/tldsafrica`)
 
 	case "todaynic":
 		// generated from: providers/dns/todaynic/todaynic.toml

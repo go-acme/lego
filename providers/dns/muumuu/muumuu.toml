@@ -1,0 +1,22 @@
+Name = "Muumuu Domain/ムームードメイン"
+Description = ''''''
+URL = "https://muumuu-domain.com"
+Code = "muumuu"
+Since = "v5.9.0"
+
+Example = '''
+MUUMUU_TOKEN="xxx" \
+lego run --dns muumuu -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    MUUMUU_TOKEN = "Token"
+  [Configuration.Additional]
+    MUUMUU_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    MUUMUU_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    MUUMUU_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    MUUMUU_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://muumuu-domain.com/developers/openapi-me.html"

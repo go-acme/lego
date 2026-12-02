@@ -149,6 +149,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/metaregistrar"
 	"github.com/go-acme/lego/v5/providers/dns/mijnhost"
 	"github.com/go-acme/lego/v5/providers/dns/mittwald"
+	"github.com/go-acme/lego/v5/providers/dns/muumuu"
 	"github.com/go-acme/lego/v5/providers/dns/myaddr"
 	"github.com/go-acme/lego/v5/providers/dns/mydnsjp"
 	"github.com/go-acme/lego/v5/providers/dns/myra"
@@ -544,6 +545,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return mijnhost.NewDNSProvider()
 	case "mittwald":
 		return mittwald.NewDNSProvider()
+	case "muumuu":
+		return muumuu.NewDNSProvider()
 	case "myaddr":
 		return myaddr.NewDNSProvider()
 	case "mydnsjp":
@@ -909,6 +912,7 @@ func GetProviderCodes() []string {
 		"metaregistrar",
 		"mijnhost",
 		"mittwald",
+		"muumuu",
 		"myaddr",
 		"mydnsjp",
 		"myra",

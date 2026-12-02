@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "MU00000001",
+      "sld": "example",
+      "tld": "com",
+      "fqdn": "example.com",
+      "state": "active",
+      "setup-state": "acquired",
+      "registrar": "onamae",
+      "whois-proxy-enabled": true,
+      "auto-renew-enabled": true,
+      "is-japanese-domain": false,
+      "contract": {
+        "id": "MC00000001",
+        "state": "new",
+        "term": 1,
+        "start-date": "2025-01-01T00:00:00+09:00",
+        "end-date": "2026-01-01T00:00:00+09:00"
+      }
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "page-size": 20
+  }
+}

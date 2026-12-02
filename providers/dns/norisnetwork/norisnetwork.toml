@@ -1,0 +1,22 @@
+Name = "Noris Network"
+Description = ''''''
+URL = "https://www.noris.de/en/"
+Code = "norisnetwork"
+Since = "v5.9.0"
+
+Example = '''
+NORISNETWORK_API_TOKEN="xxx" \
+lego run --dns norisnetwork -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    NORISNETWORK_API_TOKEN = "API token"
+  [Configuration.Additional]
+    NORISNETWORK_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    NORISNETWORK_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    NORISNETWORK_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    NORISNETWORK_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://service-api.noris.net/v1/docs/"

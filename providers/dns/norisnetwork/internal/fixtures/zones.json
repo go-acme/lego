@@ -1,0 +1,16 @@
+{
+  "_data": [
+    {
+      "id": 123,
+      "name_idna": "example.com",
+      "name": "example.com",
+      "_title": "example.com",
+      "_links": [
+        {
+          "href": "/data/dns/record/?_query=%7B%22zone%22:%7B%22id%22:123%7D%7D",
+          "rel": "record"
+        }
+      ]
+    }
+  ]
+}

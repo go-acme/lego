@@ -1,0 +1,11 @@
+{
+  "_attributes": {
+    "_log_message": "dns-01 challenge delete",
+    "_create": [],
+    "_delete": [
+      {
+        "id": 456
+      }
+    ]
+  }
+}

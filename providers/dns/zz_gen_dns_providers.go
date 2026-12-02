@@ -171,6 +171,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/noderings"
 	"github.com/go-acme/lego/v5/providers/dns/nodion"
 	"github.com/go-acme/lego/v5/providers/dns/nordname"
+	"github.com/go-acme/lego/v5/providers/dns/norisnetwork"
 	"github.com/go-acme/lego/v5/providers/dns/ns1"
 	"github.com/go-acme/lego/v5/providers/dns/octenium"
 	"github.com/go-acme/lego/v5/providers/dns/omglol"
@@ -579,6 +580,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return nodion.NewDNSProvider()
 	case "nordname":
 		return nordname.NewDNSProvider()
+	case "norisnetwork":
+		return norisnetwork.NewDNSProvider()
 	case "ns1":
 		return ns1.NewDNSProvider()
 	case "octenium":
@@ -904,6 +907,7 @@ func GetProviderCodes() []string {
 		"noderings",
 		"nodion",
 		"nordname",
+		"norisnetwork",
 		"ns1",
 		"octenium",
 		"omglol",

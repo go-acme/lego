@@ -1,0 +1,24 @@
+Name = "TLDS.Africa"
+Description = ''''''
+URL = "https://tlds.africa/"
+Code = "tldsafrica"
+Since = "v5.9.0"
+
+Example = '''
+TLDSAFRICA_LOGIN="xxx" \
+TLDSAFRICA_PASSWORD="yyy" \
+lego run --dns tldsafrica -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    TLDSAFRICA_LOGIN = "Login"
+    TLDSAFRICA_PASSWORD = "Password"
+  [Configuration.Additional]
+    TLDSAFRICA_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    TLDSAFRICA_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    TLDSAFRICA_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    TLDSAFRICA_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APISoap = "https://tlds.africa/manual/"

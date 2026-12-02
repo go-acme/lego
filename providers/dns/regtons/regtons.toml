@@ -1,0 +1,25 @@
+Name = "Regtons"
+Description = ''''''
+URL = "https://regtons.com/en/"
+Code = "regtons"
+Since = "v5.9.0"
+
+Example = '''
+REGTONS_TOKEN="xxx" \
+lego run --dns regtons -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    REGTONS_TOKEN = "Token (recommended)"
+    REGTONS_LOGIN = "Login (mutuality exclusive with token)"
+    REGTONS_PASSWORD = "Password (mutuality exclusive with token)"
+  [Configuration.Additional]
+    REGTONS_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    REGTONS_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    REGTONS_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    REGTONS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APIRest = "https://api.regtons.com"
+  APISoap = "https://regtons.com/manual/"

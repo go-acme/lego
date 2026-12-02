@@ -1,0 +1,27 @@
+{
+  "domain": "example.com",
+  "records": [
+    {
+      "id": "160",
+      "name": "",
+      "type": "A",
+      "content": "192.0.2.1",
+      "prio": 0,
+      "ttl": 3600
+    },
+    {
+      "id": "161",
+      "name": "mail",
+      "type": "MX",
+      "content": "smtp.example.com",
+      "prio": 10,
+      "ttl": 1800
+    },
+    {
+      "id": "162",
+      "name": "_acme-challenge",
+      "type": "TXT",
+      "content": "txt-value"
+    }
+  ]
+}

@@ -69,6 +69,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/dnsupdate"
 	"github.com/go-acme/lego/v5/providers/dns/dode"
 	"github.com/go-acme/lego/v5/providers/dns/domainchief"
+	"github.com/go-acme/lego/v5/providers/dns/domainmr"
 	"github.com/go-acme/lego/v5/providers/dns/domeneshop"
 	"github.com/go-acme/lego/v5/providers/dns/dondominio"
 	"github.com/go-acme/lego/v5/providers/dns/dreamhost"
@@ -98,6 +99,8 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/gcloud"
 	"github.com/go-acme/lego/v5/providers/dns/gcore"
 	"github.com/go-acme/lego/v5/providers/dns/gehirn"
+	"github.com/go-acme/lego/v5/providers/dns/ghostingcz"
+	"github.com/go-acme/lego/v5/providers/dns/ghostingrs"
 	"github.com/go-acme/lego/v5/providers/dns/gigahostno"
 	"github.com/go-acme/lego/v5/providers/dns/glesys"
 	"github.com/go-acme/lego/v5/providers/dns/gname"
@@ -193,7 +196,9 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/rainyun"
 	"github.com/go-acme/lego/v5/providers/dns/rcodezero"
 	"github.com/go-acme/lego/v5/providers/dns/regfish"
+	"github.com/go-acme/lego/v5/providers/dns/regnames"
 	"github.com/go-acme/lego/v5/providers/dns/regru"
+	"github.com/go-acme/lego/v5/providers/dns/regtons"
 	"github.com/go-acme/lego/v5/providers/dns/rimuhosting"
 	"github.com/go-acme/lego/v5/providers/dns/route53"
 	"github.com/go-acme/lego/v5/providers/dns/safedns"
@@ -212,11 +217,14 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/sonic"
 	"github.com/go-acme/lego/v5/providers/dns/spaceship"
 	"github.com/go-acme/lego/v5/providers/dns/stackpath"
+	"github.com/go-acme/lego/v5/providers/dns/stationcz"
+	"github.com/go-acme/lego/v5/providers/dns/subreg"
 	"github.com/go-acme/lego/v5/providers/dns/syse"
 	"github.com/go-acme/lego/v5/providers/dns/technitium"
 	"github.com/go-acme/lego/v5/providers/dns/tele3"
 	"github.com/go-acme/lego/v5/providers/dns/tencentcloud"
 	"github.com/go-acme/lego/v5/providers/dns/timewebcloud"
+	"github.com/go-acme/lego/v5/providers/dns/tldsafrica"
 	"github.com/go-acme/lego/v5/providers/dns/todaynic"
 	"github.com/go-acme/lego/v5/providers/dns/totaluptime"
 	"github.com/go-acme/lego/v5/providers/dns/transip"
@@ -376,6 +384,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return dode.NewDNSProvider()
 	case "domainchief":
 		return domainchief.NewDNSProvider()
+	case "domainmr":
+		return domainmr.NewDNSProvider()
 	case "domeneshop", "domainnameshop":
 		return domeneshop.NewDNSProvider()
 	case "dondominio":
@@ -434,6 +444,10 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return gcore.NewDNSProvider()
 	case "gehirn":
 		return gehirn.NewDNSProvider()
+	case "ghostingcz":
+		return ghostingcz.NewDNSProvider()
+	case "ghostingrs":
+		return ghostingrs.NewDNSProvider()
 	case "gigahostno":
 		return gigahostno.NewDNSProvider()
 	case "glesys":
@@ -624,8 +638,12 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return rcodezero.NewDNSProvider()
 	case "regfish":
 		return regfish.NewDNSProvider()
+	case "regnames":
+		return regnames.NewDNSProvider()
 	case "regru":
 		return regru.NewDNSProvider()
+	case "regtons":
+		return regtons.NewDNSProvider()
 	case "rimuhosting":
 		return rimuhosting.NewDNSProvider()
 	case "route53":
@@ -662,6 +680,10 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return spaceship.NewDNSProvider()
 	case "stackpath":
 		return stackpath.NewDNSProvider()
+	case "stationcz":
+		return stationcz.NewDNSProvider()
+	case "subreg":
+		return subreg.NewDNSProvider()
 	case "syse":
 		return syse.NewDNSProvider()
 	case "technitium":
@@ -672,6 +694,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return tencentcloud.NewDNSProvider()
 	case "timewebcloud":
 		return timewebcloud.NewDNSProvider()
+	case "tldsafrica":
+		return tldsafrica.NewDNSProvider()
 	case "todaynic":
 		return todaynic.NewDNSProvider()
 	case "totaluptime":
@@ -805,6 +829,7 @@ func GetProviderCodes() []string {
 		"dnsupdate",
 		"dode",
 		"domainchief",
+		"domainmr",
 		"domeneshop",
 		"dondominio",
 		"dreamhost",
@@ -834,6 +859,8 @@ func GetProviderCodes() []string {
 		"gcloud",
 		"gcore",
 		"gehirn",
+		"ghostingcz",
+		"ghostingrs",
 		"gigahostno",
 		"glesys",
 		"gname",
@@ -929,7 +956,9 @@ func GetProviderCodes() []string {
 		"rainyun",
 		"rcodezero",
 		"regfish",
+		"regnames",
 		"regru",
+		"regtons",
 		"rimuhosting",
 		"route53",
 		"safedns",
@@ -948,11 +977,14 @@ func GetProviderCodes() []string {
 		"sonic",
 		"spaceship",
 		"stackpath",
+		"stationcz",
+		"subreg",
 		"syse",
 		"technitium",
 		"tele3",
 		"tencentcloud",
 		"timewebcloud",
+		"tldsafrica",
 		"todaynic",
 		"totaluptime",
 		"transip",

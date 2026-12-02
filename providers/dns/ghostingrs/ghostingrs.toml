@@ -1,0 +1,24 @@
+Name = "G-Hosting Serbia"
+Description = ''''''
+URL = "https://g-hosting.rs/en/"
+Code = "ghostingrs"
+Since = "v5.9.0"
+
+Example = '''
+GHOSTINGRS_LOGIN="xxx" \
+GHOSTINGRS_PASSWORD="yyy" \
+lego run --dns ghostingrs -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    GHOSTINGRS_LOGIN = "Login"
+    GHOSTINGRS_PASSWORD = "Password"
+  [Configuration.Additional]
+    GHOSTINGRS_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    GHOSTINGRS_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    GHOSTINGRS_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    GHOSTINGRS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  APISoap = "https://g-hosting.rs/manual/"

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="http://subreg.cz/types">
+  <SOAP-ENV:Body>
+    <ns1:Login_Container>
+      <response>
+        <status>error</status>
+        <error>
+          <errormsg>Invalid login or password</errormsg>
+          <errorcode>
+            <major>500</major>
+            <minor>101</minor>
+          </errorcode>
+        </error>
+      </response>
+    </ns1:Login_Container>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

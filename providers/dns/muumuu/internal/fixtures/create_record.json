@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": 1,
+    "fqdn": "_acme-challenge.example.com.",
+    "type": "TXT",
+    "value": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+    "ttl": 120,
+    "created-at": "2025-01-15T09:00:00+09:00",
+    "updated-at": "2025-01-15T09:00:00+09:00"
+  }
+}

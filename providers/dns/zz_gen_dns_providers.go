@@ -159,6 +159,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/nameocean"
 	"github.com/go-acme/lego/v5/providers/dns/namesilo"
 	"github.com/go-acme/lego/v5/providers/dns/namesurfer"
+	"github.com/go-acme/lego/v5/providers/dns/nanelo"
 	"github.com/go-acme/lego/v5/providers/dns/nearlyfreespeech"
 	"github.com/go-acme/lego/v5/providers/dns/nederhost"
 	"github.com/go-acme/lego/v5/providers/dns/neodigit"
@@ -565,6 +566,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return namesilo.NewDNSProvider()
 	case "namesurfer":
 		return namesurfer.NewDNSProvider()
+	case "nanelo":
+		return nanelo.NewDNSProvider()
 	case "nearlyfreespeech":
 		return nearlyfreespeech.NewDNSProvider()
 	case "nederhost":
@@ -922,6 +925,7 @@ func GetProviderCodes() []string {
 		"nameocean",
 		"namesilo",
 		"namesurfer",
+		"nanelo",
 		"nearlyfreespeech",
 		"nederhost",
 		"neodigit",

@@ -1,0 +1,23 @@
+Name = "NodeRings"
+Description = ''''''
+URL = "https://noderings.com/"
+Code = "noderings"
+Since = "v5.9.0"
+
+Example = '''
+NODERINGS_TOKEN="xxx" \
+lego run --dns noderings -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    NODERINGS_TOKEN = "Token"
+  [Configuration.Additional]
+    NODERINGS_ORGANIZATION_ID = "Organization ID"
+    NODERINGS_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    NODERINGS_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    NODERINGS_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    NODERINGS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://docs.noderings.com/docs/client-api"

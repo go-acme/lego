@@ -3424,6 +3424,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/njalla`)
 
+	case "noderings":
+		// generated from: providers/dns/noderings/noderings.toml
+		ew.writeln(`Configuration for NodeRings.`)
+		ew.writeln(`Code:	'noderings'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "NODERINGS_TOKEN":	Token`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "NODERINGS_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "NODERINGS_ORGANIZATION_ID":	Organization ID`)
+		ew.writeln(`	- "NODERINGS_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 2)`)
+		ew.writeln(`	- "NODERINGS_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 60)`)
+		ew.writeln(`	- "NODERINGS_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/noderings`)
+
 	case "nodion":
 		// generated from: providers/dns/nodion/nodion.toml
 		ew.writeln(`Configuration for Nodion.`)

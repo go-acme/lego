@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "records": [
+      {
+        "name": "www.example.org",
+        "type": "A",
+        "value": "192.0.2.10",
+        "ttl": 3600,
+        "priority": null,
+        "system_record": false
+      },
+      {
+        "name": "mail.example.org",
+        "type": "MX",
+        "value": "mail.example.org",
+        "ttl": 3600,
+        "priority": 10,
+        "system_record": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "result": {
+    "zones": [
+      "example.org",
+      "example.com"
+    ]
+  }
+}

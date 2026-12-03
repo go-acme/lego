@@ -658,7 +658,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "cloudru":
 		// generated from: providers/dns/cloudru/cloudru.toml
-		ew.writeln(`Configuration for Cloud.ru.`)
+		ew.writeln(`Configuration for Cloud.ru (DEPRECATED).`)
 		ew.writeln(`Code:	'cloudru'`)
 		ew.writeln(`Since:	'v4.14.0'`)
 		ew.writeln()
@@ -678,6 +678,28 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/cloudru`)
+
+	case "cloudruevolution":
+		// generated from: providers/dns/cloudruevolution/cloudruevolution.toml
+		ew.writeln(`Configuration for Cloud.ru Evolution.`)
+		ew.writeln(`Code:	'cloudruevolution'`)
+		ew.writeln(`Since:	'v5.9.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_KEY_ID":	IAM API key ID`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_PROJECT_ID":	Cloud.ru project UUID`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_SECRET":	IAM API key secret`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_POLLING_INTERVAL":	Time between DNS propagation checks in seconds (Default: 10)`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 300)`)
+		ew.writeln(`	- "CLOUDRU_EVOLUTION_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/cloudruevolution`)
 
 	case "com35":
 		// generated from: providers/dns/com35/com35.toml

@@ -1,0 +1,5 @@
+{
+  "code": 3,
+  "message": "get token by client_id/secret: get access key by client_id: (key_id) is invalid argument: key_id does not match required format",
+  "details": []
+}

@@ -1,0 +1,9 @@
+{
+  "publicZoneId": "59556fcd-95ff-451f-b49b-9732f21f944a",
+  "name": "_acme-challenge",
+  "type": "txt",
+  "values": [
+    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"
+  ],
+  "ttl": 120
+}

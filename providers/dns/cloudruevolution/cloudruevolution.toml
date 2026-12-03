@@ -1,0 +1,27 @@
+Name = "Cloud.ru Evolution"
+Description = ''''''
+URL = "https://cloud.ru/products/evolution-dns"
+Code = "cloudruevolution"
+Since = "v5.9.0"
+
+Example = '''
+CLOUDRU_EVOLUTION_KEY_ID=xxx \
+CLOUDRU_EVOLUTION_SECRET=yyy \
+CLOUDRU_EVOLUTION_PROJECT_ID=zzz \
+lego run --dns cloudruevolution -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    CLOUDRU_EVOLUTION_KEY_ID = "IAM API key ID"
+    CLOUDRU_EVOLUTION_SECRET = "IAM API key secret"
+    CLOUDRU_EVOLUTION_PROJECT_ID = "Cloud.ru project UUID"
+  [Configuration.Additional]
+    CLOUDRU_EVOLUTION_POLLING_INTERVAL = "Time between DNS propagation checks in seconds (Default: 10)"
+    CLOUDRU_EVOLUTION_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 300)"
+    CLOUDRU_EVOLUTION_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    CLOUDRU_EVOLUTION_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://cloud.ru/docs/evolution-dns/ug/topics/api-ref__evolution-dns"
+  APIAuth = "https://cloud.ru/docs/evolution-dns/ug/topics/api-ref__authentication"

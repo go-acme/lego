@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
+	"github.com/go-acme/lego/v5/log"
 	"github.com/go-acme/lego/v5/platform/env"
 	"github.com/go-acme/lego/v5/providers/dns/cloudru/internal"
 	"github.com/go-acme/lego/v5/providers/dns/internal/clientdebug"
@@ -103,6 +104,8 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 }
 
 func newDNSProviderConfig(config *Config, authConfig *clientcredentials.Config) (*DNSProvider, error) {
+	log.Warn("cloudru: this implementation is deprecated, please 'cloudruevolution' instead.")
+
 	ctx := context.Background()
 
 	if config.HTTPClient != nil {

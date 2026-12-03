@@ -1,5 +1,7 @@
-Name = "Cloud.ru"
-Description = ''''''
+Name = "Cloud.ru (DEPRECATED)"
+Description = """
+Deprecated: use `cloudruevolution` instead.
+"""
 URL = "https://cloud.ru"
 Code = "cloudru"
 Since = "v4.14.0"

@@ -1,0 +1,14 @@
+{
+  "zones": [
+    {
+      "id": "59556fcd-95ff-451f-b49b-9732f21f944a",
+      "createAt": "2023-07-23T08:12:41Z",
+      "updatedAt": "2023-07-24T05:50:28Z",
+      "projectId": "2d7b6194-2b83-4f71-86fd-a1e727e347b2",
+      "name": "example",
+      "domain": "example.com.",
+      "state": "ok"
+    }
+  ],
+  "nextPageToken": ""
+}

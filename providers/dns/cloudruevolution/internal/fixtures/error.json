@@ -1,0 +1,12 @@
+{
+  "code": 7,
+  "message": "permission denied",
+  "details": [
+    {
+      "@type": "google.rpc.ErrorInfo",
+      "reason": "empty token in grpc context",
+      "domain": "public-api",
+      "metadata": {}
+    }
+  ]
+}

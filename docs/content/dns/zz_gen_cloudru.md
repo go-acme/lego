@@ -1,5 +1,5 @@
 ---
-title: "Cloud.ru"
+title: "Cloud.ru (DEPRECATED)"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: cloudru
@@ -13,8 +13,8 @@ dnsprovider:
 <!-- providers/dns/cloudru/cloudru.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
+Deprecated: use `cloudruevolution` instead.
 
-Configuration for [Cloud.ru](https://cloud.ru).
 
 
 <!--more-->
@@ -23,7 +23,7 @@ Configuration for [Cloud.ru](https://cloud.ru).
 - Since: v4.14.0
 
 
-Here is an example bash command using the Cloud.ru provider:
+Here is an example bash command using the Cloud.ru (DEPRECATED) provider:
 
 ```bash
 CLOUDRU_SERVICE_INSTANCE_ID=ppp \

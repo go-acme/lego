@@ -96,7 +96,7 @@ func Test_applyAccountsDefaults(t *testing.T) {
 			},
 			expected: &Configuration{
 				Accounts: map[string]*Account{
-					"a": {ID: "a", Server: lego.DirectoryURLLetsEncrypt, KeyType: certcrypto.EC256},
+					"a": {ID: "a", Server: lego.DirectoryURLLetsEncrypt, KeyType: certcrypto.EC384},
 				},
 			},
 		},
@@ -122,7 +122,7 @@ func Test_applyAccountsDefaults(t *testing.T) {
 			},
 			expected: &Configuration{
 				Accounts: map[string]*Account{
-					"c": {ID: "c", Server: "https://localhost:14000/dir", KeyType: certcrypto.EC256},
+					"c": {ID: "c", Server: "https://localhost:14000/dir", KeyType: certcrypto.EC384},
 				},
 			},
 		},
@@ -222,14 +222,14 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Certificates: map[string]*Certificate{
 					"a": {
 						ID:      "a",
 						Account: DefaultAccountID,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},
 						},
@@ -282,7 +282,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 					"a": {
 						ID:      "a",
 						Account: "",
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},
 						},
@@ -302,7 +302,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 					"a": {
 						ID:      "a",
 						Account: "acc",
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},
 						},
@@ -326,14 +326,14 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Certificates: map[string]*Certificate{
 					"a": {
 						ID:      "a",
 						Account: DefaultAccountID,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ReuseKey: true,
 							ARI:      &ARIConfiguration{},
@@ -360,14 +360,14 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Certificates: map[string]*Certificate{
 					"a": {
 						ID:      "a",
 						Account: DefaultAccountID,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{
 								Disable: true,
@@ -392,7 +392,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Challenges: map[string]*Challenge{
@@ -405,7 +405,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 						ID:        "a",
 						Account:   DefaultAccountID,
 						Challenge: defaultHTTP01,
-						KeyType:   certcrypto.EC256,
+						KeyType:   certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},
 						},
@@ -428,7 +428,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Challenges: map[string]*Challenge{
@@ -441,7 +441,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 						ID:        "a",
 						Account:   DefaultAccountID,
 						Challenge: defaultTLSALPN01,
-						KeyType:   certcrypto.EC256,
+						KeyType:   certcrypto.EC384,
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},
 						},
@@ -464,7 +464,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 				Accounts: map[string]*Account{
 					DefaultAccountID: {
 						Server:  lego.DirectoryURLLetsEncrypt,
-						KeyType: certcrypto.EC256,
+						KeyType: certcrypto.EC384,
 					},
 				},
 				Challenges: map[string]*Challenge{
@@ -474,7 +474,7 @@ func Test_applyCertificatesDefaults(t *testing.T) {
 					"a": {
 						ID:        "a",
 						Account:   DefaultAccountID,
-						KeyType:   certcrypto.EC256,
+						KeyType:   certcrypto.EC384,
 						Challenge: "chlgA",
 						Renew: &RenewConfiguration{
 							ARI: &ARIConfiguration{},

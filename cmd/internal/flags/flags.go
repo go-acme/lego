@@ -758,7 +758,7 @@ func createKeyTypeFlag(desc string) *cli.StringFlag {
 		Name:    FlgKeyType,
 		Aliases: []string{flgAliasKeyType},
 		Sources: cli.EnvVars(toEnvName(FlgKeyType)),
-		Value:   string(certcrypto.EC256),
+		Value:   string(certcrypto.EC384),
 		Usage:   fmt.Sprintf("%s Supported: %s.", desc, internal.Join(certcrypto.AllKeyTypes(), ", ")),
 	}
 }

@@ -11,17 +11,17 @@ import (
 	"time"
 
 	"github.com/cenkalti/backoff/v5"
+	hwauthbasic "github.com/go-acme/huaweicloudv3dns/core/auth/basic"
+	hwconfig "github.com/go-acme/huaweicloudv3dns/core/config"
+	hwdns "github.com/go-acme/huaweicloudv3dns/services/dns/v2"
+	hwmodel "github.com/go-acme/huaweicloudv3dns/services/dns/v2/model"
+	hwregion "github.com/go-acme/huaweicloudv3dns/services/dns/v2/region"
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/ptr"
 	"github.com/go-acme/lego/v5/internal/wait"
 	"github.com/go-acme/lego/v5/platform/env"
 	"github.com/go-acme/lego/v5/providers/dns/huaweicloud/internal"
-	hwauthbasic "github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/basic"
-	hwconfig "github.com/huaweicloud/huaweicloud-sdk-go-v3/core/config"
-	hwdns "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2"
-	hwmodel "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/model"
-	hwregion "github.com/huaweicloud/huaweicloud-sdk-go-v3/services/dns/v2/region"
 )
 
 // Environment variables names.

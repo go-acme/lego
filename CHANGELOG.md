@@ -6,6 +6,30 @@ Everybody thinks that the others will donate, but in the end, nobody does.
 
 So if you think that lego is worth it, please consider [donating](https://donate.ldez.dev).
 
+## v5.9.0
+
+- Release date: 2026-12-04
+- Tag: [v5.9.0](https://github.com/go-acme/lego/releases/tag/v5.9.0)
+
+### Added
+
+- **[dnsprovider]** Add DNS provider for Cloud.ru Evolution
+- **[dnsprovider]** Add DNS provider for Nanelo
+- **[dnsprovider]** Add DNS provider for Muumuu Domain
+- **[dnsprovider]** Add DNS providers for Gransy related brands
+- **[dnsprovider]** Add DNS provider for Noris Network
+- **[dnsprovider]** Add DNS provider for site.eu
+- **[dnsprovider]** Add DNS provider for Contabo
+- **[dnsprovider]** Add DNS provider for NodeRings
+
+### Changed
+
+- **[cli]** feat(cli): use EC384 (P384) as default key types
+
+### Fixed
+
+- **[dnsprovider]** dinahosting: fix error handling
+
 ## v5.8.2
 
 - Release date: 2026-11-30

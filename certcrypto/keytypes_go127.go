@@ -7,7 +7,6 @@ import (
 	"crypto/mldsa"
 	"crypto/rsa"
 	"fmt"
-	"strings"
 )
 
 // Constants for all key types we support.
@@ -22,32 +21,6 @@ const (
 	MLDSA65 = KeyType("MLDSA65")
 	MLDSA87 = KeyType("MLDSA87")
 )
-
-// ToKeyType gets a key type from a string.
-func ToKeyType(keyType string) (KeyType, error) {
-	switch strings.ToUpper(keyType) {
-	case string(RSA2048):
-		return RSA2048, nil
-	case string(RSA3072):
-		return RSA3072, nil
-	case string(RSA4096):
-		return RSA4096, nil
-	case string(RSA8192):
-		return RSA8192, nil
-	case string(EC256):
-		return EC256, nil
-	case string(EC384):
-		return EC384, nil
-	case string(MLDSA44):
-		return MLDSA44, nil
-	case string(MLDSA65):
-		return MLDSA65, nil
-	case string(MLDSA87):
-		return MLDSA87, nil
-	}
-
-	return "", fmt.Errorf("unsupported key type: %s", keyType)
-}
 
 func AllKeyTypes() []KeyType {
 	return []KeyType{

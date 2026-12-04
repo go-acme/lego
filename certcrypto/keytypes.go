@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
+	"strings"
+
+	"github.com/go-acme/lego/v5/log"
 )
 
 // KeyType represents the key algo as well as the key size or curve to use.
@@ -16,9 +19,37 @@ func (k KeyType) String() string {
 	return string(k)
 }
 
+// ToKeyType gets a key type from a string.
+func ToKeyType(keyType string) (KeyType, error) {
+	kt := KeyType(strings.ToUpper(keyType))
+	if IsSupported(kt) {
+		return kt, nil
+	}
+
+	return "", fmt.Errorf("unsupported key type: %s", keyType)
+}
+
 // IsSupported checks if the key type is supported.
 func IsSupported(keyType KeyType) bool {
-	return slices.Contains(AllKeyTypes(), keyType)
+	ok := slices.Contains(AllKeyTypes(), keyType)
+	if !ok {
+		return false
+	}
+
+	switch keyType {
+	case RSA2048:
+		keyTypeWarning(keyType, RSA3072)
+	case EC256:
+		keyTypeWarning(keyType, EC384)
+	}
+
+	return true
+}
+
+func keyTypeWarning(keyType KeyType, def KeyType) {
+	log.Warnf(
+		log.LazySprintf("You are using %s as key type, this is recommended to use at least %s.", keyType, def),
+	)
 }
 
 // GetPrivateKeyType gets the key type based on the public key from crypto.Signer.

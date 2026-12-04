@@ -117,8 +117,25 @@ func TestToKeyType(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Equal(t, expected, keyType)
-			assert.True(t, IsSupported(keyType))
 			assert.Contains(t, AllKeyTypes(), keyType)
 		})
 	}
+}
+
+func TestToKeyType_error(t *testing.T) {
+	_, err := ToKeyType("xxx")
+	require.EqualError(t, err, "unsupported key type: xxx")
+}
+
+func Test_IsSupported(t *testing.T) {
+	for _, kt := range AllKeyTypes() {
+		t.Run(kt.String(), func(t *testing.T) {
+			t.Parallel()
+			assert.True(t, IsSupported(kt))
+		})
+	}
+}
+
+func Test_IsSupported_error(t *testing.T) {
+	assert.False(t, IsSupported("xxx"))
 }

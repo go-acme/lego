@@ -64,7 +64,7 @@ func applyAccountsDefaults(cfg *Configuration) {
 		account.ID = id
 
 		if account.KeyType == "" {
-			account.KeyType = certcrypto.EC256
+			account.KeyType = certcrypto.EC384
 		}
 
 		if account.Server == "" {
@@ -179,7 +179,7 @@ func setDefaultAccount(cfg *Configuration) {
 
 	cfg.Accounts[DefaultAccountID] = &Account{
 		Server:  lego.DirectoryURLLetsEncrypt,
-		KeyType: certcrypto.EC256,
+		KeyType: certcrypto.EC384,
 	}
 }
 
@@ -198,14 +198,14 @@ func getDefaultAccountID(cfg *Configuration) string {
 
 func getDefaultCertificateKeyType(cfg *Configuration, acc string) certcrypto.KeyType {
 	if cfg.Accounts == nil {
-		return certcrypto.EC256
+		return certcrypto.EC384
 	}
 
 	if account, ok := cfg.Accounts[acc]; ok {
 		return account.KeyType
 	}
 
-	return certcrypto.EC256
+	return certcrypto.EC384
 }
 
 func applyDefaultHooks(cfg *Configuration) {

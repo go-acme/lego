@@ -173,6 +173,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/nicmanager"
 	"github.com/go-acme/lego/v5/providers/dns/nicru"
 	"github.com/go-acme/lego/v5/providers/dns/nifcloud"
+	"github.com/go-acme/lego/v5/providers/dns/nitrado"
 	"github.com/go-acme/lego/v5/providers/dns/njalla"
 	"github.com/go-acme/lego/v5/providers/dns/noderings"
 	"github.com/go-acme/lego/v5/providers/dns/nodion"
@@ -595,6 +596,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return nicru.NewDNSProvider()
 	case "nifcloud":
 		return nifcloud.NewDNSProvider()
+	case "nitrado":
+		return nitrado.NewDNSProvider()
 	case "njalla":
 		return njalla.NewDNSProvider()
 	case "noderings":
@@ -942,6 +945,7 @@ func GetProviderCodes() []string {
 		"nicmanager",
 		"nicru",
 		"nifcloud",
+		"nitrado",
 		"njalla",
 		"noderings",
 		"nodion",

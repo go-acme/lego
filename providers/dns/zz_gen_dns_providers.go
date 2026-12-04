@@ -40,6 +40,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/cloudru"
 	"github.com/go-acme/lego/v5/providers/dns/cloudruevolution"
 	"github.com/go-acme/lego/v5/providers/dns/com35"
+	"github.com/go-acme/lego/v5/providers/dns/combell"
 	"github.com/go-acme/lego/v5/providers/dns/comlaude"
 	"github.com/go-acme/lego/v5/providers/dns/connbyte"
 	"github.com/go-acme/lego/v5/providers/dns/conoha"
@@ -329,6 +330,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return cloudruevolution.NewDNSProvider()
 	case "com35":
 		return com35.NewDNSProvider()
+	case "combell":
+		return combell.NewDNSProvider()
 	case "comlaude":
 		return comlaude.NewDNSProvider()
 	case "connbyte":
@@ -809,6 +812,7 @@ func GetProviderCodes() []string {
 		"cloudru",
 		"cloudruevolution",
 		"com35",
+		"combell",
 		"comlaude",
 		"connbyte",
 		"conoha",

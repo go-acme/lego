@@ -96,7 +96,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 
 	sdk, err := ycsdk.Build(context.Background(), options.WithCredentials(creds))
 	if err != nil {
-		return nil, errors.New("yandexcloud: unable to build yandex cloud sdk")
+		return nil, fmt.Errorf("yandexcloud: unable to build yandex cloud sdk: %w", err)
 	}
 
 	return &DNSProvider{

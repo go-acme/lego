@@ -46,7 +46,7 @@ func IsSupported(keyType KeyType) bool {
 	return true
 }
 
-func keyTypeWarning(keyType KeyType, def KeyType) {
+func keyTypeWarning(keyType, def KeyType) {
 	log.Warnf(
 		log.LazySprintf("You are using %s as key type, this is recommended to use at least %s.", keyType, def),
 	)

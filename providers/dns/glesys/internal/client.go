@@ -20,7 +20,7 @@ type Client struct {
 	apiUser string
 	apiKey  string
 
-	baseURL    *url.URL
+	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
@@ -30,15 +30,15 @@ func NewClient(apiUser, apiKey string) *Client {
 	return &Client{
 		apiUser:    apiUser,
 		apiKey:     apiKey,
-		baseURL:    baseURL,
+		BaseURL:    baseURL,
 		HTTPClient: &http.Client{Timeout: 5 * time.Second},
 	}
 }
 
 // AddTXTRecord adds a dns record to a domain.
-// https://github.com/GleSYS/API/wiki/API-Documentation#domainaddrecord
+// https://github.com/glesys/api-docs/wiki/API-Documentation#domainaddrecord
 func (c *Client) AddTXTRecord(ctx context.Context, domain, name, value string, ttl int) (int, error) {
-	endpoint := c.baseURL.JoinPath("domain", "addrecord")
+	endpoint := c.BaseURL.JoinPath("domain", "addrecord")
 
 	request := addRecordRequest{
 		DomainName: domain,
@@ -66,9 +66,9 @@ func (c *Client) AddTXTRecord(ctx context.Context, domain, name, value string, t
 }
 
 // DeleteTXTRecord removes a dns record from a domain.
-// https://github.com/GleSYS/API/wiki/API-Documentation#domaindeleterecord
+// https://github.com/glesys/api-docs/wiki/API-Documentation#domaindeleterecord
 func (c *Client) DeleteTXTRecord(ctx context.Context, recordID int) error {
-	endpoint := c.baseURL.JoinPath("domain", "deleterecord")
+	endpoint := c.BaseURL.JoinPath("domain", "deleterecord")
 
 	request := deleteRecordRequest{RecordID: recordID}
 

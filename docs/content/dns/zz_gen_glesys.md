@@ -62,7 +62,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://github.com/GleSYS/API/wiki/API-Documentation)
+- [API documentation](https://github.com/glesys/api-docs/wiki/API-Documentation)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/glesys/glesys.toml -->

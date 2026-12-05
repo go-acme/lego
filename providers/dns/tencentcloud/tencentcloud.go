@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
+	"github.com/go-acme/lego/v5/internal/ptr"
 	"github.com/go-acme/lego/v5/platform/env"
 	dnspod "github.com/go-acme/tencentclouddnspod/v20210323"
 	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common"
@@ -160,6 +161,10 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	}
 
 	for _, record := range records {
+		if ptr.Deref(record.Value) != info.Value {
+			continue
+		}
+
 		request := dnspod.NewDeleteRecordRequest()
 		request.Domain = zone.Name
 		request.DomainId = zone.DomainId

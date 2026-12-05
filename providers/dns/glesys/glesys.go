@@ -61,13 +61,11 @@ type DNSProvider struct {
 	config *Config
 	client *internal.Client
 
-	activeRecords map[string]int
-	inProgressMu  sync.Mutex
+	recordIDs   map[string]int
+	recordIDsMu sync.Mutex
 }
 
 // NewDNSProvider returns a DNSProvider instance configured for GleSYS.
-// Credentials must be passed in the environment variables:
-// GLESYS_API_USER and GLESYS_API_KEY.
 func NewDNSProvider() (*DNSProvider, error) {
 	values, err := env.Get(EnvAPIUser, EnvAPIKey)
 	if err != nil {
@@ -106,9 +104,9 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{
-		config:        config,
-		client:        client,
-		activeRecords: make(map[string]int),
+		config:    config,
+		client:    client,
+		recordIDs: make(map[string]int),
 	}, nil
 }
 
@@ -116,7 +114,6 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	// find authZone
 	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return fmt.Errorf("glesys: could not find zone for domain %q: %w", domain, err)
@@ -127,18 +124,14 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("glesys: %w", err)
 	}
 
-	// acquire lock and check there is not a challenge already in progress for this value of authZone
-	d.inProgressMu.Lock()
-	defer d.inProgressMu.Unlock()
-
-	// add TXT record into authZone
 	recordID, err := d.client.AddTXTRecord(ctx, dns01.UnFqdn(authZone), subDomain, info.Value, d.config.TTL)
 	if err != nil {
 		return err
 	}
 
-	// save data necessary for CleanUp
-	d.activeRecords[info.EffectiveFQDN] = recordID
+	d.recordIDsMu.Lock()
+	d.recordIDs[token] = recordID
+	d.recordIDsMu.Unlock()
 
 	return nil
 }
@@ -147,19 +140,18 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	// acquire lock and retrieve authZone
-	d.inProgressMu.Lock()
-	defer d.inProgressMu.Unlock()
+	d.recordIDsMu.Lock()
+	recordID, ok := d.recordIDs[token]
+	d.recordIDsMu.Unlock()
 
-	if _, ok := d.activeRecords[info.EffectiveFQDN]; !ok {
-		// if there is no cleanup information then just return
-		return nil
+	if !ok {
+		return fmt.Errorf("glesys: unknown record ID for '%s' '%s'", info.EffectiveFQDN, token)
 	}
 
-	recordID := d.activeRecords[info.EffectiveFQDN]
-	delete(d.activeRecords, info.EffectiveFQDN)
+	d.recordIDsMu.Lock()
+	delete(d.recordIDs, token)
+	d.recordIDsMu.Unlock()
 
-	// delete TXT record from authZone
 	return d.client.DeleteTXTRecord(ctx, recordID)
 }
 

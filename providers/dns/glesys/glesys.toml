@@ -21,4 +21,4 @@ lego run --dns glesys -d '*.example.com' -d example.com
     GLESYS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 10)"
 
 [Links]
-  API = "https://github.com/GleSYS/API/wiki/API-Documentation"
+  API = "https://github.com/glesys/api-docs/wiki/API-Documentation"

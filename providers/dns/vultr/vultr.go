@@ -134,6 +134,10 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	var allErr []string
 
 	for _, rec := range records {
+		if rec.Data != `"`+info.Value+`"` {
+			continue
+		}
+
 		err := d.client.DomainRecord.Delete(ctx, zoneDomain, rec.ID)
 		if err != nil {
 			allErr = append(allErr, err.Error())

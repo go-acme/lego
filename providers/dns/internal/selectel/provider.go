@@ -120,7 +120,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	var lastErr error
 
 	for _, record := range records {
-		if record.Name == recordName {
+		if record.Name == recordName && record.Type == "TXT" && record.Content == info.Value {
 			err = d.client.DeleteRecord(ctx, domainObj.ID, record.ID)
 			if err != nil {
 				lastErr = fmt.Errorf("delete record: %w", err)

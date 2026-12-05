@@ -177,7 +177,7 @@ func TestDNSProvider_Present(t *testing.T) {
 	}{
 		{
 			desc:    "new record",
-			keyAuth: "123456d==",
+			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
 					servermock.ResponseFromFixture("zoneByName.json")).
@@ -191,7 +191,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		},
 		{
 			desc:    "existing record",
-			keyAuth: "123456d==",
+			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
 					servermock.ResponseFromFixture("zoneByName.json")).

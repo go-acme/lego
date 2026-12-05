@@ -21,7 +21,7 @@ var envTest = tester.NewEnvTest(
 	EnvHTTPTimeout).
 	WithDomain(envDomain)
 
-func TestSplitDomain(t *testing.T) {
+func Test_splitDomain(t *testing.T) {
 	provider := &DNSProvider{
 		findZoneByFqdn: func(ctx context.Context, fqdn string) (string, error) {
 			return "example.com.", nil

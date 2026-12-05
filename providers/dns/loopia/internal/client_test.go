@@ -264,7 +264,7 @@ func TestClient_rpcCall_RPCError(t *testing.T) {
 	require.EqualError(t, err, "RPC Error: (201) Method signature error: 42")
 }
 
-func TestUnmarshallFaultyRecordObject(t *testing.T) {
+func TestRecordObj_unmarshallFaulty(t *testing.T) {
 	testCases := []struct {
 		desc string
 		xml  string

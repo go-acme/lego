@@ -14,7 +14,7 @@ import (
 const (
 	exampleDomain    = "example.com"
 	exampleSubDomain = "_acme-challenge"
-	exampleRdata     = "LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"
+	exampleRdata     = "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"
 )
 
 func TestDNSProvider_Present(t *testing.T) {
@@ -92,13 +92,13 @@ func TestDNSProvider_Present(t *testing.T) {
 				client.On("GetTXTRecords", mock.Anything, exampleDomain, exampleSubDomain).Return(test.getTXTRecordsReturn, test.getTXTRecordsError)
 			}
 
-			err = provider.Present(t.Context(), exampleDomain, "token", "key")
+			err = provider.Present(t.Context(), exampleDomain, "abc", "123d==")
 
 			client.AssertExpectations(t)
 
 			if test.expectedError == "" {
 				require.NoError(t, err)
-				assert.Equal(t, test.expectedInProgressTokenInfo, provider.recordIDs["token"])
+				assert.Equal(t, test.expectedInProgressTokenInfo, provider.recordIDs["abc"])
 			} else {
 				require.Error(t, err)
 				assert.EqualError(t, err, test.expectedError)
@@ -183,7 +183,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 
 			provider.findZoneByFqdn = mockedFindZoneByFqdn
 			provider.client = client
-			provider.recordIDs["token"] = 12345678
+			provider.recordIDs["abc"] = 12345678
 
 			if test.callAddTXTRecord {
 				client.On("RemoveTXTRecord", mock.Anything, "example.com", "_acme-challenge", 12345678).Return(test.removeTXTRecordError)
@@ -197,7 +197,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 				client.On("RemoveSubdomain", mock.Anything, "example.com", "_acme-challenge").Return(test.removeSubdomainError)
 			}
 
-			err = provider.CleanUp(t.Context(), "example.com", "token", "key")
+			err = provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 
 			client.AssertExpectations(t)
 

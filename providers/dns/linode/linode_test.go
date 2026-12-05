@@ -99,7 +99,6 @@ func TestDNSProvider_Present(t *testing.T) {
 	os.Setenv(EnvToken, "testing")
 
 	domain := "example.com"
-	keyAuth := "dGVzdGluZw=="
 
 	testCases := []struct {
 		desc          string
@@ -164,7 +163,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			provider := test.builder.Build(t)
 
-			err := provider.Present(t.Context(), domain, "", keyAuth)
+			err := provider.Present(t.Context(), domain, "abc", "123d==")
 			if test.expectedError == "" {
 				assert.NoError(t, err)
 			} else {
@@ -180,7 +179,6 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 	os.Setenv(EnvToken, "testing")
 
 	domain := "example.com"
-	keyAuth := "dGVzdGluZw=="
 
 	testCases := []struct {
 		desc          string
@@ -208,7 +206,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						Data: []linodego.DomainRecord{{
 							ID:     1234,
 							Name:   "_acme-challenge",
-							Target: "ElbOJKOkFWiZLQeoxf-wb3IpOsQCdvoM0y_wn0TEkxM",
+							Target: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 							Type:   "TXT",
 						}},
 					})).
@@ -256,7 +254,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						Data: []linodego.DomainRecord{{
 							ID:     1234,
 							Name:   "_acme-challenge",
-							Target: "ElbOJKOkFWiZLQeoxf-wb3IpOsQCdvoM0y_wn0TEkxM",
+							Target: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 							Type:   "TXT",
 						}},
 					})).
@@ -275,7 +273,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			provider := test.builder.Build(t)
 
-			err := provider.CleanUp(t.Context(), domain, "", keyAuth)
+			err := provider.CleanUp(t.Context(), domain, "abc", "123d==")
 			if test.expectedError == "" {
 				assert.NoError(t, err)
 			} else {

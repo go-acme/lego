@@ -93,13 +93,13 @@ func TestDNSProvider_manual(t *testing.T) {
 			manualProvider, err := NewDNSProvider()
 			require.NoError(t, err)
 
-			err = manualProvider.Present(t.Context(), "example.com", "", "")
+			err = manualProvider.Present(t.Context(), "example.com", "abc", "123d==")
 			if test.expectError {
 				require.Error(t, err)
 			} else {
 				require.NoError(t, err)
 
-				err = manualProvider.CleanUp(t.Context(), "example.com", "", "")
+				err = manualProvider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 				require.NoError(t, err)
 			}
 		})

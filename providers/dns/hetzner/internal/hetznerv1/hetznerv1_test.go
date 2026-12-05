@@ -150,7 +150,7 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromFixture("get_action_success.json")).
 		Build(t)
 
-	err := provider.Present(t.Context(), "example.com", "", "foobar")
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -166,7 +166,7 @@ func TestDNSProvider_Present_error(t *testing.T) {
 	provider.config.PollingInterval = 20 * time.Millisecond
 	provider.config.PropagationTimeout = 1 * time.Second
 
-	err := provider.Present(t.Context(), "example.com", "", "foobar")
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.EqualError(t, err, "hetzner: wait (add RRSet records): action 1: error: action_failed: Action failed")
 }
 
@@ -182,7 +182,7 @@ func TestDNSProvider_Present_running(t *testing.T) {
 	provider.config.PollingInterval = 20 * time.Millisecond
 	provider.config.PropagationTimeout = 1 * time.Second
 
-	err := provider.Present(t.Context(), "example.com", "", "foobar")
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.EqualError(t, err, "hetzner: wait (add RRSet records): action 1 is running")
 }
 
@@ -195,7 +195,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 			servermock.ResponseFromFixture("get_action_success.json")).
 		Build(t)
 
-	err := provider.CleanUp(t.Context(), "example.com", "", "foobar")
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -211,7 +211,7 @@ func TestDNSProvider_CleanUp_error(t *testing.T) {
 	provider.config.PollingInterval = 20 * time.Millisecond
 	provider.config.PropagationTimeout = 1 * time.Second
 
-	err := provider.CleanUp(t.Context(), "example.com", "", "foobar")
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.EqualError(t, err, "hetzner: wait (remove RRSet records): action 1: error: action_failed: Action failed")
 }
 
@@ -227,6 +227,6 @@ func TestDNSProvider_CleanUp_running(t *testing.T) {
 	provider.config.PollingInterval = 20 * time.Millisecond
 	provider.config.PropagationTimeout = 1 * time.Second
 
-	err := provider.CleanUp(t.Context(), "example.com", "", "foobar")
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.EqualError(t, err, "hetzner: wait (remove RRSet records): action 1 is running")
 }

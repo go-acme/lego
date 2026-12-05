@@ -150,8 +150,6 @@ func TestDNSProvider(t *testing.T) {
 		})).
 		Build(t)
 
-	fakeKeyAuth := "XXXX"
-
 	// define function to override findZoneByFqdn with
 	fakeFindZoneByFqdn := func(ctx context.Context, fqdn string) (string, error) {
 		return "example.com.", nil
@@ -167,10 +165,10 @@ func TestDNSProvider(t *testing.T) {
 	provider.findZoneByFqdn = fakeFindZoneByFqdn
 
 	// run Present
-	err := provider.Present(t.Context(), "abc.def.example.com", "", fakeKeyAuth)
+	err := provider.Present(t.Context(), "abc.def.example.com", "abc", "123d==")
 	require.NoError(t, err)
 
 	// run CleanUp
-	err = provider.CleanUp(t.Context(), "abc.def.example.com", "", fakeKeyAuth)
+	err = provider.CleanUp(t.Context(), "abc.def.example.com", "abc", "123d==")
 	require.NoError(t, err)
 }

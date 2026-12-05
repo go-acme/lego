@@ -183,10 +183,7 @@ func TestDNSProvider_Present(t *testing.T) {
 				With("type", "TXT")).
 		Build(t)
 
-	domain := "example.com"
-	keyAuth := "123456d=="
-
-	err := provider.Present(t.Context(), domain, "", keyAuth)
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -318,7 +315,7 @@ func requireErr(t *testing.T, err error, wantErr string) {
 		// force the assertion error.
 		require.EqualError(t, err, wantErr)
 
-	case err != nil && wantErr != "":
+	case err != nil:
 		require.EqualError(t, err, wantErr)
 	}
 }

@@ -41,10 +41,10 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("POST /123456/domains/112233/records",
 			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusAccepted),
-			servermock.CheckRequestJSONBody(`{"records":[{"name":"_acme-challenge.example.com","type":"TXT","data":"pW9ZKG0xz_PCriK-nCMOjADy9eJcgGWIzkkj2fN4uZM","ttl":300}]}`)).
+			servermock.CheckRequestJSONBody(`{"records":[{"name":"_acme-challenge.example.com","type":"TXT","data":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","ttl":300}]}`)).
 		Build(t)
 
-	err := provider.Present(t.Context(), "example.com", "token", "keyAuth")
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -65,7 +65,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 				With("id", "TXT-654321")).
 		Build(t)
 
-	err := provider.CleanUp(t.Context(), "example.com", "token", "keyAuth")
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -92,7 +92,7 @@ func TestLivePresent(t *testing.T) {
 	provider, err := NewDNSProvider()
 	require.NoError(t, err)
 
-	err = provider.Present(t.Context(), envTest.GetDomain(), "", "112233445566==")
+	err = provider.Present(t.Context(), envTest.GetDomain(), "abc", "123d==")
 	require.NoError(t, err)
 }
 
@@ -108,7 +108,7 @@ func TestLiveCleanUp(t *testing.T) {
 
 	time.Sleep(15 * time.Second)
 
-	err = provider.CleanUp(t.Context(), envTest.GetDomain(), "", "112233445566==")
+	err = provider.CleanUp(t.Context(), envTest.GetDomain(), "abc", "123d==")
 	require.NoError(t, err)
 }
 

@@ -174,7 +174,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			provider := test.builder.Build(t)
 
-			err := provider.Present(t.Context(), domain, "token", "key")
+			err := provider.Present(t.Context(), domain, "abc", "123d==")
 			if test.expectedError == "" {
 				require.NoError(t, err)
 			} else {
@@ -200,7 +200,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 					mockHandlerGetRecords([]internal.TXTRecord{{
 						ID:          "1234",
 						Name:        domain,
-						Destination: "LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM",
+						Destination: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 						Delete:      true,
 						Modify:      true,
 					}})).
@@ -213,7 +213,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 			builder: mockBuilder(fakeUsername, fakeAPIKey).
 				Route("GET /dns/"+hostedZone+"/txt",
 					mockHandlerGetRecords([]internal.TXTRecord{})),
-			expectedError: "zoneee: txt record does not exist for LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM",
+			expectedError: "zoneee: txt record does not exist for ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		},
 		{
 			desc: "invalid auth",
@@ -232,7 +232,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			provider := test.builder.Build(t)
 
-			err := provider.CleanUp(t.Context(), domain, "token", "key")
+			err := provider.CleanUp(t.Context(), domain, "abc", "123d==")
 			if test.expectedError == "" {
 				require.NoError(t, err)
 			} else {

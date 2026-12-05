@@ -22,7 +22,7 @@ func TestLiveTTL(t *testing.T) {
 
 	domain := envTest.GetDomain()
 
-	err = provider.Present(t.Context(), domain, "foo", "bar")
+	err = provider.Present(t.Context(), domain, "abc", "123d==")
 	require.NoError(t, err)
 
 	// we need a separate R53 client here as the one in the DNS provider is unexported.
@@ -36,7 +36,7 @@ func TestLiveTTL(t *testing.T) {
 	svc := route53.NewFromConfig(cfg)
 
 	defer func() {
-		errC := provider.CleanUp(t.Context(), domain, "foo", "bar")
+		errC := provider.CleanUp(t.Context(), domain, "abc", "123d==")
 		if errC != nil {
 			t.Log(errC)
 		}

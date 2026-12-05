@@ -73,9 +73,6 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("POST /", nil).
 		Build(t)
 
-	domain := "example.com"
-	keyAuth := "123456d=="
-
-	err := provider.Present(t.Context(), domain, "", keyAuth)
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 }

@@ -3,7 +3,7 @@
     <Errors />
     <RequestedCommand>namecheap.domains.dns.setHosts</RequestedCommand>
     <CommandResponse Type="namecheap.domains.dns.setHosts">
-        <DomainDNSSetHostsResult Domain="domain51.com" IsSuccess="true" />
+        <DomainDNSSetHostsResult Domain="example.net" IsSuccess="true" />
     </CommandResponse>
     <Server>SERVER-NAME</Server>
     <GMTTimeDifference>+5</GMTTimeDifference>

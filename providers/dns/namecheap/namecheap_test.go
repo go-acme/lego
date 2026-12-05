@@ -15,36 +15,34 @@ const (
 	envTestClientIP = "10.0.0.1"
 )
 
-type testCase struct {
-	name             string
-	domain           string
-	errString        string
-	getHostsResponse string
-	setHostsResponse string
-}
-
-var testCases = []testCase{
-	{
-		name:             "Test:Success:1",
-		domain:           "test.example.com",
-		getHostsResponse: "getHosts_success1.xml",
-		setHostsResponse: "setHosts_success1.xml",
-	},
-	{
-		name:             "Test:Success:2",
-		domain:           "example.com",
-		getHostsResponse: "getHosts_success2.xml",
-		setHostsResponse: "setHosts_success2.xml",
-	},
-	{
-		name:             "Test:Error:BadApiKey:1",
-		domain:           "test.example.com",
-		errString:        "namecheap: get hosts: API Key is invalid or API access has not been enabled [1011102]",
-		getHostsResponse: "getHosts_errorBadAPIKey1.xml",
-	},
-}
-
 func TestDNSProvider_Present(t *testing.T) {
+	testCases := []struct {
+		name             string
+		domain           string
+		errString        string
+		getHostsResponse string
+		setHostsResponse string
+	}{
+		{
+			name:             "Test:Success:1",
+			domain:           "test.example.com",
+			getHostsResponse: "getHosts_success1.xml",
+			setHostsResponse: "setHosts_success1.xml",
+		},
+		{
+			name:             "Test:Success:2",
+			domain:           "example.com",
+			getHostsResponse: "getHosts_success2.xml",
+			setHostsResponse: "setHosts_success2.xml",
+		},
+		{
+			name:             "Test:Error:BadApiKey:1",
+			domain:           "test.example.com",
+			errString:        "namecheap: get hosts: API Key is invalid or API access has not been enabled [1011102]",
+			getHostsResponse: "getHosts_errorBadAPIKey1.xml",
+		},
+	}
+
 	for _, test := range testCases {
 		t.Run(test.name, func(t *testing.T) {
 			ch, _ := newPseudoRecord(t.Context(), test.domain, "")
@@ -74,7 +72,7 @@ func TestDNSProvider_Present(t *testing.T) {
 				).
 				Build(t)
 
-			err := provider.Present(t.Context(), test.domain, "", "dummyKey")
+			err := provider.Present(t.Context(), test.domain, "", "123d==")
 			if test.errString != "" {
 				assert.EqualError(t, err, test.errString)
 			} else {
@@ -85,6 +83,27 @@ func TestDNSProvider_Present(t *testing.T) {
 }
 
 func TestDNSProvider_CleanUp(t *testing.T) {
+	testCases := []struct {
+		name             string
+		domain           string
+		errString        string
+		getHostsResponse string
+		setHostsResponse string
+	}{
+		{
+			name:             "Test:Success:1",
+			domain:           "test.example.com",
+			getHostsResponse: "getHosts_success3.xml",
+			setHostsResponse: "setHosts_success1.xml",
+		},
+		{
+			name:             "Test:Success:2",
+			domain:           "example.com",
+			getHostsResponse: "getHosts_success4.xml",
+			setHostsResponse: "setHosts_success2.xml",
+		},
+	}
+
 	for _, test := range testCases {
 		t.Run(test.name, func(t *testing.T) {
 			ch, _ := newPseudoRecord(t.Context(), test.domain, "")
@@ -114,14 +133,52 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 				).
 				Build(t)
 
-			err := provider.CleanUp(t.Context(), test.domain, "", "dummyKey")
-			if test.errString != "" {
-				assert.EqualError(t, err, test.errString)
-			} else {
-				assert.NoError(t, err)
-			}
+			err := provider.CleanUp(t.Context(), test.domain, "", "123d==")
+			assert.NoError(t, err)
 		})
 	}
+}
+
+func TestDNSProvider_CleanUp_skip_delete(t *testing.T) {
+	ch, _ := newPseudoRecord(t.Context(), "example.com", "")
+
+	provider := mockBuilder().
+		Route("GET /",
+			servermock.ResponseFromInternal("getHosts_success2.xml"),
+			servermock.CheckForm().Strict().
+				With("ClientIp", "10.0.0.1").
+				With("Command", "namecheap.domains.dns.getHosts").
+				With("SLD", ch.sld).
+				With("TLD", ch.tld).
+				With("UserName", "foo").
+				With("ApiKey", "bar").
+				With("ApiUser", "foo"),
+		).
+		Build(t)
+
+	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
+	assert.NoError(t, err)
+}
+
+func TestDNSProvider_CleanUp_error(t *testing.T) {
+	ch, _ := newPseudoRecord(t.Context(), "test.example.com", "")
+
+	provider := mockBuilder().
+		Route("GET /",
+			servermock.ResponseFromInternal("getHosts_errorBadAPIKey1.xml"),
+			servermock.CheckForm().Strict().
+				With("ClientIp", "10.0.0.1").
+				With("Command", "namecheap.domains.dns.getHosts").
+				With("SLD", ch.sld).
+				With("TLD", ch.tld).
+				With("UserName", "foo").
+				With("ApiKey", "bar").
+				With("ApiUser", "foo"),
+		).
+		Build(t)
+
+	err := provider.CleanUp(t.Context(), "test.example.com", "", "123d==")
+	assert.EqualError(t, err, "namecheap: get hosts: API Key is invalid or API access has not been enabled [1011102]")
 }
 
 func Test_newPseudoRecord_domainSplit(t *testing.T) {

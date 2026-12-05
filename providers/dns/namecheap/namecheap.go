@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -151,6 +152,10 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("namecheap: get hosts: %w", err)
 	}
 
+	if slices.ContainsFunc(records, match(pr)) {
+		return nil
+	}
+
 	record := internal.Record{
 		Name:    pr.key,
 		Type:    "TXT",
@@ -186,21 +191,9 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("namecheap: get hosts: %w", err)
 	}
 
-	// Find the challenge TXT record and remove it if found.
-	var (
-		found      bool
-		newRecords []internal.Record
-	)
+	newRecords := slices.DeleteFunc(slices.Clone(records), match(pr))
 
-	for _, h := range records {
-		if h.Name == pr.key && h.Type == "TXT" && h.Address == pr.keyValue {
-			found = true
-		} else {
-			newRecords = append(newRecords, h)
-		}
-	}
-
-	if !found {
+	if len(records) == len(newRecords) {
 		return nil
 	}
 
@@ -210,6 +203,12 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	}
 
 	return nil
+}
+
+func match(pr *pseudoRecord) func(h internal.Record) bool {
+	return func(h internal.Record) bool {
+		return h.Name == pr.key && h.Type == "TXT" && h.Address == pr.keyValue
+	}
 }
 
 // A pseudoRecord represents all the data needed to specify a dns-01 challenge to lets-encrypt.

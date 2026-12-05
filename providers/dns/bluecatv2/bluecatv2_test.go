@@ -281,18 +281,14 @@ func TestDNSProvider_Present(t *testing.T) {
 				With("filter", "name:eq('myView')"),
 		).
 		Route("GET /api/v2/zones",
-			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-				filter := req.URL.Query().Get("filter")
-
-				if strings.Contains(filter, internal.Eq("absoluteName", "example.com").String()) {
-					servermock.ResponseFromInternal("zones.json").ServeHTTP(rw, req)
-
-					return
-				}
-
-				servermock.ResponseFromInternal("error.json").
-					WithStatusCode(http.StatusNotFound).ServeHTTP(rw, req)
-			}),
+			servermock.SubRoutes(&filterMatch{}).
+				Route("example.com",
+					servermock.ResponseFromInternal("zones.json"),
+				).
+				WithFallback(
+					servermock.ResponseFromInternal("error.json").
+						WithStatusCode(http.StatusNotFound),
+				),
 		).
 		Route("POST /api/v2/zones/12345/resourceRecords",
 			servermock.ResponseFromInternal("postZoneResourceRecord.json"),
@@ -337,18 +333,14 @@ func TestDNSProvider_Present_skipDeploy(t *testing.T) {
 				With("filter", "name:eq('myView')"),
 		).
 		Route("GET /api/v2/zones",
-			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-				filter := req.URL.Query().Get("filter")
-
-				if strings.Contains(filter, internal.Eq("absoluteName", "example.com").String()) {
-					servermock.ResponseFromInternal("zones.json").ServeHTTP(rw, req)
-
-					return
-				}
-
-				servermock.ResponseFromInternal("error.json").
-					WithStatusCode(http.StatusNotFound).ServeHTTP(rw, req)
-			}),
+			servermock.SubRoutes(&filterMatch{}).
+				Route("example.com",
+					servermock.ResponseFromInternal("zones.json"),
+				).
+				WithFallback(
+					servermock.ResponseFromInternal("error.json").
+						WithStatusCode(http.StatusNotFound),
+				),
 		).
 		Route("POST /api/v2/zones/12345/resourceRecords",
 			servermock.ResponseFromInternal("postZoneResourceRecord.json"),
@@ -428,4 +420,12 @@ func TestDNSProvider_CleanUp_skipDeploy(t *testing.T) {
 
 	assert.Equal(t, map[string]int64{"abc": 456789}, provider.zoneIDs)
 	assert.Equal(t, map[string]int64{"abc": 12345}, provider.recordIDs)
+}
+
+type filterMatch struct{}
+
+func (m *filterMatch) Match(req *http.Request, value string) bool {
+	v := internal.Eq("absoluteName", value).String()
+
+	return strings.Contains(req.URL.Query().Get("filter"), v)
 }

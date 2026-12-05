@@ -1,8 +1,6 @@
 package internal
 
 import (
-	"encoding/json"
-	"net/http"
 	"net/http/httptest"
 	"testing"
 
@@ -21,22 +19,15 @@ func setupClient(server *httptest.Server) (*Client, error) {
 func TestClient_LookupParentZoneID(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
 		Route("GET /Services/REST/v1/getEntityByName",
-			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-				query := req.URL.Query()
-
-				if query.Get("name") == "com" {
-					_ = json.NewEncoder(rw).Encode(EntityResponse{
-						ID:         2,
-						Name:       "com",
-						Type:       ZoneType,
-						Properties: "test",
-					})
-
-					return
-				}
-
-				_, _ = rw.Write([]byte(`{}`))
-			})).
+			servermock.SubRoutesQuery("name").
+				Route("com", servermock.JSONEncode(EntityResponse{
+					ID:         2,
+					Name:       "com",
+					Type:       ZoneType,
+					Properties: "test",
+				})).
+				WithFallback(servermock.RawStringResponse(`{}`)),
+		).
 		Build(t)
 
 	parentID, name, err := client.LookupParentZoneID(t.Context(), 2, "foo.example.com")

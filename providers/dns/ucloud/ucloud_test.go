@@ -1,9 +1,7 @@
 package ucloud
 
 import (
-	"net/http"
 	"net/http/httptest"
-	"slices"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester"
@@ -180,9 +178,9 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
-		Route("/",
-			subRouter().
-				Route(matchAction("UdnrDomainDNSAdd"),
+		Route("POST /",
+			servermock.SubRoutesQuery("Action").
+				Route("UdnrDomainDNSAdd",
 					servermock.ResponseFromInternal("udnrDomainDNSAdd.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDomainDNSAdd"),
@@ -205,9 +203,9 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("/",
-			subRouter().
-				Route(matchAction("UdnrDomainDNSQuery"),
+		Route("POST /",
+			servermock.SubRoutesQuery("Action").
+				Route("UdnrDomainDNSQuery",
 					servermock.ResponseFromInternal("udnrDomainDNSQuery.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDomainDNSQuery"),
@@ -217,7 +215,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						With("PublicKey", "pubkey").
 						WithRegexp("Signature", ".+"),
 				).
-				Route(matchAction("UdnrDeleteDnsRecord"),
+				Route("UdnrDeleteDnsRecord",
 					servermock.ResponseFromInternal("udnrDeleteDNSRecord.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDeleteDnsRecord"),
@@ -235,49 +233,4 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
-}
-
-func matchAction(action string) func(req *http.Request) bool {
-	return func(req *http.Request) bool {
-		return req.URL.Query().Get("Action") == action
-	}
-}
-
-// NOTE(ldez): this idea can be reused.
-type subRoute struct {
-	matcher func(req *http.Request) bool
-	handler http.Handler
-}
-
-// NOTE(ldez): this idea can be reused.
-type sr struct {
-	subRoutes []*subRoute
-}
-
-func subRouter() *sr {
-	return &sr{}
-}
-
-func (s *sr) Route(matcher func(req *http.Request) bool, handler http.Handler, chain ...servermock.Link) *sr {
-	for _, link := range slices.Backward(chain) {
-		handler = link.Bind(handler)
-	}
-
-	s.subRoutes = append(s.subRoutes, &subRoute{
-		matcher: matcher,
-		handler: handler,
-	})
-
-	return s
-}
-
-func (s *sr) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
-	for _, route := range s.subRoutes {
-		if route.matcher(req) {
-			route.handler.ServeHTTP(rw, req)
-			return
-		}
-	}
-
-	rw.WriteHeader(http.StatusNotFound)
 }

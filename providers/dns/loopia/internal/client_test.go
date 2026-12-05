@@ -4,11 +4,18 @@ import (
 	"encoding/xml"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+)
+
+const (
+	exampleDomain    = "example.com"
+	exampleSubDomain = "_acme-challenge"
+	exampleRdata     = "LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"
 )
 
 func mockBuilder(password string) *servermock.Builder[*Client] {
@@ -37,30 +44,30 @@ func TestClient_AddZoneRecord(t *testing.T) {
 			desc:     "auth ok",
 			password: "goodpassword",
 			domain:   exampleDomain,
-			request:  addZoneRecordGoodAuth,
-			response: responseOk,
+			request:  "addZoneRecordGoodAuth.xml",
+			response: "responseOk.xml",
 		},
 		{
 			desc:     "auth error",
 			password: "badpassword",
 			domain:   exampleDomain,
-			request:  addZoneRecordBadAuth,
-			response: responseAuthError,
+			request:  "addZoneRecordBadAuth.xml",
+			response: "responseAuthError.xml",
 			err:      "authentication error",
 		},
 		{
 			desc:     "unknown error",
 			password: "goodpassword",
 			domain:   "badexample.com",
-			request:  addZoneRecordNonValidDomain,
-			response: responseUnknownError,
+			request:  "addZoneRecordNonValidDomain.xml",
+			response: "responseUnknownError.xml",
 			err:      `unknown error: "UNKNOWN_ERROR"`,
 		},
 		{
 			desc:     "empty response",
 			password: "goodpassword",
 			domain:   "empty.com",
-			request:  addZoneRecordEmptyResponse,
+			request:  "addZoneRecordEmptyResponse.xml",
 			response: "",
 			err:      "unmarshal error: EOF",
 		},
@@ -70,8 +77,8 @@ func TestClient_AddZoneRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					servermock.RawStringResponse(test.response),
-					servermock.CheckRequestBody(test.request)).
+					mockServerResponse(test.response),
+					checkRequest(test.request)).
 				Build(t)
 
 			err := client.AddTXTRecord(t.Context(), test.domain, exampleSubDomain, 123, "TXTrecord")
@@ -98,30 +105,30 @@ func TestClient_RemoveSubdomain(t *testing.T) {
 			desc:     "auth ok",
 			password: "goodpassword",
 			domain:   exampleDomain,
-			request:  removeSubdomainGoodAuth,
-			response: responseOk,
+			request:  "removeSubdomainGoodAuth.xml",
+			response: "responseOk.xml",
 		},
 		{
 			desc:     "auth error",
 			password: "badpassword",
 			domain:   exampleDomain,
-			request:  removeSubdomainBadAuth,
-			response: responseAuthError,
+			request:  "removeSubdomainBadAuth.xml",
+			response: "responseAuthError.xml",
 			err:      "authentication error",
 		},
 		{
 			desc:     "unknown error",
 			password: "goodpassword",
 			domain:   "badexample.com",
-			request:  removeSubdomainNonValidDomain,
-			response: responseUnknownError,
+			request:  "removeSubdomainNonValidDomain.xml",
+			response: "responseUnknownError.xml",
 			err:      `unknown error: "UNKNOWN_ERROR"`,
 		},
 		{
 			desc:     "empty response",
 			password: "goodpassword",
 			domain:   "empty.com",
-			request:  removeSubdomainEmptyResponse,
+			request:  "removeSubdomainEmptyResponse.xml",
 			response: "",
 			err:      "unmarshal error: EOF",
 		},
@@ -131,8 +138,8 @@ func TestClient_RemoveSubdomain(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					servermock.RawStringResponse(test.response),
-					servermock.CheckRequestBody(test.request)).
+					mockServerResponse(test.response),
+					checkRequest(test.request)).
 				Build(t)
 
 			err := client.RemoveSubdomain(t.Context(), test.domain, exampleSubDomain)
@@ -159,30 +166,30 @@ func TestClient_RemoveZoneRecord(t *testing.T) {
 			desc:     "auth ok",
 			password: "goodpassword",
 			domain:   exampleDomain,
-			request:  removeRecordGoodAuth,
-			response: responseOk,
+			request:  "removeRecordGoodAuth.xml",
+			response: "responseOk.xml",
 		},
 		{
 			desc:     "auth error",
 			password: "badpassword",
 			domain:   exampleDomain,
-			request:  removeRecordBadAuth,
-			response: responseAuthError,
+			request:  "removeRecordBadAuth.xml",
+			response: "responseAuthError.xml",
 			err:      "authentication error",
 		},
 		{
 			desc:     "unknown error",
 			password: "goodpassword",
 			domain:   "badexample.com",
-			request:  removeRecordNonValidDomain,
-			response: responseUnknownError,
+			request:  "removeRecordNonValidDomain.xml",
+			response: "responseUnknownError.xml",
 			err:      `unknown error: "UNKNOWN_ERROR"`,
 		},
 		{
 			desc:     "empty response",
 			password: "goodpassword",
 			domain:   "empty.com",
-			request:  removeRecordEmptyResponse,
+			request:  "removeRecordEmptyResponse.xml",
 			response: "",
 			err:      "unmarshal error: EOF",
 		},
@@ -192,8 +199,8 @@ func TestClient_RemoveZoneRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					servermock.RawStringResponse(test.response),
-					servermock.CheckRequestBody(test.request)).
+					mockServerResponse(test.response),
+					checkRequest(test.request)).
 				Build(t)
 
 			err := client.RemoveTXTRecord(t.Context(), test.domain, exampleSubDomain, 12345678)
@@ -210,8 +217,9 @@ func TestClient_RemoveZoneRecord(t *testing.T) {
 func TestClient_GetZoneRecord(t *testing.T) {
 	client := mockBuilder("goodpassword").
 		Route("POST /",
-			servermock.RawStringResponse(getZoneRecordsResponse),
-			servermock.CheckRequestBody(getZoneRecords)).
+			mockServerResponse("getZoneRecordsResponse.xml"),
+			checkRequest("getZoneRecords.xml"),
+		).
 		Build(t)
 
 	recordObjs, err := client.GetTXTRecords(t.Context(), exampleDomain, exampleSubDomain)
@@ -250,7 +258,7 @@ func TestClient_rpcCall_404(t *testing.T) {
 func TestClient_rpcCall_RPCError(t *testing.T) {
 	client := mockBuilder("apipassword").
 		Route("POST /",
-			servermock.RawStringResponse(responseRPCError)).
+			mockServerResponse("responseRPCError.xml")).
 		Build(t)
 
 	call := &methodCall{
@@ -291,4 +299,20 @@ func TestRecordObj_unmarshallFaulty(t *testing.T) {
 			require.Error(t, err)
 		})
 	}
+}
+
+func checkRequest(req string) servermock.Link {
+	if strings.HasSuffix(req, ".xml") {
+		return servermock.CheckRequestBodyFromFixture(req).IgnoreWhitespace()
+	}
+
+	return servermock.CheckRequestBody(req)
+}
+
+func mockServerResponse(resp string) http.Handler {
+	if strings.HasSuffix(resp, ".xml") {
+		return servermock.ResponseFromFixture(resp)
+	}
+
+	return servermock.RawStringResponse(resp)
 }

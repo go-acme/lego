@@ -209,14 +209,13 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromInternal("login.json"),
 			servermock.CheckRequestJSONBodyFromInternal("login-request.json")).
 		Route("GET /api/v1/dns/",
-			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-				if req.URL.Query().Get("name") != "example.com." {
-					servermock.ResponseFromInternal("zones.json").ServeHTTP(rw, req)
-					return
-				}
-
-				servermock.ResponseFromInternal("zones_empty.json").ServeHTTP(rw, req)
-			}),
+			servermock.SubRoutesQuery("name").
+				Route("example.com.",
+					servermock.ResponseFromInternal("zones_empty.json"),
+				).
+				Route("_acme-challenge.example.com.",
+					servermock.ResponseFromInternal("zones.json"),
+				),
 		).
 		Route("POST /api/v1/dns/zones/records",
 			servermock.Noop().

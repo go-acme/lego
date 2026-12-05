@@ -1,14 +1,9 @@
 package internal
 
 import (
-	"bytes"
-	"fmt"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
@@ -29,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("X-Auth-Token", "secret"),
 	)
 }
@@ -69,7 +65,9 @@ func TestClient_GetDomainID(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder().
-				Route("GET /v1/domains", servermock.ResponseFromFixture(test.response)).
+				Route("GET /v1/domains",
+					servermock.ResponseFromFixture(test.response),
+				).
 				Build(t)
 
 			ctx := WithContext(t.Context(), "secret")
@@ -87,75 +85,56 @@ func TestClient_GetDomainID(t *testing.T) {
 }
 
 func TestClient_CreateRecord(t *testing.T) {
-	testCases := []struct {
-		desc    string
-		handler http.HandlerFunc
-		assert  require.ErrorAssertionFunc
-	}{
-		{
-			desc: "success",
-			handler: func(rw http.ResponseWriter, req *http.Request) {
-				raw, err := io.ReadAll(req.Body)
-				if err != nil {
-					http.Error(rw, err.Error(), http.StatusBadRequest)
-					return
-				}
+	client := mockBuilder().
+		Route("POST /v1/domains/lego/records",
+			servermock.ResponseFromFixture("domains-records_POST.json"),
+			servermock.CheckRequestJSONBody(`{"name":"lego.com.","type":"TXT","data":"txtTXTtxt","ttl":300}`),
+		).
+		Build(t)
 
-				defer func() { _ = req.Body.Close() }()
+	domainID := "lego"
 
-				if string(bytes.TrimSpace(raw)) != `{"name":"lego.com.","type":"TXT","data":"txtTXTtxt","ttl":300}` {
-					http.Error(rw, fmt.Sprintf("invalid request body: %s", string(raw)), http.StatusBadRequest)
-					return
-				}
-
-				file, err := os.Open(filepath.Join("fixtures", "domains-records_POST.json"))
-				if err != nil {
-					http.Error(rw, err.Error(), http.StatusInternalServerError)
-					return
-				}
-
-				defer func() { _ = file.Close() }()
-
-				_, _ = io.Copy(rw, file)
-			},
-			assert: require.NoError,
-		},
-		{
-			desc: "bad request",
-			handler: func(rw http.ResponseWriter, req *http.Request) {
-				http.Error(rw, "OOPS", http.StatusBadRequest)
-			},
-			assert: require.Error,
-		},
+	record := Record{
+		Name: "lego.com.",
+		Type: "TXT",
+		Data: "txtTXTtxt",
+		TTL:  300,
 	}
 
-	for _, test := range testCases {
-		t.Run(test.desc, func(t *testing.T) {
-			client := mockBuilder().
-				Route("POST /v1/domains/lego/records", test.handler).
-				Build(t)
+	ctx := WithContext(t.Context(), "secret")
 
-			domainID := "lego"
+	err := client.CreateRecord(ctx, domainID, record)
+	require.NoError(t, err)
+}
 
-			record := Record{
-				Name: "lego.com.",
-				Type: "TXT",
-				Data: "txtTXTtxt",
-				TTL:  300,
-			}
+func TestClient_CreateRecord_error(t *testing.T) {
+	client := mockBuilder().
+		Route("POST /v1/domains/lego/records",
+			servermock.RawStringResponse("OOPS").
+				WithStatusCode(http.StatusBadRequest),
+		).
+		Build(t)
 
-			ctx := WithContext(t.Context(), "secret")
+	domainID := "lego"
 
-			err := client.CreateRecord(ctx, domainID, record)
-			test.assert(t, err)
-		})
+	record := Record{
+		Name: "lego.com.",
+		Type: "TXT",
+		Data: "txtTXTtxt",
+		TTL:  300,
 	}
+
+	ctx := WithContext(t.Context(), "secret")
+
+	err := client.CreateRecord(ctx, domainID, record)
+	require.EqualError(t, err, "unexpected status code: [status code: 400] body: OOPS")
 }
 
 func TestClient_GetRecordID(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records",
-			servermock.ResponseFromFixture("domains-records_GET.json")).
+			servermock.ResponseFromFixture("domains-records_GET.json"),
+		).
 		Build(t)
 
 	ctx := WithContext(t.Context(), "secret")
@@ -169,7 +148,8 @@ func TestClient_GetRecordID(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records/2e32e609-3a4f-45ba-bdef-e50eacd345ad",
-			servermock.ResponseFromFixture("domains-records_GET.json")).
+			servermock.ResponseFromFixture("domains-records_GET.json"),
+		).
 		Build(t)
 
 	ctx := WithContext(t.Context(), "secret")

@@ -12,19 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// soapDispatcher routes SOAP requests to a handler according to the `SOAPAction` header.
-func soapDispatcher(handlers map[string]http.Handler) http.Handler {
-	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-		handler, ok := handlers[req.Header.Get("SOAPAction")]
-		if !ok {
-			http.Error(rw, "unexpected SOAPAction: "+req.Header.Get("SOAPAction"), http.StatusBadRequest)
-			return
-		}
-
-		handler.ServeHTTP(rw, req)
-	})
-}
-
 func soapHandler(response, request string) http.Handler {
 	return servermock.CheckRequestBodyFromFixture(request).
 		IgnoreWhitespace().
@@ -58,10 +45,16 @@ func mockBuilderSOAP() *servermock.Builder[*SOAPProvider] {
 
 func TestSOAPProvider_Present(t *testing.T) {
 	provider := mockBuilderSOAP().
-		Route("POST /soap/cmd.php", soapDispatcher(map[string]http.Handler{
-			`"http://subreg.cz/wsdl#Login"`:          soapHandler("soap_login.xml", "soap_login-request.xml"),
-			`"http://subreg.cz/wsdl#Add_DNS_Record"`: soapHandler("soap_add_dns_record.xml", "soap_add_dns_record-request.xml"),
-		})).
+		Route("POST /soap/cmd.php",
+			servermock.SubRoutesHeader("SOAPAction").
+				WithFallback(fallback()).
+				Route(`"http://subreg.cz/wsdl#Login"`,
+					soapHandler("soap_login.xml", "soap_login-request.xml"),
+				).
+				Route(`"http://subreg.cz/wsdl#Add_DNS_Record"`,
+					soapHandler("soap_add_dns_record.xml", "soap_add_dns_record-request.xml"),
+				),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -72,10 +65,16 @@ func TestSOAPProvider_Present(t *testing.T) {
 
 func TestSOAPProvider_CleanUp(t *testing.T) {
 	provider := mockBuilderSOAP().
-		Route("POST /soap/cmd.php", soapDispatcher(map[string]http.Handler{
-			`"http://subreg.cz/wsdl#Login"`:             soapHandler("soap_login.xml", "soap_login-request.xml"),
-			`"http://subreg.cz/wsdl#Delete_DNS_Record"`: soapHandler("soap_delete_dns_record.xml", "soap_delete_dns_record-request.xml"),
-		})).
+		Route("POST /soap/cmd.php",
+			servermock.SubRoutesHeader("SOAPAction").
+				WithFallback(fallback()).
+				Route(`"http://subreg.cz/wsdl#Login"`,
+					soapHandler("soap_login.xml", "soap_login-request.xml"),
+				).
+				Route(`"http://subreg.cz/wsdl#Delete_DNS_Record"`,
+					soapHandler("soap_delete_dns_record.xml", "soap_delete_dns_record-request.xml"),
+				),
+		).
 		Build(t)
 
 	provider.recordIDs["abc"] = "173"
@@ -84,4 +83,10 @@ func TestSOAPProvider_CleanUp(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Empty(t, provider.recordIDs)
+}
+
+func fallback() http.HandlerFunc {
+	return func(rw http.ResponseWriter, req *http.Request) {
+		http.Error(rw, "unexpected SOAPAction: "+req.Header.Get("SOAPAction"), http.StatusBadRequest)
+	}
 }

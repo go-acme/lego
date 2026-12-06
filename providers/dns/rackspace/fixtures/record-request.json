@@ -1,0 +1,10 @@
+{
+  "records": [
+    {
+      "name": "_acme-challenge.example.com",
+      "type": "TXT",
+      "data": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+      "ttl": 300
+    }
+  ]
+}

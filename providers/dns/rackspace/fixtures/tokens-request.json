@@ -1,0 +1,8 @@
+{
+  "auth": {
+    "RAX-KSKEY:apiKeyCredentials": {
+      "username": "testUser",
+      "apiKey": "testKey"
+    }
+  }
+}

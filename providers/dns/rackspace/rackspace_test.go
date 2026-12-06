@@ -42,7 +42,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("POST /123456/domains/112233/records",
 			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusAccepted),
-			servermock.CheckRequestJSONBody(`{"records":[{"name":"_acme-challenge.example.com","type":"TXT","data":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","ttl":300}]}`),
+			servermock.CheckRequestJSONBodyFromFixture("record-request.json"),
 		).
 		Build(t)
 
@@ -173,5 +173,5 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 				rw.WriteHeader(http.StatusOK)
 				_, _ = fmt.Fprint(rw, resp)
 			}),
-			servermock.CheckRequestJSONBody(`{"auth":{"RAX-KSKEY:apiKeyCredentials":{"username":"testUser","apiKey":"testKey"}}}`))
+			servermock.CheckRequestJSONBodyFromFixture("tokens-request.json"))
 }

@@ -352,7 +352,7 @@ func TestAddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns_rr_add",
 			servermock.ResponseFromFixture("dns_rr_add.json").WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"dns_name":"dns.smart","dnsview_name":"external","rr_name":"test.example.com","rr_type":"TXT","value1":"test"}`),
+			servermock.CheckRequestJSONBodyFromFixture("dns_rr_add-request.json"),
 		).
 		Build(t)
 

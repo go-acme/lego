@@ -129,7 +129,7 @@ func TestClient_DeleteDNSRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("delete_dns_records.json"),
-			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`),
+			servermock.CheckRequestJSONBodyFromFixture("delete_dns_records-request.json"),
 		).
 		Build(t)
 

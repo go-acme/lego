@@ -108,14 +108,16 @@ func TestNewDNSProvider_Present(t *testing.T) {
 			builder: mockBuilder("").
 				Route("/present",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"fqdn":"_acme-challenge.domain.","value":"LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("present.json"),
+				),
 		},
 		{
 			desc: "success with path prefix",
 			builder: mockBuilderWithPathPrefix("", "/api/acme/").
 				Route("/api/acme/present",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"fqdn":"_acme-challenge.domain.","value":"LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("present.json"),
+				),
 		},
 		{
 			desc:          "error",
@@ -127,7 +129,8 @@ func TestNewDNSProvider_Present(t *testing.T) {
 			builder: mockBuilder("RAW").
 				Route("/present",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("present_raw.json"),
+				),
 		},
 		{
 			desc:          "error raw mode",
@@ -137,7 +140,9 @@ func TestNewDNSProvider_Present(t *testing.T) {
 		{
 			desc: "basic auth fail",
 			builder: mockBuilderWithBasicAuth("nope", "nope").
-				Route("/present", servermock.Noop()),
+				Route("/present",
+					servermock.Noop(),
+				),
 			expectedError: `httpreq: unexpected status code: [status code: 400] body: invalid credentials: got [username: "nope", password: "nope"], want [username: "user", password: "secret"]`,
 		},
 		{
@@ -145,7 +150,8 @@ func TestNewDNSProvider_Present(t *testing.T) {
 			builder: mockBuilderWithBasicAuth("user", "secret").
 				Route("/present",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"fqdn":"_acme-challenge.domain.","value":"LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("present.json"),
+				),
 		},
 	}
 
@@ -153,7 +159,7 @@ func TestNewDNSProvider_Present(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			p := test.builder.Build(t)
 
-			err := p.Present(t.Context(), "domain", "token", "key")
+			err := p.Present(t.Context(), "domain", "abc", "123d==")
 			if test.expectedError == "" {
 				require.NoError(t, err)
 			} else {
@@ -176,7 +182,8 @@ func TestNewDNSProvider_Cleanup(t *testing.T) {
 			builder: mockBuilder("").
 				Route("/cleanup",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"fqdn":"_acme-challenge.domain.","value":"LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("cleanup.json"),
+				),
 		},
 		{
 			desc:          "error",
@@ -188,7 +195,8 @@ func TestNewDNSProvider_Cleanup(t *testing.T) {
 			builder: mockBuilder("RAW").
 				Route("/cleanup",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("cleanup_raw.json"),
+				),
 		},
 		{
 			desc:          "error raw mode",
@@ -206,7 +214,8 @@ func TestNewDNSProvider_Cleanup(t *testing.T) {
 			builder: mockBuilderWithBasicAuth("user", "secret").
 				Route("/cleanup",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestJSONBody(`{"fqdn":"_acme-challenge.domain.","value":"LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"}`)),
+					servermock.CheckRequestJSONBodyFromFixture("present.json"),
+				),
 		},
 	}
 
@@ -214,7 +223,7 @@ func TestNewDNSProvider_Cleanup(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			p := test.builder.Build(t)
 
-			err := p.CleanUp(t.Context(), "domain", "token", "key")
+			err := p.CleanUp(t.Context(), "domain", "abc", "123d==")
 			if test.expectedError == "" {
 				require.NoError(t, err)
 			} else {

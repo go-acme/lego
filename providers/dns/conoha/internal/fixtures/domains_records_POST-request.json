@@ -1,0 +1,6 @@
+{
+  "name": "example.com.",
+  "type": "TXT",
+  "data": "txtTXTtxt",
+  "ttl": 300
+}

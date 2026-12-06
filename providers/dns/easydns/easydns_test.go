@@ -148,48 +148,13 @@ func TestNewDNSProviderConfig(t *testing.T) {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /zones/records/all/example.com",
-			servermock.RawStringResponse(`{
-		  "msg": "string",
-		  "status": 200,
-		  "tm": 0,
-		  "data": [{
-		    "id": "60898922",
-		    "domain": "example.com",
-		    "host": "hosta",
-		    "ttl": "300",
-		    "prio": "0",
-		    "geozone_id": "0",
-		    "type": "A",
-		    "rdata": "1.2.3.4",
-		    "last_mod": "2019-08-28 19:09:50"
-		  }],
-		  "count": 0,
-		  "total": 0,
-		  "start": 0,
-		  "max": 0
-		}
-		`),
+			servermock.ResponseFromInternal("list_zones.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("format", "json"),
 		).
 		Route("PUT /zones/records/add/example.com/TXT",
-			servermock.RawStringResponse(`{
-				"msg": "OK",
-				"tm": 1554681934,
-				"data": {
-					"host": "_acme-challenge",
-					"geozone_id": 0,
-					"ttl": "120",
-					"prio": "0",
-					"rdata": "pW9ZKG0xz_PCriK-nCMOjADy9eJcgGWIzkkj2fN4uZM",
-					"revoked": 0,
-					"id": "123456789",
-					"new_host": "_acme-challenge.example.com"
-				},
-				"status": 201
-			}`),
-			servermock.CheckRequestJSONBody(`{"domain":"example.com","host":"_acme-challenge","ttl":"120","prio":"0","type":"TXT","rdata":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"}
-`),
+			servermock.ResponseFromInternal("add_record.json"),
+			servermock.CheckRequestJSONBodyFromInternal("add_record-request.json"),
 		).
 		Build(t)
 
@@ -202,27 +167,7 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_Cleanup_WhenRecordIdNotSet_NoOp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /zones/records/all/_acme-challenge.example.com",
-			servermock.RawStringResponse(`{
-	  "msg": "string",
-	  "status": 200,
-	  "tm": 0,
-	  "data": [{
-	    "id": "60898922",
-	    "domain": "example.com",
-	    "host": "hosta",
-	    "ttl": "300",
-	    "prio": "0",
-	    "geozone_id": "0",
-	    "type": "A",
-	    "rdata": "1.2.3.4",
-	    "last_mod": "2019-08-28 19:09:50"
-	  }],
-	  "count": 0,
-	  "total": 0,
-	  "start": 0,
-	  "max": 0
-	}
-	`),
+			servermock.ResponseFromInternal("list_zones.json"),
 		).
 		Build(t)
 
@@ -235,40 +180,14 @@ func TestDNSProvider_Cleanup_WhenRecordIdNotSet_NoOp(t *testing.T) {
 func TestDNSProvider_Cleanup_WhenRecordIdSet_DeletesTxtRecord(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /zones/records/all/_acme-challenge.example.com",
-			servermock.RawStringResponse(`{
-	  "msg": "string",
-	  "status": 200,
-	  "tm": 0,
-	  "data": [{
-	    "id": "60898922",
-	    "domain": "example.com",
-	    "host": "hosta",
-	    "ttl": "300",
-	    "prio": "0",
-	    "geozone_id": "0",
-	    "type": "A",
-	    "rdata": "1.2.3.4",
-	    "last_mod": "2019-08-28 19:09:50"
-	  }],
-	  "count": 0,
-	  "total": 0,
-	  "start": 0,
-	  "max": 0
-	}
-	`),
+			servermock.ResponseFromInternal("list_zones.json"),
 		).
 		Route("DELETE /zones/records/_acme-challenge.example.com/123456",
-			servermock.RawStringResponse(`{
-				"msg": "OK",
-				"data": {
-					"domain": "example.com",
-					"id": "123456"
-				},
-				"status": 200
-			}`),
+			servermock.ResponseFromInternal("delete_record.json"),
 		).
 		Build(t)
 
+	// FIXME
 	provider.recordIDs["_acme-challenge.example.com.|ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"] = "123456"
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
@@ -287,30 +206,10 @@ func TestDNSProvider_Cleanup_WhenHttpError_ReturnsError(t *testing.T) {
 
 	provider := mockBuilder().
 		Route("GET /zones/records/all/example.com",
-			servermock.RawStringResponse(`{
-  "msg": "string",
-  "status": 200,
-  "tm": 0,
-  "data": [{
-    "id": "60898922",
-    "domain": "example.com",
-    "host": "hosta",
-    "ttl": "300",
-    "prio": "0",
-    "geozone_id": "0",
-    "type": "A",
-    "rdata": "1.2.3.4",
-    "last_mod": "2019-08-28 19:09:50"
-  }],
-  "count": 0,
-  "total": 0,
-  "start": 0,
-  "max": 0
-}
-`),
+			servermock.ResponseFromInternal("list_zones.json"),
 		).
 		Route("DELETE /zones/records/example.com/123456",
-			servermock.RawStringResponse(errorMessage).
+			servermock.RawStringResponse(errorMessage). // FIXME
 				WithStatusCode(http.StatusNotAcceptable),
 		).
 		Build(t)

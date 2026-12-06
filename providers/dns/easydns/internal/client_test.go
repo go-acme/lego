@@ -29,7 +29,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_ListZones(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /zones/records/all/example.com",
-			servermock.ResponseFromFixture("list-zone.json"),
+			servermock.ResponseFromFixture("list_zones.json"),
 		).
 		Build(t)
 
@@ -64,25 +64,25 @@ func TestClient_ListZones_error(t *testing.T) {
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /zones/records/add/example.com/TXT",
-			servermock.ResponseFromFixture("add-record.json").
+			servermock.ResponseFromFixture("add_record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"domain":"example.com","host":"test631","ttl":"300","prio":"0","type":"TXT","rdata":"txt"}`),
+			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
 		).
 		Build(t)
 
 	record := ZoneRecord{
 		Domain:   "example.com",
-		Host:     "test631",
+		Host:     "_acme-challenge",
 		Type:     "TXT",
-		Rdata:    "txt",
-		TTL:      "300",
+		Rdata:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		TTL:      "120",
 		Priority: "0",
 	}
 
 	recordID, err := client.AddRecord(t.Context(), "example.com", record)
 	require.NoError(t, err)
 
-	assert.Equal(t, "xxx", recordID)
+	assert.Equal(t, "123456789", recordID)
 }
 
 func TestClient_AddRecord_error(t *testing.T) {

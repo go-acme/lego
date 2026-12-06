@@ -1,0 +1,15 @@
+{
+  "msg": "OK",
+  "tm": 1554681934,
+  "data": {
+    "host": "_acme-challenge",
+    "geozone_id": 0,
+    "ttl": "120",
+    "prio": "0",
+    "rdata": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+    "revoked": 0,
+    "id": "123456789",
+    "new_host": "_acme-challenge.example.com"
+  },
+  "status": 201
+}

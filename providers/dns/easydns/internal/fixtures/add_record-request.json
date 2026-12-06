@@ -1,0 +1,8 @@
+{
+  "domain": "example.com",
+  "host": "_acme-challenge",
+  "ttl": "120",
+  "prio": "0",
+  "type": "TXT",
+  "rdata": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"
+}

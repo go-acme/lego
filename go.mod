@@ -91,6 +91,7 @@ require (
 	github.com/yandex-cloud/go-genproto v0.139.0
 	github.com/yandex-cloud/go-sdk/services/dns v0.0.112
 	github.com/yandex-cloud/go-sdk/v2 v2.191.0
+	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
 	gitlab.com/greyxor/slogor v1.7.1
 	golang.org/x/crypto v0.59.0
 	golang.org/x/net v0.63.0
@@ -207,7 +208,6 @@ require (
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
 	github.com/tjfoc/gmsm v1.4.1 // indirect
-	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.10.1 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.69.0 // indirect

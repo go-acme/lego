@@ -253,10 +253,6 @@ linters:
       - path: internal/tester/env_test.go
         linters:
           - thelper
-      - path: providers/dns/oraclecloud/oraclecloud_test.go
-        text: 'SA1019: crypto/x509.EncryptPEMBlock has been deprecated since Go 1.16'
-        linters:
-          - staticcheck
       - path: providers/dns/sakuracloud/wrapper.go
         text: mu is a global variable
         linters:

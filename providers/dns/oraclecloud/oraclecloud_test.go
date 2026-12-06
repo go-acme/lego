@@ -3,7 +3,6 @@ package oraclecloud
 import (
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
 	"maps"
@@ -12,10 +11,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/nrdcg/oci-go-sdk/common/v1065"
 	"github.com/stretchr/testify/require"
+	"github.com/youmark/pkcs8"
 )
 
 const envDomain = envNamespace + "DOMAIN"
@@ -368,7 +369,7 @@ func TestNewDNSProviderConfig(t *testing.T) {
 			desc:                  "configuration provider error",
 			configurationProvider: mockConfigurationProvider("wrong-secret"),
 			compartmentID:         "123",
-			expected:              "oraclecloud: can not create client, bad configuration: x509: decryption password incorrect",
+			expected:              "oraclecloud: can not create client, bad configuration: failed to parse private key",
 		},
 		{
 			desc:          "OCIConfigProvider is missing",
@@ -478,22 +479,22 @@ func mustGeneratePrivateKeyFile(t *testing.T, pwd string) string {
 }
 
 func generatePrivateKey(pwd string) (*pem.Block, error) {
-	key, err := rsa.GenerateKey(rand.Reader, 1024)
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		return nil, err
 	}
 
-	block := &pem.Block{
-		Type:  "RSA PRIVATE KEY",
-		Bytes: x509.MarshalPKCS1PrivateKey(key),
+	if pwd == "" {
+		return certcrypto.PEMBlock(key), nil
 	}
 
-	if pwd != "" {
-		block, err = x509.EncryptPEMBlock(rand.Reader, block.Type, block.Bytes, []byte(pwd), x509.PEMCipherAES256)
-		if err != nil {
-			return nil, err
-		}
+	der, err := pkcs8.ConvertPrivateKeyToPKCS8(key, []byte(pwd))
+	if err != nil {
+		return nil, err
 	}
 
-	return block, nil
+	return &pem.Block{
+		Type:  "ENCRYPTED PRIVATE KEY",
+		Bytes: der,
+	}, nil
 }

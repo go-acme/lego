@@ -23,8 +23,10 @@ func setupClient(server *httptest.Server) (*Client, error) {
 
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			WithBasicAuth("api", "secret"))
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithBasicAuth("api", "secret"),
+	)
 }
 
 func TestGetRecords(t *testing.T) {

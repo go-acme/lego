@@ -28,7 +28,7 @@ func mockBuilder(apiToken string) *servermock.Builder[*Client] {
 func TestClient_ListZones(t *testing.T) {
 	client := mockBuilder("secretA").
 		Route("GET /v1/zones",
-			servermock.ResponseFromFixture("list_zones.json"),
+			servermock.ResponseFromFixture("zones_list.json"),
 		).
 		Build(t)
 
@@ -66,8 +66,8 @@ func TestClient_ListZones(t *testing.T) {
 func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder("secretB").
 		Route("POST /v1/zones/1/records",
-			servermock.ResponseFromFixture("create_record.json"),
-			servermock.CheckRequestJSONBody(`{"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300}`),
+			servermock.ResponseFromFixture("record_create.json"),
+			servermock.CheckRequestJSONBodyFromFixture("record_create-request.json"),
 		).
 		Build(t)
 
@@ -98,8 +98,8 @@ func TestClient_CreateRecord(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder("secretC").
 		Route("DELETE /v1/zones/1/records/2",
-			servermock.ResponseFromFixture("delete_record.json"),
-			servermock.CheckRequestJSONBody(`{"id":2,"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300,"zone_id":1}`),
+			servermock.ResponseFromFixture("record_delete.json"),
+			servermock.CheckRequestJSONBodyFromFixture("record_delete-request.json"),
 		).
 		Build(t)
 

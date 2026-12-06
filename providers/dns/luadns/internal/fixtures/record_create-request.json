@@ -1,0 +1,6 @@
+{
+  "name": "example.com.",
+  "type": "MX",
+  "content": "10 mail.example.com.",
+  "ttl": 300
+}

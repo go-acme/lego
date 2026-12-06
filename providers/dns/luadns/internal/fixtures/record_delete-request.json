@@ -1,0 +1,8 @@
+{
+  "id": 2,
+  "name": "example.com.",
+  "type": "MX",
+  "content": "10 mail.example.com.",
+  "ttl": 300,
+  "zone_id": 1
+}

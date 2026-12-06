@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<methodCall>
+    <methodName>removeZoneRecord</methodName>
+    <params>
+        <param>
+            <value>
+                <string>apiuser</string>
+            </value>
+        </param>
+        <param>
+            <value>
+                <string>goodpassword</string>
+            </value>
+        </param>
+        <param>
+            <value>
+                <string>empty.com</string>
+            </value>
+        </param>
+        <param>
+            <value>
+                <string>_acme-challenge</string>
+            </value>
+        </param>
+        <param>
+            <value>
+                <int>12345678</int>
+            </value>
+        </param>
+    </params>
+</methodCall>

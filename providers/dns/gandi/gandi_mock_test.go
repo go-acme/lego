@@ -547,7 +547,7 @@ const presentAddTXTRecordRequestMock = `<?xml version="1.0" encoding="UTF-8"?>
         <member>
           <name>value</name>
           <value>
-            <string>ezRpBPY8wH8djMLYjX2uCKPwiKDkFZ1SFMJ6ZXGlHrQ</string>
+            <string>ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY</string>
           </value>
         </member>
         <member>

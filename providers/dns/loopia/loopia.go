@@ -70,8 +70,8 @@ type DNSProvider struct {
 	config *Config
 	client dnsClient
 
-	inProgressInfo map[string]int
-	inProgressMu   sync.Mutex
+	recordIDs   map[string]int
+	recordIDsMu sync.Mutex
 
 	// only for testing purpose.
 	findZoneByFqdn func(ctx context.Context, fqdn string) (string, error)
@@ -127,7 +127,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		config:         config,
 		client:         client,
 		findZoneByFqdn: dns01.DefaultClient().FindZoneByFqdn,
-		inProgressInfo: make(map[string]int),
+		recordIDs:      make(map[string]int),
 	}, nil
 }
 
@@ -148,20 +148,20 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 	err = d.client.AddTXTRecord(ctx, authZone, subDomain, d.config.TTL, info.Value)
 	if err != nil {
-		return fmt.Errorf("loopia: failed to add TXT record: %w", err)
+		return fmt.Errorf("loopia: add TXT record: %w", err)
 	}
 
 	txtRecords, err := d.client.GetTXTRecords(ctx, authZone, subDomain)
 	if err != nil {
-		return fmt.Errorf("loopia: failed to get TXT records: %w", err)
+		return fmt.Errorf("loopia: get TXT records: %w", err)
 	}
 
-	d.inProgressMu.Lock()
-	defer d.inProgressMu.Unlock()
+	d.recordIDsMu.Lock()
+	defer d.recordIDsMu.Unlock()
 
 	for _, r := range txtRecords {
 		if r.Rdata == info.Value {
-			d.inProgressInfo[token] = r.RecordID
+			d.recordIDs[token] = r.RecordID
 			return nil
 		}
 	}
@@ -178,17 +178,26 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("loopia: %w", err)
 	}
 
-	d.inProgressMu.Lock()
-	defer d.inProgressMu.Unlock()
+	d.recordIDsMu.Lock()
+	recordID, ok := d.recordIDs[token]
+	d.recordIDsMu.Unlock()
 
-	err = d.client.RemoveTXTRecord(ctx, authZone, subDomain, d.inProgressInfo[token])
+	if !ok {
+		return fmt.Errorf("loopia: unknown record ID for '%s' '%s'", info.EffectiveFQDN, token)
+	}
+
+	d.recordIDsMu.Lock()
+	delete(d.recordIDs, token)
+	d.recordIDsMu.Unlock()
+
+	err = d.client.RemoveTXTRecord(ctx, authZone, subDomain, recordID)
 	if err != nil {
-		return fmt.Errorf("loopia: failed to remove TXT record: %w", err)
+		return fmt.Errorf("loopia: remove TXT record: %w", err)
 	}
 
 	records, err := d.client.GetTXTRecords(ctx, authZone, subDomain)
 	if err != nil {
-		return fmt.Errorf("loopia: failed to get TXT records: %w", err)
+		return fmt.Errorf("loopia: get TXT records: %w", err)
 	}
 
 	if len(records) > 0 {
@@ -197,7 +206,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 
 	err = d.client.RemoveSubdomain(ctx, authZone, subDomain)
 	if err != nil {
-		return fmt.Errorf("loopia: failed to remove subdomain: %w", err)
+		return fmt.Errorf("loopia: remove subdomain: %w", err)
 	}
 
 	return nil
@@ -206,7 +215,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) splitDomain(ctx context.Context, fqdn string) (string, string, error) {
 	authZone, err := d.findZoneByFqdn(ctx, fqdn)
 	if err != nil {
-		return "", "", fmt.Errorf("could not find zone: %w", err)
+		return "", "", fmt.Errorf("find zone: %w", err)
 	}
 
 	subDomain, err := dns01.ExtractSubDomain(fqdn, authZone)

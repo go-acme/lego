@@ -14,7 +14,7 @@ import (
 const (
 	exampleDomain    = "example.com"
 	exampleSubDomain = "_acme-challenge"
-	exampleRdata     = "LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM"
+	exampleRdata     = "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"
 )
 
 func TestDNSProvider_Present(t *testing.T) {
@@ -49,7 +49,7 @@ func TestDNSProvider_Present(t *testing.T) {
 			addTXTRecordError: errors.New("unknown error: 'ADDTXT'"),
 			callAddTXTRecord:  true,
 
-			expectedError: "loopia: failed to add TXT record: unknown error: 'ADDTXT'",
+			expectedError: "loopia: add TXT record: unknown error: 'ADDTXT'",
 		},
 		{
 			desc: "GetTXTRecords fails",
@@ -58,7 +58,7 @@ func TestDNSProvider_Present(t *testing.T) {
 			callAddTXTRecord:   true,
 			callGetTXTRecords:  true,
 
-			expectedError: "loopia: failed to get TXT records: unknown error: 'GETTXT'",
+			expectedError: "loopia: get TXT records: unknown error: 'GETTXT'",
 		},
 		{
 			desc: "Failed to get ID",
@@ -92,13 +92,13 @@ func TestDNSProvider_Present(t *testing.T) {
 				client.On("GetTXTRecords", mock.Anything, exampleDomain, exampleSubDomain).Return(test.getTXTRecordsReturn, test.getTXTRecordsError)
 			}
 
-			err = provider.Present(t.Context(), exampleDomain, "token", "key")
+			err = provider.Present(t.Context(), exampleDomain, "abc", "123d==")
 
 			client.AssertExpectations(t)
 
 			if test.expectedError == "" {
 				require.NoError(t, err)
-				assert.Equal(t, test.expectedInProgressTokenInfo, provider.inProgressInfo["token"])
+				assert.Equal(t, test.expectedInProgressTokenInfo, provider.recordIDs["abc"])
 			} else {
 				require.Error(t, err)
 				assert.EqualError(t, err, test.expectedError)
@@ -109,7 +109,7 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_Cleanup(t *testing.T) {
 	mockedFindZoneByFqdn := func(ctx context.Context, fqdn string) (string, error) {
-		return "example.com.", nil
+		return exampleDomain + ".", nil
 	}
 
 	testCases := []struct {
@@ -138,7 +138,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 			removeTXTRecordError: errors.New("authentication error"),
 			callAddTXTRecord:     true,
 
-			expectedError: "loopia: failed to remove TXT record: authentication error",
+			expectedError: "loopia: remove TXT record: authentication error",
 		},
 		{
 			desc: "removeSubdomain failed",
@@ -148,7 +148,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 			callGetTXTRecords:    true,
 			callRemoveSubdomain:  true,
 
-			expectedError: `loopia: failed to remove subdomain: unknown error: "UNKNOWN_ERROR"`,
+			expectedError: `loopia: remove subdomain: unknown error: "UNKNOWN_ERROR"`,
 		},
 		{
 			desc: "Don't call removeSubdomain when records",
@@ -166,7 +166,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 			callGetTXTRecords:   true,
 			callRemoveSubdomain: false,
 
-			expectedError: `loopia: failed to get TXT records: unknown error: "UNKNOWN_ERROR"`,
+			expectedError: `loopia: get TXT records: unknown error: "UNKNOWN_ERROR"`,
 		},
 	}
 
@@ -183,7 +183,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 
 			provider.findZoneByFqdn = mockedFindZoneByFqdn
 			provider.client = client
-			provider.inProgressInfo["token"] = 12345678
+			provider.recordIDs["abc"] = 12345678
 
 			if test.callAddTXTRecord {
 				client.On("RemoveTXTRecord", mock.Anything, "example.com", "_acme-challenge", 12345678).Return(test.removeTXTRecordError)
@@ -197,7 +197,7 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 				client.On("RemoveSubdomain", mock.Anything, "example.com", "_acme-challenge").Return(test.removeSubdomainError)
 			}
 
-			err = provider.CleanUp(t.Context(), "example.com", "token", "key")
+			err = provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 
 			client.AssertExpectations(t)
 

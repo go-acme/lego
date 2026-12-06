@@ -177,7 +177,7 @@ func TestDNSProvider_Present(t *testing.T) {
 	}{
 		{
 			desc:    "new record",
-			keyAuth: "123456d==",
+			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
 					servermock.ResponseFromFixture("zoneByName.json")).
@@ -191,7 +191,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		},
 		{
 			desc:    "existing record",
-			keyAuth: "123456d==",
+			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
 					servermock.ResponseFromFixture("zoneByName.json")).
@@ -237,7 +237,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 			servermock.ResponseFromFixture("recordSetChange-delete.json")).
 		Build(t)
 
-	err := provider.CleanUp(t.Context(), targetDomain, "123456d==", "123456d==")
+	err := provider.CleanUp(t.Context(), targetDomain, "abc", "123d==")
 	require.NoError(t, err)
 }
 

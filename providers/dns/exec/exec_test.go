@@ -40,7 +40,7 @@ func TestDNSProvider_Present(t *testing.T) {
 				Mode:    "",
 			},
 			expected: expected{
-				args: "present _acme-challenge.domain. pW9ZKG0xz_PCriK-nCMOjADy9eJcgGWIzkkj2fN4uZM",
+				args: "present _acme-challenge.domain. ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 			},
 		},
 		{
@@ -58,7 +58,7 @@ func TestDNSProvider_Present(t *testing.T) {
 				Mode:    "RAW",
 			},
 			expected: expected{
-				args: "present -- domain token keyAuth",
+				args: "present -- domain abc 123d==",
 			},
 		},
 	}
@@ -77,7 +77,7 @@ func TestDNSProvider_Present(t *testing.T) {
 			provider, err := NewDNSProviderConfig(test.config)
 			require.NoError(t, err)
 
-			err = provider.Present(t.Context(), "domain", "token", "keyAuth")
+			err = provider.Present(t.Context(), "domain", "abc", "123d==")
 			if test.expected.error {
 				require.Error(t, err)
 			} else {

@@ -238,10 +238,6 @@ linters:
         text: envTest is a global variable
         linters:
           - gochecknoglobals
-      - path: providers/dns/namecheap/namecheap_test.go
-        text: testCases is a global variable
-        linters:
-          - gochecknoglobals
       - path: providers/dns/namecheap/transport.go
         text: (envProxyOnce|envProxyFuncValue) is a global variable
         linters:

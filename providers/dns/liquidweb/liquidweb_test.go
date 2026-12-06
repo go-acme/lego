@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/liquidweb/liquidweb-go/network"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -148,24 +149,28 @@ func TestNewDNSProviderConfig(t *testing.T) {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockProvider(t)
 
-	err := provider.Present(t.Context(), "tacoman.example", "", "")
+	err := provider.Present(t.Context(), "tacoman.example", "abc", "123d==")
 	require.NoError(t, err)
+
+	assert.Len(t, provider.recordIDs, 1)
 }
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockProvider(t, network.DNSRecord{
 		Name:   "_acme-challenge.tacoman.example",
-		RData:  "123d==",
+		RData:  "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		Type:   "TXT",
 		TTL:    300,
 		ID:     1234567,
 		ZoneID: 42,
 	})
 
-	provider.recordIDs["123d=="] = 1234567
+	provider.recordIDs["abc"] = 1234567
 
-	err := provider.CleanUp(t.Context(), "tacoman.example.", "123d==", "")
+	err := provider.CleanUp(t.Context(), "tacoman.example.", "abc", "123d==")
 	require.NoError(t, err)
+
+	assert.Empty(t, provider.recordIDs)
 }
 
 func TestDNSProvider(t *testing.T) {

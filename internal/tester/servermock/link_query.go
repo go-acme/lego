@@ -4,14 +4,18 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 )
 
 // QueryParameterLink validates query parameters in HTTP requests.
 // The strict flag enforces exact matches with specified query parameters.
 type QueryParameterLink struct {
-	values     map[string]string
-	regexes    map[string]*regexp.Regexp
+	values    map[string]string
+	regexes   map[string]*regexp.Regexp
+	filenames map[string]string
+
 	strict     bool
 	statusCode int
 }
@@ -20,6 +24,7 @@ func CheckQueryParameter() *QueryParameterLink {
 	return &QueryParameterLink{
 		values:     map[string]string{},
 		regexes:    map[string]*regexp.Regexp{},
+		filenames:  map[string]string{},
 		statusCode: http.StatusBadRequest,
 	}
 }
@@ -29,7 +34,7 @@ func (l *QueryParameterLink) Bind(next http.Handler) http.Handler {
 		query := req.URL.Query()
 
 		if l.strict {
-			if len(query) != len(l.values)+len(l.regexes) {
+			if len(query) != len(l.values)+len(l.regexes)+len(l.filenames) {
 				msg := fmt.Sprintf("invalid query parameters, got %v, want %v", query, l.values)
 				http.Error(rw, msg, l.statusCode)
 
@@ -38,9 +43,9 @@ func (l *QueryParameterLink) Bind(next http.Handler) http.Handler {
 		}
 
 		for k, v := range l.values {
-			p := query.Get(k)
-			if p != v {
-				msg := fmt.Sprintf("invalid %q query parameter value, got %q, want %q", k, p, v)
+			value := query.Get(k)
+			if value != v {
+				msg := fmt.Sprintf("invalid %q query parameter value, got %q, want %q", k, value, v)
 				http.Error(rw, msg, l.statusCode)
 
 				return
@@ -52,6 +57,26 @@ func (l *QueryParameterLink) Bind(next http.Handler) http.Handler {
 			if !exp.MatchString(value) {
 				msg := fmt.Sprintf("invalid %q query parameter value, %q doesn't match to %q", k, value, exp)
 				http.Error(rw, msg, l.statusCode)
+
+				return
+			}
+		}
+
+		for k, filename := range l.filenames {
+			value := query.Get(k)
+
+			var expected, actual any
+
+			expectedRaw, err := os.ReadFile(filename)
+			if err != nil {
+				http.Error(rw, err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			err = cmpJSON(expectedRaw, []byte(value), expected, actual)
+			if err != nil {
+				msg := fmt.Sprintf("%q query parameter value: %v", k, err)
+				http.Error(rw, msg, http.StatusBadRequest)
 
 				return
 			}
@@ -69,6 +94,18 @@ func (l *QueryParameterLink) Strict() *QueryParameterLink {
 
 func (l *QueryParameterLink) With(name, value string) *QueryParameterLink {
 	l.values[name] = value
+
+	return l
+}
+
+func (l *QueryParameterLink) WithJSONFixture(name, filename string) *QueryParameterLink {
+	l.filenames[name] = filepath.Join("fixtures", filename)
+
+	return l
+}
+
+func (l *QueryParameterLink) WithJSONInternal(name, filename string) *QueryParameterLink {
+	l.filenames[name] = filepath.Join("internal", "fixtures", filename)
 
 	return l
 }

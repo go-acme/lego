@@ -1,0 +1,12 @@
+{
+  "fqdn": "sub.example.com",
+  "records": {
+    "TXT": [
+      {
+        "value": "txtTXTtxt",
+        "priority": 10,
+        "ttl": 300
+      }
+    ]
+  }
+}

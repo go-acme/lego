@@ -147,7 +147,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /data/dns/zone/",
 			servermock.ResponseFromInternal("zones.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("_query", `{"for_fqdn":"_acme-challenge.example.com"}`),
+				WithJSONInternal("_query", "zones-request.json"),
 		).
 		Route("PATCH /data/dns/zone/123/",
 			servermock.ResponseFromInternal("create_record.json"),
@@ -174,7 +174,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("GET /data/dns/record/",
 			servermock.ResponseFromInternal("records.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("_query", `{"zone":{"id":123}}`),
+				WithJSONInternal("_query", "records-request.json"),
 		).
 		Route("PATCH /data/dns/zone/123/",
 			servermock.ResponseFromInternal("delete_record.json"),

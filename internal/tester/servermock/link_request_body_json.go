@@ -8,8 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-
-	"github.com/google/go-cmp/cmp"
 )
 
 // RequestBodyJSONLink validates JSON request bodies.
@@ -86,26 +84,9 @@ func (l *RequestBodyJSONLink) Bind(next http.Handler) http.Handler {
 			return
 		}
 
-		err = json.Unmarshal(expectedRaw, &expected)
+		err = cmpJSON(expectedRaw, body, expected, actual)
 		if err != nil {
-			msg := fmt.Sprintf("%s: the expected request body is not valid JSON: %v", req.URL.Path, err)
-			http.Error(rw, msg, http.StatusBadRequest)
-
-			return
-		}
-
-		err = json.Unmarshal(body, &actual)
-		if err != nil {
-			msg := fmt.Sprintf("%s: request body is not valid JSON: %v", req.URL.Path, err)
-			http.Error(rw, msg, http.StatusBadRequest)
-
-			return
-		}
-
-		if !cmp.Equal(actual, expected) {
-			msg := fmt.Sprintf("%s: request body differences: %s", req.URL.Path, cmp.Diff(actual, expected))
-			http.Error(rw, msg, http.StatusBadRequest)
-
+			http.Error(rw, fmt.Sprintf("%s: request body: %v", req.URL.Path, err), http.StatusBadRequest)
 			return
 		}
 

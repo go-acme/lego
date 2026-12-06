@@ -8,27 +8,31 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client, err := NewClient("user", "secret")
-	if err != nil {
-		return nil, err
-	}
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient("user", "secret")
+			if err != nil {
+				return nil, err
+			}
 
-	client.baseURL = server.URL
-	client.HTTPClient = server.Client()
+			client.baseURL = server.URL
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestAddTXTRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /", servermock.RawStringResponse("success"),
 			servermock.CheckQueryParameter().Strict().
 				With("add_hostname", "sub.example.com").
 				With("hostname", "example.com").
 				With("password", "secret").
 				With("txt", "value").
-				With("username", "user")).
+				With("username", "user"),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "sub.example.com", "value")
@@ -36,8 +40,10 @@ func TestAddTXTRecord(t *testing.T) {
 }
 
 func TestAddTXTRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("GET /", servermock.RawStringResponse("error: authentication failed")).
+	client := mockBuilder().
+		Route("GET /",
+			servermock.RawStringResponse("error: authentication failed"),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "sub.example.com", "value")

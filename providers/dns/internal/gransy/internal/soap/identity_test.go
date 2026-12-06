@@ -22,7 +22,8 @@ func TestClient_Login(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /soap/cmd.php",
 			servermock.ResponseFromFixture("login.xml"),
-			servermock.CheckHeader().With("SOAPAction", `"http://subreg.cz/wsdl#Login"`),
+			servermock.CheckHeader().
+				With("SOAPAction", `"http://subreg.cz/wsdl#Login"`),
 			servermock.CheckQueryParameter().Strict().With("soap_format", "1"),
 			servermock.CheckRequestBodyFromFixture("login-request.xml").IgnoreWhitespace(),
 		).

@@ -178,7 +178,8 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromInternal("add_txt_record.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("hostName", "_acme-challenge.example.com").
-				With("txt", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY")).
+				With("txt", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -191,7 +192,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 			servermock.ResponseFromInternal("delete_txt_record.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("hostName", "_acme-challenge.example.com").
-				With("txt", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY")).
+				With("txt", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")

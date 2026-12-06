@@ -207,7 +207,8 @@ func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /api/v1/auth/login",
 			servermock.ResponseFromInternal("login.json"),
-			servermock.CheckRequestJSONBodyFromInternal("login-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("login-request.json"),
+		).
 		Route("GET /api/v1/dns/",
 			servermock.SubRoutesQuery("name").
 				Route("example.com.",
@@ -223,7 +224,8 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.CheckQueryParameter().Strict().
 				With("zone", "example.com.").
 				WithRegexp("uid", `\w{8}-\w{4}-\w{4}-\w{4}-\w{12}`).
-				With("hostname", "_acme-challenge")).
+				With("hostname", "_acme-challenge"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -241,7 +243,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 				With("zone", "example.com.").
 				With("uid", "123").
 				With("type", "TXT").
-				With("hostname", "_acme-challenge")).
+				With("hostname", "_acme-challenge"),
+		).
 		Build(t)
 
 	provider.records["abc"] = internal.Record{

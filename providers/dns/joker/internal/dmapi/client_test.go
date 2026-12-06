@@ -76,19 +76,21 @@ func TestClient_GetZone(t *testing.T) {
 	}
 
 	client := mockBuilder(AuthInfo{APIKey: "12345"}).
-		Route("POST /dns-zone-get", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-			authSid := req.FormValue("auth-sid")
-			domain := req.FormValue("domain")
+		Route("POST /dns-zone-get",
+			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+				authSid := req.FormValue("auth-sid")
+				domain := req.FormValue("domain")
 
-			switch {
-			case authSid == correctAPIKey && domain == "known":
-				_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\n\n"+testZone)
-			case authSid == incorrectAPIKey || (authSid == correctAPIKey && domain == "unknown"):
-				_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: Authorization error")
-			default:
-				http.NotFound(rw, req)
-			}
-		})).
+				switch {
+				case authSid == correctAPIKey && domain == "known":
+					_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\n\n"+testZone)
+				case authSid == incorrectAPIKey || (authSid == correctAPIKey && domain == "unknown"):
+					_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: Authorization error")
+				default:
+					http.NotFound(rw, req)
+				}
+			}),
+		).
 		Build(t)
 
 	for _, test := range testCases {

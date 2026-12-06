@@ -30,7 +30,8 @@ func TestIdentifier_Authentication(t *testing.T) {
 		Route("POST /KasAuth.php",
 			servermock.ResponseFromFixture("auth.xml"),
 			servermock.CheckRequestBodyFromFixture("auth-request.xml").
-				IgnoreWhitespace()).
+				IgnoreWhitespace(),
+		).
 		Build(t)
 
 	credentialToken, err := client.Authentication(t.Context(), 60, true)
@@ -41,7 +42,9 @@ func TestIdentifier_Authentication(t *testing.T) {
 
 func TestIdentifier_Authentication_error(t *testing.T) {
 	client := servermock.NewBuilder[*Identifier](setupIdentifierClient).
-		Route("POST /KasAuth.php", servermock.ResponseFromFixture("auth_fault.xml")).
+		Route("POST /KasAuth.php",
+			servermock.ResponseFromFixture("auth_fault.xml"),
+		).
 		Build(t)
 
 	_, err := client.Authentication(t.Context(), 60, false)

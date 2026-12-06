@@ -25,7 +25,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("x-dnsme-apiKey", "key").
 			WithRegexp("x-dnsme-requestDate", `\w+, \d+ \w+ \d+ \d+:\d+:\d+ UTC`).
 			WithRegexp("x-dnsme-hmac", `[a-z0-9]+`),
@@ -37,7 +38,8 @@ func TestClient_GetDomain(t *testing.T) {
 		Route("GET /dns/managed/name",
 			servermock.RawStringResponse(`{"id": 1, "name": "foo"}`),
 			servermock.CheckQueryParameter().Strict().
-				With("domainname", "example.com")).
+				With("domainname", "example.com"),
+		).
 		Build(t)
 
 	domain, err := client.GetDomain(t.Context(), "example.com.")
@@ -90,8 +92,10 @@ func TestClient_GetRecords(t *testing.T) {
 
 func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /dns/managed/1/records", nil,
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+		Route("POST /dns/managed/1/records",
+			servermock.Noop(),
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	domain := &Domain{ID: 1, Name: "foo"}

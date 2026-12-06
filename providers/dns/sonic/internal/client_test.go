@@ -8,16 +8,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client, err := NewClient("user", "secret")
-	if err != nil {
-		return nil, err
-	}
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient("user", "secret")
+			if err != nil {
+				return nil, err
+			}
 
-	client.BaseURL = server.URL
-	client.HTTPClient = server.Client()
+			client.BaseURL = server.URL
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders(),
+	)
 }
 
 func TestClient_SetRecord(t *testing.T) {
@@ -42,7 +48,7 @@ func TestClient_SetRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			t.Parallel()
 
-			client := servermock.NewBuilder[*Client](setupClient, servermock.CheckHeader().WithJSONHeaders()).
+			client := mockBuilder().
 				Route("PUT /host",
 					servermock.ResponseFromFixture(test.response),
 					servermock.CheckRequestJSONBodyFromFixture("set_record_add-request.json"),

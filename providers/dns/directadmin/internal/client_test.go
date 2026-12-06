@@ -60,7 +60,8 @@ func TestClient_SetRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /CMD_API_DNS_CONTROL",
 			servermock.JSONEncode(newAPIError("OOPS")).
-				WithStatusCode(http.StatusInternalServerError)).
+				WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	record := Record{
@@ -102,7 +103,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /CMD_API_DNS_CONTROL",
 			servermock.JSONEncode(newAPIError("OOPS")).
-				WithStatusCode(http.StatusInternalServerError)).
+				WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	record := Record{

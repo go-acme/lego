@@ -180,37 +180,47 @@ func TestDNSProvider_Present(t *testing.T) {
 			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
-					servermock.ResponseFromFixture("zoneByName.json")).
+					servermock.ResponseFromFixture("zoneByName.json"),
+				).
 				Route("GET /zones/"+zoneID+"/recordsets",
-					servermock.ResponseFromFixture("recordSetsListAll-empty.json")).
+					servermock.ResponseFromFixture("recordSetsListAll-empty.json"),
+				).
 				Route("POST /zones/"+zoneID+"/recordsets",
 					servermock.ResponseFromFixture("recordSetUpdate-create.json").
-						WithStatusCode(http.StatusAccepted)).
+						WithStatusCode(http.StatusAccepted),
+				).
 				Route("GET /zones/"+zoneID+"/recordsets/"+newRecordSetID+"/changes/"+newCreateChangeID,
-					servermock.ResponseFromFixture("recordSetChange-create.json")),
+					servermock.ResponseFromFixture("recordSetChange-create.json"),
+				),
 		},
 		{
 			desc:    "existing record",
 			keyAuth: "123d==",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
-					servermock.ResponseFromFixture("zoneByName.json")).
+					servermock.ResponseFromFixture("zoneByName.json"),
+				).
 				Route("GET /zones/"+zoneID+"/recordsets",
-					servermock.ResponseFromFixture("recordSetsListAll.json")),
+					servermock.ResponseFromFixture("recordSetsListAll.json"),
+				),
 		},
 		{
 			desc:    "duplicate key",
 			keyAuth: "abc123!!",
 			builder: mockBuilder().
 				Route("GET /zones/name/"+targetRootDomain+".",
-					servermock.ResponseFromFixture("zoneByName.json")).
+					servermock.ResponseFromFixture("zoneByName.json"),
+				).
 				Route("GET /zones/"+zoneID+"/recordsets",
-					servermock.ResponseFromFixture("recordSetsListAll.json")).
+					servermock.ResponseFromFixture("recordSetsListAll.json"),
+				).
 				Route("PUT /zones/"+zoneID+"/recordsets/"+recordID,
 					servermock.ResponseFromFixture("recordSetUpdate-create.json").
-						WithStatusCode(http.StatusAccepted)).
+						WithStatusCode(http.StatusAccepted),
+				).
 				Route("GET /zones/"+zoneID+"/recordsets/"+newRecordSetID+"/changes/"+newCreateChangeID,
-					servermock.ResponseFromFixture("recordSetChange-create.json")),
+					servermock.ResponseFromFixture("recordSetChange-create.json"),
+				),
 		},
 	}
 
@@ -227,14 +237,18 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /zones/name/"+targetRootDomain+".",
-			servermock.ResponseFromFixture("zoneByName.json")).
+			servermock.ResponseFromFixture("zoneByName.json"),
+		).
 		Route("GET /zones/"+zoneID+"/recordsets",
-			servermock.ResponseFromFixture("recordSetsListAll.json")).
+			servermock.ResponseFromFixture("recordSetsListAll.json"),
+		).
 		Route("DELETE /zones/"+zoneID+"/recordsets/"+recordID,
 			servermock.ResponseFromFixture("recordSetDelete.json").
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Route("GET /zones/"+zoneID+"/recordsets/"+newRecordSetID+"/changes/"+newCreateChangeID,
-			servermock.ResponseFromFixture("recordSetChange-delete.json")).
+			servermock.ResponseFromFixture("recordSetChange-delete.json"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), targetDomain, "abc", "123d==")

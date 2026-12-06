@@ -10,20 +10,23 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client, err := NewClient("lego")
-	if err != nil {
-		return nil, err
-	}
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient("lego")
+			if err != nil {
+				return nil, err
+			}
 
-	client.HTTPClient = server.Client()
-	client.baseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
+			client.baseURL, _ = url.Parse(server.URL)
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestAddRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /add",
 			servermock.ResponseFromFixture("add_record.json"),
 			servermock.CheckHeader().
@@ -33,7 +36,8 @@ func TestAddRecord(t *testing.T) {
 				With("subdomain", "foo").
 				With("ttl", "300").
 				With("content", "txtTXTtxtTXTtxtTXT").
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Build(t)
 
 	data := Record{
@@ -50,11 +54,12 @@ func TestAddRecord(t *testing.T) {
 }
 
 func TestAddRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /add",
 			servermock.ResponseFromFixture("add_record_error.json"),
 			servermock.CheckHeader().
-				WithContentTypeFromURLEncoded()).
+				WithContentTypeFromURLEncoded(),
+		).
 		Build(t)
 
 	data := Record{
@@ -70,14 +75,15 @@ func TestAddRecord_error(t *testing.T) {
 }
 
 func TestRemoveRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /del",
 			servermock.ResponseFromFixture("remove_record.json"),
 			servermock.CheckHeader().
 				WithContentTypeFromURLEncoded(),
 			servermock.CheckForm().Strict().
 				With("domain", "example.com").
-				With("record_id", "6")).
+				With("record_id", "6"),
+		).
 		Build(t)
 
 	data := Record{
@@ -92,11 +98,12 @@ func TestRemoveRecord(t *testing.T) {
 }
 
 func TestRemoveRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /del",
 			servermock.ResponseFromFixture("remove_record_error.json"),
 			servermock.CheckHeader().
-				WithContentTypeFromURLEncoded()).
+				WithContentTypeFromURLEncoded(),
+		).
 		Build(t)
 
 	data := Record{
@@ -109,11 +116,12 @@ func TestRemoveRecord_error(t *testing.T) {
 }
 
 func TestGetRecords(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /list",
 			servermock.ResponseFromFixture("get_records.json"),
 			servermock.CheckForm().Strict().
-				With("domain", "example.com")).
+				With("domain", "example.com"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "example.com")
@@ -123,9 +131,10 @@ func TestGetRecords(t *testing.T) {
 }
 
 func TestGetRecords_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /list",
-			servermock.ResponseFromFixture("get_records_error.json")).
+			servermock.ResponseFromFixture("get_records_error.json"),
+		).
 		Build(t)
 
 	_, err := client.GetRecords(t.Context(), "example.com")

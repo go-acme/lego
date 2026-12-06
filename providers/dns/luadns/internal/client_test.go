@@ -19,14 +19,17 @@ func mockBuilder(apiToken string) *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("me", apiToken),
 	)
 }
 
 func TestClient_ListZones(t *testing.T) {
 	client := mockBuilder("secretA").
-		Route("GET /v1/zones", servermock.ResponseFromFixture("list_zones.json")).
+		Route("GET /v1/zones",
+			servermock.ResponseFromFixture("list_zones.json"),
+		).
 		Build(t)
 
 	zones, err := client.ListZones(t.Context())
@@ -64,7 +67,8 @@ func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder("secretB").
 		Route("POST /v1/zones/1/records",
 			servermock.ResponseFromFixture("create_record.json"),
-			servermock.CheckRequestJSONBody(`{"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300}`)).
+			servermock.CheckRequestJSONBody(`{"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300}`),
+		).
 		Build(t)
 
 	zone := DNSZone{ID: 1}
@@ -95,7 +99,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder("secretC").
 		Route("DELETE /v1/zones/1/records/2",
 			servermock.ResponseFromFixture("delete_record.json"),
-			servermock.CheckRequestJSONBody(`{"id":2,"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300,"zone_id":1}`)).
+			servermock.CheckRequestJSONBody(`{"id":2,"name":"example.com.","type":"MX","content":"10 mail.example.com.","ttl":300,"zone_id":1}`),
+		).
 		Build(t)
 
 	record := &DNSRecord{

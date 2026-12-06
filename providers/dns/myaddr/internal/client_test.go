@@ -27,14 +27,16 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /update", nil,
-			servermock.CheckRequestJSONBody(`{"key":"secret","acme_challenge":"txt"}`)).
+			servermock.CheckRequestJSONBody(`{"key":"secret","acme_challenge":"txt"}`),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example", "txt")
@@ -45,7 +47,8 @@ func TestClient_AddTXTRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /update",
 			servermock.ResponseFromFixture("error.txt").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example", "txt")

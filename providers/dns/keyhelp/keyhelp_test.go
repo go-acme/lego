@@ -166,14 +166,16 @@ func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /api/v2/domains",
 			servermock.ResponseFromInternal("get_domains.json"),
-			servermock.CheckQueryParameter().
-				With("sort", "domain_utf8").
-				Strict()).
+			servermock.CheckQueryParameter().Strict().
+				With("sort", "domain_utf8"),
+		).
 		Route("GET /api/v2/dns/8",
-			servermock.ResponseFromInternal("get_domain_records.json")).
+			servermock.ResponseFromInternal("get_domain_records.json"),
+		).
 		Route("PUT /api/v2/dns/8",
 			servermock.ResponseFromInternal("update_domain_records.json"),
-			servermock.CheckRequestJSONBodyFromInternal("update_domain_records-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("update_domain_records-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -185,10 +187,12 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /api/v2/dns/8",
-			servermock.ResponseFromInternal("get_domain_records2.json")).
+			servermock.ResponseFromInternal("get_domain_records2.json"),
+		).
 		Route("PUT /api/v2/dns/8",
 			servermock.ResponseFromInternal("update_domain_records.json"),
-			servermock.CheckRequestJSONBodyFromInternal("update_domain_records-request2.json")).
+			servermock.CheckRequestJSONBodyFromInternal("update_domain_records-request2.json"),
+		).
 		Build(t)
 
 	provider.domainIDs["abc"] = 8

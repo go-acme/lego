@@ -19,7 +19,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer secret"),
 	)
 }
@@ -32,7 +33,8 @@ func TestClient_GetDomainIDByName(t *testing.T) {
 					{ID: 1, Name: "test.com"},
 					{ID: 2, Name: "test.org"},
 				}},
-			})).
+			}),
+		).
 		Build(t)
 
 	id, err := client.GetDomainIDByName(t.Context(), "test.com")
@@ -50,7 +52,8 @@ func TestClient_CheckNameservers(t *testing.T) {
 					{Name: ns2},
 					// {Name: "ns.fake.de"},
 				},
-			})).
+			}),
+		).
 		Build(t)
 
 	err := client.CheckNameservers(t.Context(), 1)
@@ -60,7 +63,8 @@ func TestClient_CheckNameservers(t *testing.T) {
 func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /v1/domains/1/nameservers/records", nil,
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	record := &Record{
@@ -83,11 +87,13 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 			servermock.JSONEncode(DomainResponse{
 				ID:   1,
 				Name: domainName,
-			})).
+			}),
+		).
 		Route("GET /v1/domains/1/nameservers",
 			servermock.JSONEncode(NameserverResponse{
 				Nameservers: []*Nameserver{{Name: ns1}, {Name: ns2}},
-			})).
+			}),
+		).
 		Route("GET /v1/domains/1/nameservers/records",
 			servermock.JSONEncode(RecordListingResponse{
 				Embedded: EmbeddedRecordList{
@@ -109,9 +115,11 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 						},
 					},
 				},
-			})).
+			}),
+		).
 		Route("PUT /v1/domains/1/nameservers/records", nil,
-			servermock.CheckRequestJSONBodyFromFixture("delete_txt_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("delete_txt_record-request.json"),
+		).
 		Build(t)
 
 	info := dns01.GetChallengeInfo(t.Context(), domainName, "abc")

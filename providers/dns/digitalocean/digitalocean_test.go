@@ -110,19 +110,10 @@ func TestNewDNSProviderConfig(t *testing.T) {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockProvider().
 		Route("POST /v2/domains/example.com/records",
-			servermock.RawStringResponse(`{
-			"domain_record": {
-				"id": 1234567,
-				"type": "TXT",
-				"name": "_acme-challenge",
-				"data": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
-				"priority": null,
-				"port": null,
-				"weight": null
-			}
-		}`).
+			servermock.ResponseFromInternal("domains_records_POST.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"type":"TXT","name":"_acme-challenge.example.com.","data":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","ttl":30}`)).
+			servermock.CheckRequestJSONBodyFromInternal("domains_records_POST-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -135,7 +126,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockProvider().
 		Route("DELETE /v2/domains/example.com/records/1234567",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	provider.recordIDsMu.Lock()

@@ -17,13 +17,16 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
 func TestDomainService_GetAll(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /v1/domains", servermock.ResponseFromFixture("domains-GetAll.json")).
+		Route("GET /v1/domains",
+			servermock.ResponseFromFixture("domains-GetAll.json"),
+		).
 		Build(t)
 
 	data, err := client.Domains.GetAll(t.Context(), nil)
@@ -44,7 +47,8 @@ func TestDomainService_Search(t *testing.T) {
 		Route("GET /v1/domains/search",
 			servermock.ResponseFromFixture("domains-Search.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("exact", "example.com")).
+				With("exact", "example.com"),
+		).
 		Build(t)
 
 	data, err := client.Domains.Search(t.Context(), Exact, "example.com")

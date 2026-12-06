@@ -82,7 +82,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /api/dns/delete",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", 165812154)

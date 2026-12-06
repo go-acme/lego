@@ -22,14 +22,17 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("user", "secret"),
 	)
 }
 
 func TestListRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /dns_rr_list", servermock.ResponseFromFixture("dns_rr_list.json")).
+		Route("GET /dns_rr_list",
+			servermock.ResponseFromFixture("dns_rr_list.json"),
+		).
 		Build(t)
 
 	records, err := client.ListRecords(t.Context())
@@ -296,9 +299,11 @@ func TestListRecords(t *testing.T) {
 
 func TestGetRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /dns_rr_info", servermock.ResponseFromFixture("dns_rr_info.json"),
+		Route("GET /dns_rr_info",
+			servermock.ResponseFromFixture("dns_rr_info.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("rr_id", "239")).
+				With("rr_id", "239"),
+		).
 		Build(t)
 
 	record, err := client.GetRecord(t.Context(), "239")
@@ -347,7 +352,8 @@ func TestAddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns_rr_add",
 			servermock.ResponseFromFixture("dns_rr_add.json").WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"dns_name":"dns.smart","dnsview_name":"external","rr_name":"test.example.com","rr_type":"TXT","value1":"test"}`)).
+			servermock.CheckRequestJSONBody(`{"dns_name":"dns.smart","dnsview_name":"external","rr_name":"test.example.com","rr_type":"TXT","value1":"test"}`),
+		).
 		Build(t)
 
 	r := ResourceRecord{
@@ -368,9 +374,11 @@ func TestAddRecord(t *testing.T) {
 
 func TestDeleteRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /dns_rr_delete", servermock.ResponseFromFixture("dns_rr_delete.json"),
+		Route("DELETE /dns_rr_delete",
+			servermock.ResponseFromFixture("dns_rr_delete.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("rr_id", "251")).
+				With("rr_id", "251"),
+		).
 		Build(t)
 
 	resp, err := client.DeleteRecord(t.Context(), DeleteInputParameters{RRID: "251"})
@@ -384,7 +392,9 @@ func TestDeleteRecord(t *testing.T) {
 func TestDeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns_rr_delete",
-			servermock.ResponseFromFixture("dns_rr_delete-error.json").WithStatusCode(http.StatusBadRequest)).
+			servermock.ResponseFromFixture("dns_rr_delete-error.json").
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.DeleteRecord(t.Context(), DeleteInputParameters{RRID: "251"})

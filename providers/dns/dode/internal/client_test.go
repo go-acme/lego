@@ -9,21 +9,25 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("secret")
-	client.HTTPClient = server.Client()
-	client.baseURL, _ = url.Parse(server.URL)
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("secret")
+			client.HTTPClient = server.Client()
+			client.baseURL, _ = url.Parse(server.URL)
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_UpdateTxtRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /letsencrypt", servermock.ResponseFromFixture("success.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("domain", "example.com").
 				With("token", "secret").
-				With("value", "value")).
+				With("value", "value"),
+		).
 		Build(t)
 
 	err := client.UpdateTxtRecord(t.Context(), "example.com.", "value", false)
@@ -31,12 +35,13 @@ func TestClient_UpdateTxtRecord(t *testing.T) {
 }
 
 func TestClient_UpdateTxtRecord_clear(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /letsencrypt", servermock.ResponseFromFixture("success.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("action", "delete").
 				With("domain", "example.com").
-				With("token", "secret")).
+				With("token", "secret"),
+		).
 		Build(t)
 
 	err := client.UpdateTxtRecord(t.Context(), "example.com.", "value", true)

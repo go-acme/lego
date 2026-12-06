@@ -19,7 +19,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -27,14 +28,18 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /api/domain/search",
 			servermock.ResponseFromFixture("domain_search.json"),
-			servermock.CheckRequestJSONBodyFromFixture("domain_search-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("domain_search-request.json"),
+		).
 		Route("POST /api/record-txt", nil,
-			servermock.CheckRequestJSONBodyFromFixture("record_txt-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("record_txt-request.json"),
+		).
 		Route("PUT /api/domain/d123/publish", nil,
-			servermock.CheckRequestJSONBodyFromFixture("publish-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("publish-request.json"),
+		).
 		Route("POST /login",
 			servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBodyFromFixture("login-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("login-request.json"),
+		).
 		Build(t)
 
 	ctx, err := client.CreateAuthenticatedContext(t.Context())
@@ -48,15 +53,19 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /api/domain/search",
 			servermock.ResponseFromFixture("domain_search.json"),
-			servermock.CheckRequestJSONBodyFromFixture("domain_search-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("domain_search-request.json"),
+		).
 		Route("GET /api/domain/d123",
-			servermock.ResponseFromFixture("domain-request.json")).
+			servermock.ResponseFromFixture("domain-request.json"),
+		).
 		Route("DELETE /api/record/R01", nil).
 		Route("PUT /api/domain/d123/publish", nil,
-			servermock.CheckRequestJSONBodyFromFixture("publish-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("publish-request.json"),
+		).
 		Route("POST /login",
 			servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBodyFromFixture("login-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("login-request.json"),
+		).
 		Build(t)
 
 	ctx, err := client.CreateAuthenticatedContext(t.Context())

@@ -64,7 +64,8 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 			return p, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("X-TCpanel-Token", "secret"),
 	)
 }
@@ -72,11 +73,13 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /dns/zones",
-			servermock.ResponseFromInternal("get_zones.json")).
+			servermock.ResponseFromInternal("get_zones.json"),
+		).
 		Route("POST /dns/zones/6/records",
 			servermock.ResponseFromInternal("create_record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -90,7 +93,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("DELETE /dns/zones/456/records/123",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	token := "abc"

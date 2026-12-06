@@ -24,8 +24,9 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
-		servermock.CheckHeader().With(APIKeyHeader, "secret"),
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			With(APIKeyHeader, "secret"),
 	)
 }
 

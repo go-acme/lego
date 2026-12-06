@@ -20,7 +20,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -29,7 +30,8 @@ func TestClient_GetDNSRecords(t *testing.T) {
 		Route("GET /domains/example.com/records",
 			servermock.ResponseFromFixture("getDnsRecord.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret")).
+				With("SIGNATURE", "secret"),
+		).
 		Build(t)
 
 	records, err := client.GetDNSRecords(t.Context(), "example.com")
@@ -92,7 +94,8 @@ func TestClient_GetDNSRecords_error(t *testing.T) {
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
 			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret")).
+				With("SIGNATURE", "secret"),
+		).
 		Build(t)
 
 	_, err := client.GetDNSRecords(t.Context(), "example.com")
@@ -104,7 +107,8 @@ func TestClient_CreateHostRecord(t *testing.T) {
 		Route("POST /domains/example.com/records",
 			servermock.ResponseFromFixture("createHostRecord.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret")).
+				With("SIGNATURE", "secret"),
+		).
 		Build(t)
 
 	record := RecordRequest{
@@ -132,7 +136,8 @@ func TestClient_CreateHostRecord_error(t *testing.T) {
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
 			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret")).
+				With("SIGNATURE", "secret"),
+		).
 		Build(t)
 
 	record := RecordRequest{
@@ -153,7 +158,8 @@ func TestClient_RemoveHostRecord(t *testing.T) {
 			servermock.ResponseFromFixture("removeHostRecord.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("ID", "abc123").
-				With("SIGNATURE", "secret")).
+				With("SIGNATURE", "secret"),
+		).
 		Build(t)
 
 	data, err := client.RemoveHostRecord(t.Context(), "example.com", "abc123")
@@ -171,7 +177,8 @@ func TestClient_RemoveHostRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/example.com/records",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.RemoveHostRecord(t.Context(), "example.com", "abc123")

@@ -12,12 +12,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("apikeyvaluehere")
-	client.BaseURL = server.URL
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("apikeyvaluehere")
+			client.BaseURL = server.URL
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_FindTXTRecords(t *testing.T) {
@@ -91,11 +94,12 @@ func TestClient_FindTXTRecords(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient).
+			client := mockBuilder().
 				Route("GET /",
 					servermock.ResponseFromFixture(test.response),
 					servermock.CheckQueryParameter().Strict().
-						WithValues(test.query)).
+						WithValues(test.query),
+				).
 				Build(t)
 
 			records, err := client.FindTXTRecords(t.Context(), test.domain)
@@ -260,11 +264,12 @@ func TestClient_DoActions(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient).
+			client := mockBuilder().
 				Route("GET /",
 					servermock.ResponseFromFixture(test.response),
 					servermock.CheckQueryParameter().Strict().
-						WithValues(test.query)).
+						WithValues(test.query),
+				).
 				Build(t)
 
 			resp, err := client.DoActions(t.Context(), test.actions...)
@@ -317,12 +322,13 @@ func TestClient_DoActions_error(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient).
+			client := mockBuilder().
 				Route("GET /",
 					servermock.ResponseFromFixture(test.response).
 						WithStatusCode(http.StatusInternalServerError),
 					servermock.CheckQueryParameter().Strict().
-						WithValues(test.query)).
+						WithValues(test.query),
+				).
 				Build(t)
 
 			_, err := client.DoActions(t.Context(), test.actions...)

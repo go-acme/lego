@@ -8,12 +8,18 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient(map[string]string{"example.com": "secret"})
-	client.baseURL = server.URL
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient(map[string]string{"example.com": "secret"})
+			client.baseURL = server.URL
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		},
+		servermock.CheckHeader().
+			WithContentTypeFromURLEncoded(),
+	)
 }
 
 func TestClient_UpdateTxtRecord(t *testing.T) {
@@ -55,13 +61,14 @@ func TestClient_UpdateTxtRecord(t *testing.T) {
 		t.Run(test.code, func(t *testing.T) {
 			t.Parallel()
 
-			client := servermock.NewBuilder[*Client](setupClient, servermock.CheckHeader().WithContentTypeFromURLEncoded()).
+			client := mockBuilder().
 				Route("POST /",
 					servermock.RawStringResponse(test.code),
 					servermock.CheckForm().Strict().
 						With("hostname", "_acme-challenge.example.com").
 						With("password", "secret").
-						With("txt", "foo")).
+						With("txt", "foo"),
+				).
 				Build(t)
 
 			err := client.UpdateTxtRecord(t.Context(), "example.com", "_acme-challenge.example.com", "foo")

@@ -117,10 +117,13 @@ func TestDNSProvider_Present(t *testing.T) {
 							Domain: domain,
 							ID:     1234,
 						}},
-					})).
-				Route("POST /v4/domains/1234/records", servermock.JSONEncode(linodego.DomainRecord{
-					ID: 1234,
-				})),
+					}),
+				).
+				Route("POST /v4/domains/1234/records",
+					servermock.JSONEncode(linodego.DomainRecord{
+						ID: 1234,
+					}),
+				),
 		},
 		{
 			desc: "NoDomain",
@@ -131,7 +134,8 @@ func TestDNSProvider_Present(t *testing.T) {
 							Reason: "Not found",
 						}},
 					}).
-						WithStatusCode(http.StatusNotFound)),
+						WithStatusCode(http.StatusNotFound),
+				),
 			expectedError: "[404] Not found",
 		},
 		{
@@ -146,7 +150,8 @@ func TestDNSProvider_Present(t *testing.T) {
 							Domain: "example.com",
 							ID:     1234,
 						}},
-					})).
+					}),
+				).
 				Route("POST /v4/domains/1234/records",
 					servermock.JSONEncode(linodego.APIError{
 						Errors: []linodego.APIErrorReason{{
@@ -154,7 +159,8 @@ func TestDNSProvider_Present(t *testing.T) {
 							Field:  "somefield",
 						}},
 					}).
-						WithStatusCode(http.StatusBadRequest)),
+						WithStatusCode(http.StatusBadRequest),
+				),
 			expectedError: "[400] [somefield] Failed to create domain resource",
 		},
 	}
@@ -197,7 +203,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 							Domain: "foobar.com",
 							ID:     1234,
 						}},
-					})).
+					}),
+				).
 				Route("GET /v4/domains/1234/records",
 					servermock.JSONEncode(&linodego.PaginatedResponse[linodego.DomainRecord]{
 						Pages:   1,
@@ -209,9 +216,12 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 							Target: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 							Type:   "TXT",
 						}},
-					})).
+					}),
+				).
 				Route("DELETE /v4/domains/1234/records/1234",
-					servermock.RawStringResponse("{}").WithHeader("Content-Type", "application/json")),
+					servermock.RawStringResponse("{}").
+						WithHeader("Content-Type", "application/json"),
+				),
 		},
 		{
 			desc: "NoDomain",
@@ -222,7 +232,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 							Reason: "Not found",
 						}},
 					}).
-						WithStatusCode(http.StatusNotFound)).
+						WithStatusCode(http.StatusNotFound),
+				).
 				Route("GET /v4/domains/1234/records",
 					servermock.JSONEncode(linodego.APIError{
 						Errors: []linodego.APIErrorReason{{
@@ -245,7 +256,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 							ID:     1234,
 							Domain: "example.com",
 						}},
-					})).
+					}),
+				).
 				Route("GET /v4/domains/1234/records",
 					servermock.JSONEncode(linodego.PaginatedResponse[linodego.DomainRecord]{
 						Pages:   1,
@@ -257,7 +269,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 							Target: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 							Type:   "TXT",
 						}},
-					})).
+					}),
+				).
 				Route("DELETE /v4/domains/1234/records/1234",
 					servermock.JSONEncode(linodego.APIError{
 						Errors: []linodego.APIErrorReason{{

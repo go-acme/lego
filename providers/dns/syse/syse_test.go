@@ -200,7 +200,8 @@ func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /dns/example.com",
 			servermock.ResponseFromInternal("create_record.json"),
-			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -211,8 +212,7 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("DELETE /dns/example.com/1234",
-			servermock.Noop()).
+		Route("DELETE /dns/example.com/1234", servermock.Noop()).
 		Build(t)
 
 	provider.recordIDs["abc"] = "1234"

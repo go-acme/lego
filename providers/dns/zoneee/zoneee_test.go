@@ -203,16 +203,19 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 						Destination: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 						Delete:      true,
 						Modify:      true,
-					}})).
+					}}),
+				).
 				Route("DELETE /dns/"+hostedZone+"/txt/1234",
 					servermock.Noop().
-						WithStatusCode(http.StatusNoContent)),
+						WithStatusCode(http.StatusNoContent),
+				),
 		},
 		{
 			desc: "no txt records",
 			builder: mockBuilder(fakeUsername, fakeAPIKey).
 				Route("GET /dns/"+hostedZone+"/txt",
-					mockHandlerGetRecords([]internal.TXTRecord{})),
+					mockHandlerGetRecords([]internal.TXTRecord{}),
+				),
 			expectedError: "zoneee: txt record does not exist for ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		},
 		{

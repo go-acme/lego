@@ -26,14 +26,17 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
 func TestClient_Publish(t *testing.T) {
 	client := mockBuilder().
-		Route("PUT /Zone/example.com", servermock.ResponseFromFixture("publish.json"),
-			servermock.CheckRequestJSONBody(`{"publish":true,"notes":"my message"}`)).
+		Route("PUT /Zone/example.com",
+			servermock.ResponseFromFixture("publish.json"),
+			servermock.CheckRequestJSONBody(`{"publish":true,"notes":"my message"}`),
+		).
 		Build(t)
 
 	err := client.Publish(t.Context(), "example.com", "my message")
@@ -42,8 +45,10 @@ func TestClient_Publish(t *testing.T) {
 
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /TXTRecord/example.com/example.com.", servermock.ResponseFromFixture("create-txt-record.json"),
-			servermock.CheckRequestJSONBody(`{"rdata":{"txtdata":"txt"},"ttl":"120"}`)).
+		Route("POST /TXTRecord/example.com/example.com.",
+			servermock.ResponseFromFixture("create-txt-record.json"),
+			servermock.CheckRequestJSONBody(`{"rdata":{"txtdata":"txt"},"ttl":"120"}`),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "example.com.", "txt", 120)
@@ -52,7 +57,9 @@ func TestClient_AddTXTRecord(t *testing.T) {
 
 func TestClient_RemoveTXTRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /TXTRecord/example.com/example.com.", nil).
+		Route("DELETE /TXTRecord/example.com/example.com.",
+			servermock.Noop(),
+		).
 		Build(t)
 
 	err := client.RemoveTXTRecord(t.Context(), "example.com", "example.com.")

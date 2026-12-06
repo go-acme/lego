@@ -329,13 +329,15 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromInternal("zones.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com").
-				With("per_page", "50")).
+				With("per_page", "50"),
+		).
 		// https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/create/
 		Route("POST /zones/023e105f4ecef8ad9ca31a8372d0c353/dns_records",
 			servermock.ResponseFromInternal("create_record.json"),
 			servermock.CheckHeader().
 				WithContentType("application/json"),
-			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -351,10 +353,12 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 			servermock.ResponseFromInternal("zones.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com").
-				With("per_page", "50")).
+				With("per_page", "50"),
+		).
 		// https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/delete/
 		Route("DELETE /zones/023e105f4ecef8ad9ca31a8372d0c353/dns_records/xxx",
-			servermock.ResponseFromInternal("delete_record.json")).
+			servermock.ResponseFromInternal("delete_record.json"),
+		).
 		Build(t)
 
 	token := "abc"

@@ -35,7 +35,8 @@ func TestClient_CreateRecord(t *testing.T) {
 			servermock.ResponseFromFixture("create_record.json"),
 			servermock.CheckHeader().
 				WithContentType("application/json; charset=utf-8"),
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -71,7 +72,8 @@ func TestClient_CreateRecord(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/clouddns/v1/zone.json/example.com/records/12345678-1234-1234-1234-123456789abc",
-			servermock.Noop()).
+			servermock.Noop(),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "12345678-1234-1234-1234-123456789abc")
@@ -82,7 +84,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/clouddns/v1/zone.json/example.com/records/12345678-1234-1234-1234-123456789abc",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "12345678-1234-1234-1234-123456789abc")
@@ -92,7 +95,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 func TestClient_GetZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/clouddns/v1/zone.json/example.com",
-			servermock.ResponseFromFixture("get_zone.json")).
+			servermock.ResponseFromFixture("get_zone.json"),
+		).
 		Build(t)
 
 	zone, err := client.GetZone(t.Context(), "example.com")

@@ -172,41 +172,43 @@ func TestDNSProvider_getHostedZone(t *testing.T) {
 					return &DNSProvider{client: client}, nil
 				},
 			).
-				Route("GET /v2/domains", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-					pageCount++
+				Route("GET /v2/domains",
+					http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+						pageCount++
 
-					rw.Header().Set("Content-Type", "application/json")
+						rw.Header().Set("Content-Type", "application/json")
 
-					query := req.URL.Query()
-					cursor, _ := strconv.Atoi(query.Get("cursor"))
-					perPage, _ := strconv.Atoi(query.Get("per_page"))
+						query := req.URL.Query()
+						cursor, _ := strconv.Atoi(query.Get("cursor"))
+						perPage, _ := strconv.Atoi(query.Get("per_page"))
 
-					var next string
-					if len(domains)/perPage > cursor {
-						next = strconv.Itoa(cursor + 1)
-					}
+						var next string
+						if len(domains)/perPage > cursor {
+							next = strconv.Itoa(cursor + 1)
+						}
 
-					start := cursor * perPage
-					if len(domains) < start {
-						start = cursor * len(domains)
-					}
+						start := cursor * perPage
+						if len(domains) < start {
+							start = cursor * len(domains)
+						}
 
-					end := min(len(domains), (cursor+1)*perPage)
+						end := min(len(domains), (cursor+1)*perPage)
 
-					db := domainsBase{
-						Domains: domains[start:end],
-						Meta: &govultr.Meta{
-							Total: len(domains),
-							Links: &govultr.Links{Next: next},
-						},
-					}
+						db := domainsBase{
+							Domains: domains[start:end],
+							Meta: &govultr.Meta{
+								Total: len(domains),
+								Links: &govultr.Links{Next: next},
+							},
+						}
 
-					err := json.NewEncoder(rw).Encode(db)
-					if err != nil {
-						http.Error(rw, err.Error(), http.StatusInternalServerError)
-						return
-					}
-				})).
+						err := json.NewEncoder(rw).Encode(db)
+						if err != nil {
+							http.Error(rw, err.Error(), http.StatusInternalServerError)
+							return
+						}
+					}),
+				).
 				Build(t)
 
 			zone, err := provider.getHostedZone(t.Context(), test.domain)

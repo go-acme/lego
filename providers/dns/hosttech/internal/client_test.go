@@ -21,7 +21,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer secret"),
 	)
 }
@@ -32,7 +33,8 @@ func TestClient_GetZones(t *testing.T) {
 			servermock.ResponseFromFixture("zones.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("limit", "100").
-				With("query", "")).
+				With("query", ""),
+		).
 		Build(t)
 
 	zones, err := client.GetZones(t.Context(), "", 100, 0)
@@ -57,7 +59,8 @@ func TestClient_GetZones_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /user/v1/zones",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetZones(t.Context(), "", 100, 0)
@@ -67,7 +70,8 @@ func TestClient_GetZones_error(t *testing.T) {
 func TestClient_GetZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /user/v1/zones/123",
-			servermock.ResponseFromFixture("zone.json")).
+			servermock.ResponseFromFixture("zone.json"),
+		).
 		Build(t)
 
 	zone, err := client.GetZone(t.Context(), "123")
@@ -90,7 +94,8 @@ func TestClient_GetZone_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /user/v1/zones/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetZone(t.Context(), "123")
@@ -102,7 +107,8 @@ func TestClient_GetRecords(t *testing.T) {
 		Route("GET /user/v1/zones/123/records",
 			servermock.ResponseFromFixture("records.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "123", "TXT")
@@ -186,7 +192,8 @@ func TestClient_GetRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /user/v1/zones/123/records",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetRecords(t.Context(), "123", "TXT")
@@ -197,7 +204,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /user/v1/zones/123/records",
 			servermock.ResponseFromFixture("record.json").
-				WithStatusCode(http.StatusCreated)).
+				WithStatusCode(http.StatusCreated),
+		).
 		Build(t)
 
 	record := Record{
@@ -227,7 +235,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /user/v1/zones/123/records",
 			servermock.ResponseFromFixture("error-details.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	record := Record{
@@ -245,8 +254,9 @@ func TestClient_AddRecord_error(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /user/v1/zones/123/records/6",
-			servermock.Noop().WithStatusCode(http.StatusNoContent).
-				WithStatusCode(http.StatusCreated)).
+			servermock.Noop().
+				WithStatusCode(http.StatusCreated),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "123", "6")
@@ -257,7 +267,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /user/v1/zones/123/records/6",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "123", "6")

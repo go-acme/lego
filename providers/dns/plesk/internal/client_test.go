@@ -20,7 +20,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithContentType("text/xml").
+		servermock.CheckHeader().
+			WithContentType("text/xml").
 			With("Http_auth_login", "user").
 			With("Http_auth_passwd", "secret"),
 	)

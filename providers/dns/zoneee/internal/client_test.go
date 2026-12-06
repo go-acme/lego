@@ -48,7 +48,8 @@ func TestClient_AddTxtRecord(t *testing.T) {
 		Route("POST /dns/example.com/txt",
 			servermock.ResponseFromFixture("create_txt_record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromFixture("create_txt_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_txt_record-request.json"),
+		).
 		Build(t)
 
 	records, err := client.AddTxtRecord(t.Context(), "example.com", TXTRecord{Name: "prefix.example.com", Destination: "server.example.com"})
@@ -65,7 +66,8 @@ func TestClient_RemoveTxtRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns/example.com/txt/123",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.RemoveTxtRecord(t.Context(), "example.com", "123")

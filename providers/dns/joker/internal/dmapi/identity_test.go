@@ -60,18 +60,20 @@ func TestClient_login_apikey(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(AuthInfo{APIKey: test.apiKey}).
-				Route("POST /login", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-					switch req.FormValue("api-key") {
-					case correctAPIKey:
-						_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: 123\n\ncom\nnet")
-					case incorrectAPIKey:
-						_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
-					case serverErrorAPIKey:
-						http.NotFound(rw, req)
-					default:
-						_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: OK\n\ncom\nnet")
-					}
-				})).
+				Route("POST /login",
+					http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+						switch req.FormValue("api-key") {
+						case correctAPIKey:
+							_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: 123\n\ncom\nnet")
+						case incorrectAPIKey:
+							_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
+						case serverErrorAPIKey:
+							http.NotFound(rw, req)
+						default:
+							_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: OK\n\ncom\nnet")
+						}
+					}),
+				).
 				Build(t)
 
 			response, err := client.login(t.Context())
@@ -130,18 +132,20 @@ func TestClient_login_username(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(AuthInfo{Username: test.username, Password: test.password}).
-				Route("POST /login", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-					switch req.FormValue("username") {
-					case correctUsername:
-						_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: 123\n\ncom\nnet")
-					case incorrectUsername:
-						_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
-					case serverErrorUsername:
-						http.NotFound(rw, req)
-					default:
-						_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: OK\n\ncom\nnet")
-					}
-				})).
+				Route("POST /login",
+					http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+						switch req.FormValue("username") {
+						case correctUsername:
+							_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: 123\n\ncom\nnet")
+						case incorrectUsername:
+							_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
+						case serverErrorUsername:
+							http.NotFound(rw, req)
+						default:
+							_, _ = io.WriteString(rw, "Status-Code: 2202\nStatus-Text: OK\n\ncom\nnet")
+						}
+					}),
+				).
 				Build(t)
 
 			response, err := client.login(t.Context())
@@ -189,16 +193,18 @@ func TestClient_logout(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(AuthInfo{APIKey: "12345"}).
-				Route("POST /logout", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-					switch req.FormValue("auth-sid") {
-					case correctAPIKey:
-						_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\n")
-					case incorrectAPIKey:
-						_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
-					default:
-						http.NotFound(rw, req)
-					}
-				})).
+				Route("POST /logout",
+					http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+						switch req.FormValue("auth-sid") {
+						case correctAPIKey:
+							_, _ = io.WriteString(rw, "Status-Code: 0\nStatus-Text: OK\n")
+						case incorrectAPIKey:
+							_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
+						default:
+							http.NotFound(rw, req)
+						}
+					}),
+				).
 				Build(t)
 
 			client.token = &Token{SessionID: test.authSid}
@@ -220,16 +226,18 @@ func TestClient_CreateAuthenticatedContext(t *testing.T) {
 	id.Add(100)
 
 	client := mockBuilder(AuthInfo{Username: correctUsername, Password: "secret"}).
-		Route("POST /login", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-			switch req.FormValue("username") {
-			case correctUsername:
-				_, _ = fmt.Fprintf(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: %d\n\ncom\nnet", id.Load())
-				id.Add(100)
+		Route("POST /login",
+			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+				switch req.FormValue("username") {
+				case correctUsername:
+					_, _ = fmt.Fprintf(rw, "Status-Code: 0\nStatus-Text: OK\nAuth-Sid: %d\n\ncom\nnet", id.Load())
+					id.Add(100)
 
-			default:
-				_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
-			}
-		})).
+				default:
+					_, _ = io.WriteString(rw, "Status-Code: 2200\nStatus-Text: Authentication error")
+				}
+			}),
+		).
 		Build(t)
 
 	ctx, err := client.CreateAuthenticatedContext(t.Context())

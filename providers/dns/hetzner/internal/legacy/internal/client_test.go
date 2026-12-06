@@ -19,7 +19,8 @@ func mockBuilder(apiKey string) *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With(authHeader, apiKey),
 	)
 }
@@ -28,9 +29,11 @@ func TestClient_GetTxtRecord(t *testing.T) {
 	const zoneID = "zoneA"
 
 	client := mockBuilder("myKeyA").
-		Route("GET /api/v1/records", servermock.ResponseFromFixture("get_txt_record.json"),
+		Route("GET /api/v1/records",
+			servermock.ResponseFromFixture("get_txt_record.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("zone_id", zoneID)).
+				With("zone_id", zoneID),
+		).
 		Build(t)
 
 	record, err := client.GetTxtRecord(t.Context(), "test1", "txttxttxt", zoneID)
@@ -53,8 +56,10 @@ func TestClient_CreateRecord(t *testing.T) {
 	const zoneID = "zoneA"
 
 	client := mockBuilder("myKeyB").
-		Route("POST /api/v1/records", servermock.ResponseFromFixture("create_txt_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("create_txt_record-request.json")).
+		Route("POST /api/v1/records",
+			servermock.ResponseFromFixture("create_txt_record.json"),
+			servermock.CheckRequestJSONBodyFromFixture("create_txt_record-request.json"),
+		).
 		Build(t)
 
 	record := DNSRecord{
@@ -80,7 +85,9 @@ func TestClient_DeleteRecord(t *testing.T) {
 
 func TestClient_GetZoneID(t *testing.T) {
 	client := mockBuilder("myKeyD").
-		Route("GET /api/v1/zones", servermock.ResponseFromFixture("get_zone_id.json")).
+		Route("GET /api/v1/zones",
+			servermock.ResponseFromFixture("get_zone_id.json"),
+		).
 		Build(t)
 
 	zoneID, err := client.GetZoneID(t.Context(), "example.com")

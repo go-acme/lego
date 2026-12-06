@@ -131,7 +131,8 @@ func TestClient_CreateRecord_error(t *testing.T) {
 func TestClient_GetRecordID(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records",
-			servermock.ResponseFromFixture("domains-records_GET.json")).
+			servermock.ResponseFromFixture("domains-records_GET.json"),
+		).
 		Build(t)
 
 	ctx := WithContext(t.Context(), "secret")
@@ -145,7 +146,8 @@ func TestClient_GetRecordID(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records/2e32e609-3a4f-45ba-bdef-e50eacd345ad",
-			servermock.ResponseFromFixture("domains-records_GET.json")).
+			servermock.ResponseFromFixture("domains-records_GET.json"),
+		).
 		Build(t)
 
 	ctx := WithContext(t.Context(), "secret")

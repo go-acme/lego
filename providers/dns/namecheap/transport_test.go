@@ -22,7 +22,8 @@ func Test_defaultTransport(t *testing.T) {
 			return cl, nil
 		}).
 		Route("/",
-			servermock.Noop().WithStatusCode(http.StatusTeapot)).
+			servermock.Noop().WithStatusCode(http.StatusTeapot),
+		).
 		Build(t)
 
 	req, err := http.NewRequest(http.MethodGet, "http://example.com", nil)

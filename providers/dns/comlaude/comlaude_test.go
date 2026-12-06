@@ -248,13 +248,15 @@ func TestDNSProvider_Present(t *testing.T) {
 		).
 		Route("GET /groups/grp1/domains",
 			servermock.ResponseFromInternal("domains_get.json"),
-			servermock.CheckHeader().WithAuthorization("Bearer xxx"),
+			servermock.CheckHeader().
+				WithAuthorization("Bearer xxx"),
 			servermock.CheckQueryParameter().Strict().
 				With("filter[name]", "*.example.com"),
 		).
 		Route("POST /groups/grp1/zones/62b873d3-a31c-4921-a309-548810913c4f/records",
 			servermock.ResponseFromInternal("record_create.json"),
-			servermock.CheckHeader().WithAuthorization("Bearer xxx"),
+			servermock.CheckHeader().
+				WithAuthorization("Bearer xxx"),
 			servermock.CheckHeader().
 				WithContentTypeFromURLEncoded(),
 			servermock.CheckForm().Strict().
@@ -288,7 +290,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		).
 		Route("DELETE /groups/grp1/zones/62b873d3-a31c-4921-a309-548810913c4f/records/8a746001-d319-4583-bfb6-ae8aacc628aa",
 			servermock.ResponseFromInternal("record_delete.json"),
-			servermock.CheckHeader().WithAuthorization("Bearer xxx"),
+			servermock.CheckHeader().
+				WithAuthorization("Bearer xxx"),
 		).
 		Build(t)
 

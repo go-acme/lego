@@ -17,7 +17,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 			}
 
 			client.HTTPClient = server.Client()
-			client.baseURL = server.URL
+			client.BaseURL = server.URL
 
 			return client, nil
 		},
@@ -55,7 +55,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 		Route("GET /",
 			servermock.ResponseFromFixture("error.txt"),
 			servermock.CheckQueryParameter().
-				With("do", "add")).
+				With("do", "add"),
+		).
 		Build(t)
 
 	record := Record{
@@ -100,7 +101,8 @@ func TestClient_RemoveRecord_error(t *testing.T) {
 		Route("GET /",
 			servermock.ResponseFromFixture("error.txt"),
 			servermock.CheckQueryParameter().
-				With("do", "remove")).
+				With("do", "remove"),
+		).
 		Build(t)
 
 	record := Record{

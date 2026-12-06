@@ -133,21 +133,24 @@ func TestDNSProvider(t *testing.T) {
 
 			return NewDNSProviderConfig(config)
 		},
-		servermock.CheckHeader().WithContentType("text/xml"),
+		servermock.CheckHeader().
+			WithContentType("text/xml"),
 	).
-		Route("POST /", http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-			require.Equal(t, "text/xml", req.Header.Get("Content-Type"), "invalid content type")
+		Route("POST /",
+			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+				require.Equal(t, "text/xml", req.Header.Get("Content-Type"), "invalid content type")
 
-			body, errS := io.ReadAll(req.Body)
-			require.NoError(t, errS)
+				body, errS := io.ReadAll(req.Body)
+				require.NoError(t, errS)
 
-			body = regexpDate.ReplaceAllLiteral(body, []byte(`[ACME Challenge 01 Jan 16 00:00 +0000]`))
-			resp, ok := serverResponses[string(body)]
-			require.Truef(t, ok, "Server response for request not found: %s", string(body))
+				body = regexpDate.ReplaceAllLiteral(body, []byte(`[ACME Challenge 01 Jan 16 00:00 +0000]`))
+				resp, ok := serverResponses[string(body)]
+				require.Truef(t, ok, "Server response for request not found: %s", string(body))
 
-			_, errS = io.Copy(rw, strings.NewReader(resp))
-			require.NoError(t, errS)
-		})).
+				_, errS = io.Copy(rw, strings.NewReader(resp))
+				require.NoError(t, errS)
+			}),
+		).
 		Build(t)
 
 	// define function to override findZoneByFqdn with

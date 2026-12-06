@@ -25,12 +25,14 @@ func setupIdentifier(server *httptest.Server) (*Identifier, error) {
 
 func TestGetToken_HeaderToken(t *testing.T) {
 	identifier := servermock.NewBuilder[*Identifier](setupIdentifier,
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	).
 		Route("POST /v3/auth/tokens",
 			servermock.ResponseFromFixture("empty.json").
 				WithStatusCode(http.StatusCreated).
-				WithHeader("x-subject-token", "sample-header-token-123")).
+				WithHeader("x-subject-token", "sample-header-token-123"),
+		).
 		Build(t)
 
 	auth := Auth{

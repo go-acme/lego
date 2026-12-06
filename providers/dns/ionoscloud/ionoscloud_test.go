@@ -147,10 +147,12 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /zones",
 			servermock.ResponseFromInternal("zones.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("filter.zoneName", "example.com")).
+				With("filter.zoneName", "example.com"),
+		).
 		Route("POST /zones/e74d0d15-f567-4b7b-9069-26ee1f93bae3/records",
 			servermock.ResponseFromInternal("create_record.json"),
-			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -164,7 +166,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("DELETE /zones/e74d0d15-f567-4b7b-9069-26ee1f93bae3/records/90d81ac0-3a30-44d4-95a5-12959effa6ee",
 			servermock.Noop().
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Build(t)
 
 	token := "abc"

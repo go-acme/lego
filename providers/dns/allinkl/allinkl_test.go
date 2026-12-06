@@ -252,7 +252,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("POST /KasApi.php",
 			servermock.ResponseFromInternal("delete_dns_settings.xml"),
 			servermock.CheckRequestBodyFromInternal("delete_dns_settings-request.xml").
-				IgnoreWhitespace()).
+				IgnoreWhitespace(),
+		).
 		Build(t)
 
 	provider.recordIDs["abc"] = "57347450"

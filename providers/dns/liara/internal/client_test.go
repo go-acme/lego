@@ -21,14 +21,17 @@ func mockBuilder(teamID string) *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer "+apiKey),
 	)
 }
 
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder("").
-		Route("GET /api/v1/zones/example.com/dns-records", servermock.ResponseFromFixture("RecordsResponse.json")).
+		Route("GET /api/v1/zones/example.com/dns-records",
+			servermock.ResponseFromFixture("RecordsResponse.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "example.com")
@@ -52,7 +55,9 @@ func TestClient_GetRecords(t *testing.T) {
 
 func TestClient_GetRecord(t *testing.T) {
 	client := mockBuilder("").
-		Route("GET /api/v1/zones/example.com/dns-records/123", servermock.ResponseFromFixture("RecordResponse.json")).
+		Route("GET /api/v1/zones/example.com/dns-records/123",
+			servermock.ResponseFromFixture("RecordResponse.json"),
+		).
 		Build(t)
 
 	record, err := client.GetRecord(t.Context(), "example.com", "123")
@@ -77,7 +82,8 @@ func TestClient_CreateRecord(t *testing.T) {
 		Route("POST /api/v1/zones/example.com/dns-records",
 			servermock.ResponseFromFixture("RecordResponse.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"name":"string","type":"string","ttl":3600,"contents":[{"text":"string"}]}`)).
+			servermock.CheckRequestJSONBody(`{"name":"string","type":"string","ttl":3600,"contents":[{"text":"string"}]}`),
+		).
 		Build(t)
 
 	data := Record{
@@ -152,7 +158,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder("").
 		Route("DELETE /api/v1/zones/example.com/dns-records/123",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "123")
@@ -163,7 +170,8 @@ func TestClient_DeleteRecord_NotFound_Response(t *testing.T) {
 	client := mockBuilder("").
 		Route("DELETE /api/v1/zones/example.com/dns-records/123",
 			servermock.Noop().
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "123")
@@ -174,7 +182,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder("").
 		Route("DELETE /api/v1/zones/example.com/dns-records/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "123")

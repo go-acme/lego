@@ -37,7 +37,8 @@ func TestClient_AddTXTRecord(t *testing.T) {
 			servermock.ResponseFromFixture("add_txt_record.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("hostName", "foo.example.com").
-				With("txt", "value")).
+				With("txt", "value"),
+		).
 		Build(t)
 
 	result, err := client.AddTXTRecord(t.Context(), "example.com", "foo.example.com", "value")
@@ -56,7 +57,8 @@ func TestClient_AddTXTRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/example.com/add-txt-record",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.AddTXTRecord(t.Context(), "example.com", "foo.example.com", "value")
@@ -69,7 +71,8 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 			servermock.ResponseFromFixture("delete_txt_record.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("hostName", "foo.example.com").
-				With("txt", "value")).
+				With("txt", "value"),
+		).
 		Build(t)
 
 	result, err := client.DeleteTXTRecord(t.Context(), "example.com", "foo.example.com", "value")
@@ -88,7 +91,8 @@ func TestClient_DeleteTXTRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/example.com/delete-txt-record",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.DeleteTXTRecord(t.Context(), "example.com", "foo.example.com", "value")

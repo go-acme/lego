@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ErrorResponse>
+    <Error>
+        <Type>Sender</Type>
+        <Code>AuthFailed</Code>
+        <Message>The request signature we calculated does not match the signature you provided.</Message>
+    </Error>
+</ErrorResponse>

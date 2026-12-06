@@ -24,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -33,7 +34,8 @@ func TestClient_ListDomains(t *testing.T) {
 		Route("GET /domain",
 			servermock.ResponseFromFixture("domains.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("options", `{"columnFilters":{"domains.Domain":""},"sort":[],"page":1,"perPage":100}`)).
+				With("options", `{"columnFilters":{"domains.Domain":""},"sort":[],"page":1,"perPage":100}`),
+		).
 		Build(t)
 
 	domains, err := client.ListDomains(t.Context())
@@ -51,7 +53,8 @@ func TestClient_ListDomains_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domain",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusForbidden)).
+				WithStatusCode(http.StatusForbidden),
+		).
 		Build(t)
 
 	_, err := client.ListDomains(t.Context())
@@ -66,7 +69,8 @@ func TestClient_ListRecords(t *testing.T) {
 			servermock.ResponseFromFixture("records.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("limit", "100").
-				With("page_no", "1")).
+				With("page_no", "1"),
+		).
 		Build(t)
 
 	records, err := client.ListRecords(t.Context(), 123)
@@ -98,7 +102,8 @@ func TestClient_ListRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domain/123/dns",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusForbidden)).
+				WithStatusCode(http.StatusForbidden),
+		).
 		Build(t)
 
 	_, err := client.ListRecords(t.Context(), 123)
@@ -128,7 +133,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domain/123/dns",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusForbidden)).
+				WithStatusCode(http.StatusForbidden),
+		).
 		Build(t)
 
 	record := Record{
@@ -158,7 +164,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domain/123/dns",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusForbidden)).
+				WithStatusCode(http.StatusForbidden),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 123, 456)

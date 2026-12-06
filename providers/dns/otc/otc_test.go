@@ -221,10 +221,12 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /v2/zones",
 			servermock.ResponseFromInternal("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Route("POST /v2/zones/123123/recordsets",
 			servermock.Noop(),
-			servermock.CheckRequestJSONBodyFromInternal("zones-recordsets_POST-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("zones-recordsets_POST-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "", "123d==")
@@ -237,10 +239,12 @@ func TestDNSProvider_Present_private(t *testing.T) {
 			servermock.ResponseFromInternal("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com.").
-				With("type", "private")).
+				With("type", "private"),
+		).
 		Route("POST /v2/zones/123123/recordsets",
 			servermock.Noop(),
-			servermock.CheckRequestJSONBodyFromInternal("zones-recordsets_POST-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("zones-recordsets_POST-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "", "123d==")
@@ -252,7 +256,8 @@ func TestDNSProvider_Present_emptyZone(t *testing.T) {
 		Route("GET /v2/zones",
 			servermock.ResponseFromInternal("zones_GET_empty.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "", "123d==")
@@ -264,14 +269,17 @@ func TestDNSProvider_Cleanup(t *testing.T) {
 		Route("GET /v2/zones",
 			servermock.ResponseFromInternal("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Route("GET /v2/zones/123123/recordsets",
 			servermock.ResponseFromInternal("zones-recordsets_GET.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "_acme-challenge.example.com.").
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Route("DELETE /v2/zones/123123/recordsets/321321",
-			servermock.ResponseFromInternal("zones-recordsets_DELETE.json")).
+			servermock.ResponseFromInternal("zones-recordsets_DELETE.json"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
@@ -284,14 +292,17 @@ func TestDNSProvider_Cleanup_private(t *testing.T) {
 			servermock.ResponseFromInternal("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com.").
-				With("type", "private")).
+				With("type", "private"),
+		).
 		Route("GET /v2/zones/123123/recordsets",
 			servermock.ResponseFromInternal("zones-recordsets_GET.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "_acme-challenge.example.com.").
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Route("DELETE /v2/zones/123123/recordsets/321321",
-			servermock.ResponseFromInternal("zones-recordsets_DELETE.json")).
+			servermock.ResponseFromInternal("zones-recordsets_DELETE.json"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
@@ -303,12 +314,14 @@ func TestDNSProvider_Cleanup_emptyRecordset(t *testing.T) {
 		Route("GET /v2/zones",
 			servermock.ResponseFromInternal("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Route("GET /v2/zones/123123/recordsets",
 			servermock.ResponseFromInternal("zones-recordsets_GET_empty.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "_acme-challenge.example.com.").
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
@@ -329,7 +342,8 @@ func mockBuilder(private bool) *servermock.Builder[*DNSProvider] {
 
 			return NewDNSProviderConfig(config)
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	).
 		Route("POST /v3/auth/token", internal.IdentityHandlerMock())
 }

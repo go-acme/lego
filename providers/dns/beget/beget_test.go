@@ -224,7 +224,8 @@ func TestDNSProvider_CleanUp_empty(t *testing.T) {
 				With("input_data", `{"fqdn":"_acme-challenge.example.com"}`),
 		).
 		Route("/",
-			servermock.Noop().WithStatusCode(http.StatusInternalServerError)).
+			servermock.Noop().WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")

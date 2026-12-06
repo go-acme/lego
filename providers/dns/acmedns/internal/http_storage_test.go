@@ -23,13 +23,16 @@ func mockBuilder() *servermock.Builder[*HTTPStorage] {
 
 			return storage, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
 func TestHTTPStorage_Fetch(t *testing.T) {
 	storage := mockBuilder().
-		Route("GET /example.com", servermock.ResponseFromFixture("fetch.json")).
+		Route("GET /example.com",
+			servermock.ResponseFromFixture("fetch.json"),
+		).
 		Build(t)
 
 	account, err := storage.Fetch(t.Context(), "example.com")
@@ -50,7 +53,8 @@ func TestHTTPStorage_Fetch_error(t *testing.T) {
 	storage := mockBuilder().
 		Route("GET /example.com",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusInternalServerError)).
+				WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	_, err := storage.Fetch(t.Context(), "example.com")
@@ -59,7 +63,9 @@ func TestHTTPStorage_Fetch_error(t *testing.T) {
 
 func TestHTTPStorage_FetchAll(t *testing.T) {
 	storage := mockBuilder().
-		Route("GET /", servermock.ResponseFromFixture("fetch_all.json")).
+		Route("GET /",
+			servermock.ResponseFromFixture("fetch_all.json"),
+		).
 		Build(t)
 
 	account, err := storage.FetchAll(t.Context())
@@ -89,7 +95,8 @@ func TestHTTPStorage_FetchAll_error(t *testing.T) {
 	storage := mockBuilder().
 		Route("GET /",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusInternalServerError)).
+				WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	_, err := storage.FetchAll(t.Context())
@@ -98,8 +105,10 @@ func TestHTTPStorage_FetchAll_error(t *testing.T) {
 
 func TestHTTPStorage_Put(t *testing.T) {
 	storage := mockBuilder().
-		Route("POST /example.com", nil,
-			servermock.CheckRequestJSONBodyFromFixture("fetch-request.json")).
+		Route("POST /example.com",
+			servermock.Noop(),
+			servermock.CheckRequestJSONBodyFromFixture("fetch-request.json"),
+		).
 		Build(t)
 
 	account := goacmedns.Account{
@@ -118,7 +127,8 @@ func TestHTTPStorage_Put_error(t *testing.T) {
 	storage := mockBuilder().
 		Route("POST /example.com",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusInternalServerError)).
+				WithStatusCode(http.StatusInternalServerError),
+		).
 		Build(t)
 
 	account := goacmedns.Account{
@@ -138,7 +148,8 @@ func TestHTTPStorage_Put_CNAME_created(t *testing.T) {
 		Route("POST /example.com",
 			servermock.Noop().
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromFixture("fetch-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("fetch-request.json"),
+		).
 		Build(t)
 
 	account := goacmedns.Account{

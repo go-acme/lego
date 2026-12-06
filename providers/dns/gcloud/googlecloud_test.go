@@ -167,7 +167,8 @@ func TestPresentNoExistingRR(t *testing.T) {
 			servermock.CheckQueryParameter().Strict().
 				With("dnsName", "example.com.").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		// findTxtRecords
 		Route("GET /dns/v1/projects/manhattan/managedZones/test/rrsets",
 			servermock.JSONEncode(&dns.ResourceRecordSetsListResponse{
@@ -177,7 +178,8 @@ func TestPresentNoExistingRR(t *testing.T) {
 				With("name", "_acme-challenge.example.com.").
 				With("type", "TXT").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		// applyChanges [Create]
 		Route("POST /dns/v1/projects/manhattan/managedZones/test/changes",
 			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
@@ -197,7 +199,8 @@ func TestPresentNoExistingRR(t *testing.T) {
 			}),
 			servermock.CheckQueryParameter().Strict().
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		Build(t)
 
 	domain := "example.com"
@@ -218,7 +221,8 @@ func TestPresentWithExistingRR(t *testing.T) {
 			servermock.CheckQueryParameter().Strict().
 				With("dnsName", "example.com.").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		// findTxtRecords
 		Route("GET /dns/v1/projects/manhattan/managedZones/test/rrsets",
 			servermock.JSONEncode(&dns.ResourceRecordSetsListResponse{
@@ -233,7 +237,8 @@ func TestPresentWithExistingRR(t *testing.T) {
 				With("name", "_acme-challenge.example.com.").
 				With("type", "TXT").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		// applyChanges [Create]
 		Route("POST /dns/v1/projects/manhattan/managedZones/test/changes",
 			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
@@ -270,7 +275,8 @@ func TestPresentWithExistingRR(t *testing.T) {
 			}),
 			servermock.CheckQueryParameter().Strict().
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		Build(t)
 
 	domain := "example.com"
@@ -291,7 +297,8 @@ func TestPresentSkipExistingRR(t *testing.T) {
 			servermock.CheckQueryParameter().Strict().
 				With("dnsName", "example.com.").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		// findTxtRecords
 		Route("GET /dns/v1/projects/manhattan/managedZones/test/rrsets",
 			servermock.JSONEncode(&dns.ResourceRecordSetsListResponse{
@@ -306,7 +313,8 @@ func TestPresentSkipExistingRR(t *testing.T) {
 				With("name", "_acme-challenge.example.com.").
 				With("type", "TXT").
 				With("prettyPrint", "false").
-				With("alt", "json")).
+				With("alt", "json"),
+		).
 		Build(t)
 
 	domain := "example.com"

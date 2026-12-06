@@ -71,7 +71,7 @@ func TestClient_AddRecord(t *testing.T) {
 			servermock.ResponseFromFixture("update-zone.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("zone", "example.com").
-				With("add", `{"dname":"example","ttl":14400,"record_type":"TXT","data":["string1","string2"]}`).
+				WithJSONFixture("add", "update-zone-query-add.json").
 				With("serial", "123456").
 				With("zone", "example.com"),
 		).
@@ -117,7 +117,7 @@ func TestClient_EditRecord(t *testing.T) {
 		Route("GET /execute/DNS/mass_edit_zone",
 			servermock.ResponseFromFixture("update-zone.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("edit", `{"dname":"example","ttl":14400,"record_type":"TXT","data":["string1","string2"],"line_index":9}`).
+				WithJSONFixture("edit", "update-zone-query-edit.json").
 				With("serial", "123456").
 				With("zone", "example.com"),
 		).

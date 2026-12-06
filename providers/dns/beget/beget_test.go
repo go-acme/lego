@@ -185,12 +185,12 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /dns/getData",
 			servermock.ResponseFromInternal("getData-real.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"_acme-challenge.example.com"}`),
+				WithJSONInternal("input_data", "getData-real-request.json"),
 		).
 		Route("GET /dns/changeRecords",
 			servermock.ResponseFromInternal("changeRecords-doc.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"_acme-challenge.example.com","records":{"TXT":[{"txtdata":"v=spf1 redirect=beget.com","ttl":300},{"value":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","priority":10,"ttl":300}]}}`),
+				WithJSONInternal("input_data", "changeRecords-real-request.json"),
 		).
 		Build(t)
 
@@ -203,12 +203,12 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("GET /dns/getData",
 			servermock.ResponseFromInternal("getData.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"_acme-challenge.example.com"}`),
+				WithJSONInternal("input_data", "getData-real-request.json"),
 		).
 		Route("GET /dns/changeRecords",
 			servermock.ResponseFromInternal("changeRecords-doc.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"_acme-challenge.example.com","records":{"TXT":[{"txtdata":"foo","ttl":300}]}}`),
+				WithJSONInternal("input_data", "changeRecords-real-request_remove.json"),
 		).
 		Build(t)
 
@@ -221,10 +221,11 @@ func TestDNSProvider_CleanUp_empty(t *testing.T) {
 		Route("GET /dns/getData",
 			servermock.ResponseFromInternal("getData_empty.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"_acme-challenge.example.com"}`),
+				WithJSONInternal("input_data", "getData-real-request.json"),
 		).
 		Route("/",
-			servermock.Noop().WithStatusCode(http.StatusInternalServerError),
+			servermock.Noop().
+				WithStatusCode(http.StatusInternalServerError),
 		).
 		Build(t)
 

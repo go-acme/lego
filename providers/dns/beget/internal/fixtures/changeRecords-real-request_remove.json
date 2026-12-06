@@ -1,0 +1,11 @@
+{
+  "fqdn": "_acme-challenge.example.com",
+  "records": {
+    "TXT": [
+      {
+        "txtdata": "foo",
+        "ttl": 300
+      }
+    ]
+  }
+}

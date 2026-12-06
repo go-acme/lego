@@ -35,7 +35,7 @@ func TestClient_FindZone(t *testing.T) {
 		Route("GET /data/dns/zone/",
 			servermock.ResponseFromFixture("zones.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("_query", `{"for_fqdn":"_acme-challenge.example.com"}`),
+				WithJSONFixture("_query", "zones-request.json"),
 		).
 		Build(t)
 
@@ -71,7 +71,7 @@ func TestClient_GetRecords(t *testing.T) {
 		Route("GET /data/dns/record/",
 			servermock.ResponseFromFixture("records.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("_query", `{"zone":{"id":123}}`),
+				WithJSONFixture("_query", "records-request.json"),
 		).
 		Build(t)
 

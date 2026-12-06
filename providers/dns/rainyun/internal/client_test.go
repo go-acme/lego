@@ -34,7 +34,7 @@ func TestClient_ListDomains(t *testing.T) {
 		Route("GET /domain",
 			servermock.ResponseFromFixture("domains.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("options", `{"columnFilters":{"domains.Domain":""},"sort":[],"page":1,"perPage":100}`),
+				WithJSONFixture("options", "domains-request.json"),
 		).
 		Build(t)
 

@@ -33,11 +33,11 @@ func TestClient_GetTXTRecords(t *testing.T) {
 		Route("GET /dns/getData",
 			servermock.ResponseFromFixture("getData-real.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"example.com"}`),
+				WithJSONFixture("input_data", "getData-real-request.json"),
 		).
 		Build(t)
 
-	data, err := client.GetTXTRecords(t.Context(), "example.com")
+	data, err := client.GetTXTRecords(t.Context(), "_acme-challenge.example.com")
 	require.NoError(t, err)
 
 	expected := []Record{{Data: "v=spf1 redirect=beget.com", TTL: 300}}
@@ -50,7 +50,7 @@ func TestClient_ChangeTXTRecord(t *testing.T) {
 		Route("GET /dns/changeRecords",
 			servermock.ResponseFromFixture("changeRecords-doc.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"sub.example.com","records":{"TXT":[{"value":"txtTXTtxt","priority":10,"ttl":300}]}}`),
+				WithJSONFixture("input_data", "changeRecords-doc-request.json"),
 		).
 		Build(t)
 
@@ -95,7 +95,7 @@ func TestClient_ChangeTXTRecord_remove(t *testing.T) {
 		Route("GET /dns/changeRecords",
 			servermock.ResponseFromFixture("changeRecords-doc.json"),
 			servermock.CheckQueryParameter().
-				With("input_data", `{"fqdn":"sub.example.com","records":{}}`),
+				WithJSONFixture("input_data", "changeRecords-doc-request_remove.json"),
 		).
 		Build(t)
 

@@ -1,0 +1,10 @@
+{
+  "dname": "example",
+  "ttl": 14400,
+  "record_type": "TXT",
+  "data": [
+    "string1",
+    "string2"
+  ],
+  "line_index": 9
+}

@@ -161,7 +161,7 @@ func TestDNSProvider_Present(t *testing.T) {
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
 
-	assert.Equal(t, map[string]string{"_acme-challenge.example.com.|ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY": "123456789"}, provider.recordIDs)
+	assert.Equal(t, map[string]string{"abc": "123456789"}, provider.recordIDs)
 }
 
 func TestDNSProvider_Cleanup_WhenRecordIdNotSet_NoOp(t *testing.T) {
@@ -187,8 +187,7 @@ func TestDNSProvider_Cleanup_WhenRecordIdSet_DeletesTxtRecord(t *testing.T) {
 		).
 		Build(t)
 
-	// FIXME
-	provider.recordIDs["_acme-challenge.example.com.|ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"] = "123456"
+	provider.recordIDs["abc"] = "123456"
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
@@ -209,19 +208,19 @@ func TestDNSProvider_Cleanup_WhenHttpError_ReturnsError(t *testing.T) {
 			servermock.ResponseFromInternal("list_zones.json"),
 		).
 		Route("DELETE /zones/records/example.com/123456",
-			servermock.RawStringResponse(errorMessage). // FIXME
+			servermock.RawStringResponse(errorMessage).
 				WithStatusCode(http.StatusNotAcceptable),
 		).
 		Build(t)
 
-	provider.recordIDs["_acme-challenge.example.com.|ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"] = "123456"
+	provider.recordIDs["abc"] = "123456"
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 
 	expectedError := fmt.Sprintf("easydns: unexpected status code: [status code: 406] body: %v", errorMessage)
 	require.EqualError(t, err, expectedError)
 
-	assert.Equal(t, map[string]string{"_acme-challenge.example.com.|ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY": "123456"}, provider.recordIDs)
+	assert.Equal(t, map[string]string{"abc": "123456"}, provider.recordIDs)
 }
 
 func TestLivePresent(t *testing.T) {

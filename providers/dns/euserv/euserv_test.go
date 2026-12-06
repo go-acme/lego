@@ -202,6 +202,8 @@ func mockBuilder(identifier *internal.Identifier) *servermock.Builder[*DNSProvid
 }
 
 func mockIdentifier(t *testing.T) *internal.Identifier {
+	t.Helper()
+
 	return servermock.NewBuilder(
 		func(server *httptest.Server) (*internal.Identifier, error) {
 			identifier, err := internal.NewIdentifier("email@example.com", "secret", "orderA")

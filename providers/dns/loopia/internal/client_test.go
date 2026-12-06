@@ -4,7 +4,6 @@ import (
 	"encoding/xml"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
@@ -77,8 +76,10 @@ func TestClient_AddZoneRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					mockServerResponse(test.response),
-					checkRequest(test.request)).
+					servermock.ResponseFromFixture(test.response),
+					servermock.CheckRequestBodyFromFixture(test.request).
+						IgnoreWhitespace(),
+				).
 				Build(t)
 
 			err := client.AddTXTRecord(t.Context(), test.domain, exampleSubDomain, 123, "TXTrecord")
@@ -138,8 +139,10 @@ func TestClient_RemoveSubdomain(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					mockServerResponse(test.response),
-					checkRequest(test.request)).
+					servermock.ResponseFromFixture(test.response),
+					servermock.CheckRequestBodyFromFixture(test.request).
+						IgnoreWhitespace(),
+				).
 				Build(t)
 
 			err := client.RemoveSubdomain(t.Context(), test.domain, exampleSubDomain)
@@ -199,8 +202,10 @@ func TestClient_RemoveZoneRecord(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder(test.password).
 				Route("POST /",
-					mockServerResponse(test.response),
-					checkRequest(test.request)).
+					servermock.ResponseFromFixture(test.response),
+					servermock.CheckRequestBodyFromFixture(test.request).
+						IgnoreWhitespace(),
+				).
 				Build(t)
 
 			err := client.RemoveTXTRecord(t.Context(), test.domain, exampleSubDomain, 12345678)
@@ -217,8 +222,9 @@ func TestClient_RemoveZoneRecord(t *testing.T) {
 func TestClient_GetZoneRecord(t *testing.T) {
 	client := mockBuilder("goodpassword").
 		Route("POST /",
-			mockServerResponse("getZoneRecordsResponse.xml"),
-			checkRequest("getZoneRecords.xml"),
+			servermock.ResponseFromFixture("getZoneRecordsResponse.xml"),
+			servermock.CheckRequestBodyFromFixture("getZoneRecords.xml").
+				IgnoreWhitespace(),
 		).
 		Build(t)
 
@@ -241,7 +247,8 @@ func TestClient_rpcCall_404(t *testing.T) {
 	client := mockBuilder("apipassword").
 		Route("POST /",
 			servermock.RawStringResponse("<?xml version='1.0' encoding='UTF-8'?>").
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	call := &methodCall{
@@ -258,7 +265,8 @@ func TestClient_rpcCall_404(t *testing.T) {
 func TestClient_rpcCall_RPCError(t *testing.T) {
 	client := mockBuilder("apipassword").
 		Route("POST /",
-			mockServerResponse("responseRPCError.xml")).
+			servermock.ResponseFromFixture("responseRPCError.xml"),
+		).
 		Build(t)
 
 	call := &methodCall{
@@ -299,20 +307,4 @@ func TestRecordObj_unmarshallFaulty(t *testing.T) {
 			require.Error(t, err)
 		})
 	}
-}
-
-func checkRequest(req string) servermock.Link {
-	if strings.HasSuffix(req, ".xml") {
-		return servermock.CheckRequestBodyFromFixture(req).IgnoreWhitespace()
-	}
-
-	return servermock.CheckRequestBody(req)
-}
-
-func mockServerResponse(resp string) http.Handler {
-	if strings.HasSuffix(resp, ".xml") {
-		return servermock.ResponseFromFixture(resp)
-	}
-
-	return servermock.RawStringResponse(resp)
 }

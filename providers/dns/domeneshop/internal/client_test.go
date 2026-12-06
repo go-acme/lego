@@ -19,7 +19,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("token", "secret"),
 	)
 }
@@ -28,7 +29,8 @@ func TestClient_CreateTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/1/dns",
 			servermock.ResponseFromFixture("create_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	err := client.CreateTXTRecord(t.Context(), &Domain{ID: 1}, "example.com", "txtTXTtxt")
@@ -38,7 +40,8 @@ func TestClient_CreateTXTRecord(t *testing.T) {
 func TestClient_DeleteTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/1/dns",
-			servermock.ResponseFromFixture("delete_record.json")).
+			servermock.ResponseFromFixture("delete_record.json"),
+		).
 		Route("DELETE /domains/1/dns/1", nil).
 		Build(t)
 
@@ -49,7 +52,8 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 func TestClient_getDNSRecordByHostData(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/1/dns",
-			servermock.ResponseFromFixture("getDnsRecords.json")).
+			servermock.ResponseFromFixture("getDnsRecords.json"),
+		).
 		Build(t)
 
 	record, err := client.getDNSRecordByHostData(t.Context(), Domain{ID: 1}, "example.com", "txtTXTtxt")
@@ -69,7 +73,8 @@ func TestClient_getDNSRecordByHostData(t *testing.T) {
 func TestClient_GetDomainByName(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/",
-			servermock.ResponseFromFixture("getDomains.json")).
+			servermock.ResponseFromFixture("getDomains.json"),
+		).
 		Build(t)
 
 	domain, err := client.GetDomainByName(t.Context(), "example.com")

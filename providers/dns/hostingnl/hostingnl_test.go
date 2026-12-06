@@ -146,7 +146,8 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("POST /domains/example.com/dns",
 			servermock.ResponseFromInternal("add_record.json"),
 			servermock.CheckQueryParameter().Strict(),
-			servermock.CheckRequestJSONBodyFromInternal("add_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("add_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -160,7 +161,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("DELETE /domains/example.com/dns",
 			servermock.ResponseFromInternal("delete_record.json"),
 			servermock.CheckQueryParameter().Strict(),
-			servermock.CheckRequestJSONBodyFromInternal("delete_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("delete_record-request.json"),
+		).
 		Build(t)
 
 	provider.recordIDs["abc"] = "12345"

@@ -26,7 +26,8 @@ func TestClient_GetDomains(t *testing.T) {
 		Route("GET /api",
 			servermock.ResponseFromFixture("get_domains.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("get_domains", "")).
+				With("get_domains", ""),
+		).
 		Build(t)
 
 	domains, err := client.GetDomains(t.Context())
@@ -81,7 +82,8 @@ func TestClient_GetDomains_error(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
 		Route("GET /api",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	domains, err := client.GetDomains(t.Context())
@@ -92,7 +94,9 @@ func TestClient_GetDomains_error(t *testing.T) {
 
 func TestClient_AddRecord(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithContentTypeFromURLEncoded()).
+		servermock.CheckHeader().
+			WithContentTypeFromURLEncoded(),
+	).
 		Route("POST /api",
 			servermock.ResponseFromFixture("add_record.json").
 				WithStatusCode(http.StatusCreated),
@@ -112,7 +116,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
 		Route("POST /api",
 			servermock.ResponseFromFixture("add_record-error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.AddRecord(t.Context(), "lego.ipv64.net", "_acme-challenge", "TXT", "value")
@@ -121,11 +126,14 @@ func TestClient_AddRecord_error(t *testing.T) {
 
 func TestClient_DeleteRecord(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithContentTypeFromURLEncoded()).
+		servermock.CheckHeader().
+			WithContentTypeFromURLEncoded(),
+	).
 		Route("DELETE /api",
 			// the query parameters can be checked because the Go server ignores the body of a DELETE request.
 			servermock.ResponseFromFixture("del_record.json").
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "lego.ipv64.net", "_acme-challenge", "TXT", "value")
@@ -136,7 +144,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
 		Route("DELETE /api",
 			servermock.ResponseFromFixture("del_record-error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "lego.ipv64.net", "_acme-challenge", "TXT", "value")

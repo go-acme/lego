@@ -36,7 +36,8 @@ func TestClient_RetrieveZones(t *testing.T) {
 		Route("GET /zones",
 			servermock.ResponseFromFixture("zones.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("filter.zoneName", "example.com")).
+				With("filter.zoneName", "example.com"),
+		).
 		Build(t)
 
 	zones, err := client.RetrieveZones(t.Context(), "example.com")
@@ -92,7 +93,8 @@ func TestClient_RetrieveZones_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /zones",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.RetrieveZones(t.Context(), "example.com")
@@ -103,7 +105,8 @@ func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/abc/records",
 			servermock.ResponseFromFixture("create_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	record := RecordProperties{
@@ -148,7 +151,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /zones/abc/records/def",
 			servermock.Noop().
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "abc", "def")

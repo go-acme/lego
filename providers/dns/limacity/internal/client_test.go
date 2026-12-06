@@ -22,14 +22,17 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("api", apiKey),
 	)
 }
 
 func TestClient_GetDomains(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /domains.json", servermock.ResponseFromFixture("get-domains.json")).
+		Route("GET /domains.json",
+			servermock.ResponseFromFixture("get-domains.json"),
+		).
 		Build(t)
 
 	domains, err := client.GetDomains(t.Context())
@@ -49,7 +52,8 @@ func TestClient_GetDomains_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains.json",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.GetDomains(t.Context())
@@ -58,7 +62,9 @@ func TestClient_GetDomains_error(t *testing.T) {
 
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /domains/123/records.json", servermock.ResponseFromFixture("get-records.json")).
+		Route("GET /domains/123/records.json",
+			servermock.ResponseFromFixture("get-records.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), 123)
@@ -87,7 +93,8 @@ func TestClient_GetRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/123/records.json",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.GetRecords(t.Context(), 123)
@@ -98,7 +105,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/123/records.json",
 			servermock.ResponseFromFixture("ok.json"),
-			servermock.CheckRequestJSONBody(`{"nameserver_record":{"name":"foo","content":"bar","ttl":12,"type":"TXT"}}`)).
+			servermock.CheckRequestJSONBody(`{"nameserver_record":{"name":"foo","content":"bar","ttl":12,"type":"TXT"}}`),
+		).
 		Build(t)
 
 	record := Record{
@@ -116,7 +124,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/123/records.json",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	record := Record{
@@ -134,7 +143,8 @@ func TestClient_UpdateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /domains/123/records/456",
 			servermock.ResponseFromFixture("ok.json"),
-			servermock.CheckRequestJSONBody(`{"nameserver_record":{}}`)).
+			servermock.CheckRequestJSONBody(`{"nameserver_record":{}}`),
+		).
 		Build(t)
 
 	err := client.UpdateRecord(t.Context(), 123, 456, Record{})
@@ -145,7 +155,8 @@ func TestClient_UpdateRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /domains/123/records/456",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.UpdateRecord(t.Context(), 123, 456, Record{})
@@ -155,7 +166,8 @@ func TestClient_UpdateRecord_error(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/123/records/456",
-			servermock.ResponseFromFixture("ok.json")).
+			servermock.ResponseFromFixture("ok.json"),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 123, 456)
@@ -166,7 +178,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/123/records/456",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 123, 456)

@@ -12,23 +12,26 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("user", "secret")
-	client.HTTPClient = server.Client()
-	client.baseURL, _ = url.Parse(server.URL)
+func mockBuilder(header string) *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("user", "secret")
+			client.HTTPClient = server.Client()
+			client.baseURL, _ = url.Parse(server.URL)
 
-	client.signer.saltShaker = func() []byte { return []byte("0123456789ABCDEF") }
-	client.signer.clock = func() time.Time { return time.Unix(1692475113, 0) }
+			client.signer.saltShaker = func() []byte { return []byte("0123456789ABCDEF") }
+			client.signer.clock = func() time.Time { return time.Unix(1692475113, 0) }
 
-	return client, nil
+			return client, nil
+		},
+		servermock.CheckHeader().
+			WithContentTypeFromURLEncoded().
+			With(authenticationHeader, header),
+	)
 }
 
 func TestClient_AddRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().
-			WithContentTypeFromURLEncoded().
-			With(authenticationHeader, "user;1692475113;0123456789ABCDEF;24a32faf74c7bd0525f560ff12a1c1fb6545bafc"),
-	).
+	client := mockBuilder("user;1692475113;0123456789ABCDEF;24a32faf74c7bd0525f560ff12a1c1fb6545bafc").
 		Route("POST /dns/example.com/addRR", nil, servermock.CheckForm().Strict().
 			With("data", "txtTXTtxt").
 			With("name", "sub").
@@ -49,14 +52,11 @@ func TestClient_AddRecord(t *testing.T) {
 }
 
 func TestClient_AddRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().
-			WithContentTypeFromURLEncoded().
-			With(authenticationHeader, "user;1692475113;0123456789ABCDEF;24a32faf74c7bd0525f560ff12a1c1fb6545bafc"),
-	).
+	client := mockBuilder("user;1692475113;0123456789ABCDEF;24a32faf74c7bd0525f560ff12a1c1fb6545bafc").
 		Route("POST /dns/example.com/addRR",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	record := Record{
@@ -71,11 +71,7 @@ func TestClient_AddRecord_error(t *testing.T) {
 }
 
 func TestClient_RemoveRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().
-			WithContentTypeFromURLEncoded().
-			With(authenticationHeader, "user;1692475113;0123456789ABCDEF;699f01f077ca487bd66ac370d6dfc5b122c65522"),
-	).
+	client := mockBuilder("user;1692475113;0123456789ABCDEF;699f01f077ca487bd66ac370d6dfc5b122c65522").
 		Route("POST /dns/example.com/removeRR", nil,
 			servermock.CheckForm().Strict().
 				With("data", "txtTXTtxt").
@@ -95,14 +91,11 @@ func TestClient_RemoveRecord(t *testing.T) {
 }
 
 func TestClient_RemoveRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().
-			WithContentTypeFromURLEncoded().
-			With(authenticationHeader, "user;1692475113;0123456789ABCDEF;699f01f077ca487bd66ac370d6dfc5b122c65522"),
-	).
+	client := mockBuilder("user;1692475113;0123456789ABCDEF;699f01f077ca487bd66ac370d6dfc5b122c65522").
 		Route("POST /dns/example.com/removeRR",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	record := Record{

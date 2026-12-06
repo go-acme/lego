@@ -35,7 +35,8 @@ func TestClient_ListDomains(t *testing.T) {
 		Route("GET /domains",
 			servermock.ResponseFromFixture("list_domains.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("domain-name", "example.com")).
+				With("domain-name", "example.com"),
+		).
 		Build(t)
 
 	domains, err := client.ListDomains(t.Context(), "example.com")
@@ -53,7 +54,8 @@ func TestClient_ListDomains(t *testing.T) {
 func TestClient_ListDomains_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains",
-			servermock.Noop().WithStatusCode(http.StatusBadRequest)).
+			servermock.Noop().WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.ListDomains(t.Context(), "example.com")
@@ -63,7 +65,8 @@ func TestClient_ListDomains_error(t *testing.T) {
 func TestClient_ListDomains_api_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	_, err := client.ListDomains(t.Context(), "example.com")
@@ -78,7 +81,8 @@ func TestClient_ListDNSRecords(t *testing.T) {
 				WithContentType("application/x-www-form-urlencoded"),
 			servermock.CheckForm().Strict().
 				With("order-id", "abc").
-				With("types[]", "TXT")).
+				With("types[]", "TXT"),
+		).
 		Build(t)
 
 	records, err := client.ListDNSRecords(t.Context(), "abc", "TXT")
@@ -96,7 +100,8 @@ func TestClient_ListDNSRecords(t *testing.T) {
 func TestClient_ListDNSRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/list",
-			servermock.Noop().WithStatusCode(http.StatusBadRequest)).
+			servermock.Noop().WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.ListDNSRecords(t.Context(), "abc", "TXT")
@@ -106,7 +111,8 @@ func TestClient_ListDNSRecords_error(t *testing.T) {
 func TestClient_ListDNSRecords_api_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/list",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	_, err := client.ListDNSRecords(t.Context(), "abc", "TXT")
@@ -124,7 +130,8 @@ func TestClient_AddDNSRecord(t *testing.T) {
 				With("name", "example.com.").
 				With("ttl", "120").
 				With("type", "TXT").
-				With("value", "txtTXTtxt")).
+				With("value", "txtTXTtxt"),
+		).
 		Build(t)
 
 	record := Record{
@@ -150,7 +157,8 @@ func TestClient_AddDNSRecord(t *testing.T) {
 func TestClient_AddDNSRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/add",
-			servermock.Noop().WithStatusCode(http.StatusBadRequest)).
+			servermock.Noop().WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	record := Record{
@@ -167,7 +175,8 @@ func TestClient_AddDNSRecord_error(t *testing.T) {
 func TestClient_AddDNSRecord_api_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/add",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -189,7 +198,8 @@ func TestClient_DeleteDNSRecord(t *testing.T) {
 				WithContentType("application/x-www-form-urlencoded"),
 			servermock.CheckForm().Strict().
 				With("order-id", "abc").
-				With("line", "123")).
+				With("line", "123"),
+		).
 		Build(t)
 
 	result, err := client.DeleteDNSRecord(t.Context(), "abc", 123)
@@ -206,7 +216,8 @@ func TestClient_DeleteDNSRecord(t *testing.T) {
 func TestClient_DeleteDNSRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/delete",
-			servermock.Noop().WithStatusCode(http.StatusBadRequest)).
+			servermock.Noop().WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.DeleteDNSRecord(t.Context(), "abc", 123)
@@ -216,7 +227,8 @@ func TestClient_DeleteDNSRecord_error(t *testing.T) {
 func TestClient_DeleteDNSRecord_api_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/dns-records/delete",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	_, err := client.DeleteDNSRecord(t.Context(), "abc", 123)

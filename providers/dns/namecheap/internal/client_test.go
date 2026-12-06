@@ -9,6 +9,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(setupClient)
+}
+
 func setupClient(server *httptest.Server) (*Client, error) {
 	client := NewClient("user", "secret", "127.0.0.1")
 	client.HTTPClient = server.Client()
@@ -18,7 +22,7 @@ func setupClient(server *httptest.Server) (*Client, error) {
 }
 
 func TestClient_GetHosts(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /",
 			servermock.ResponseFromFixture("getHosts.xml"),
 			servermock.CheckQueryParameter().Strict().
@@ -44,9 +48,10 @@ func TestClient_GetHosts(t *testing.T) {
 }
 
 func TestClient_GetHosts_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /",
-			servermock.ResponseFromFixture("getHosts_errorBadAPIKey1.xml")).
+			servermock.ResponseFromFixture("getHosts_errorBadAPIKey1.xml"),
+		).
 		Build(t)
 
 	_, err := client.GetHosts(t.Context(), "foo", "example.com")
@@ -90,9 +95,10 @@ func TestClient_SetHosts(t *testing.T) {
 }
 
 func TestClient_SetHosts_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /",
-			servermock.ResponseFromFixture("setHosts_errorBadAPIKey1.xml")).
+			servermock.ResponseFromFixture("setHosts_errorBadAPIKey1.xml"),
+		).
 		Build(t)
 
 	records := []Record{

@@ -30,7 +30,8 @@ func TestClient_AddTXTRecord(t *testing.T) {
 			servermock.CheckForm().Strict().
 				With("CERTBOT_DOMAIN", "example.com").
 				With("CERTBOT_VALIDATION", "txt").
-				With("EDIT_CMD", "REGIST")).
+				With("EDIT_CMD", "REGIST"),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "txt")
@@ -43,7 +44,8 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 			servermock.CheckForm().Strict().
 				With("CERTBOT_DOMAIN", "example.com").
 				With("CERTBOT_VALIDATION", "txt").
-				With("EDIT_CMD", "DELETE")).
+				With("EDIT_CMD", "DELETE"),
+		).
 		Build(t)
 
 	err := client.DeleteTXTRecord(t.Context(), "example.com", "txt")

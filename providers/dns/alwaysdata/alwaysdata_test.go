@@ -158,10 +158,12 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /domain/",
-			servermock.ResponseFromInternal("domains.json")).
+			servermock.ResponseFromInternal("domains.json"),
+		).
 		Route("POST /record/",
 			servermock.Noop().WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromInternal("record_add-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("record_add-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -171,15 +173,15 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /domain/",
-			servermock.ResponseFromInternal("domains.json")).
+			servermock.ResponseFromInternal("domains.json"),
+		).
 		Route("GET /record/",
 			servermock.ResponseFromInternal("records.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("domain", "132").
 				With("name", "_acme-challenge"),
 		).
-		Route("DELETE /record/789/",
-			servermock.Noop()).
+		Route("DELETE /record/789/", servermock.Noop()).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")

@@ -168,19 +168,23 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromFixture("listHostedZonesByNameResponse.xml").
 				WithHeader("Content-Type", "application/xml"),
 			servermock.CheckQueryParameter().Strict().
-				With("dnsname", "example.com")).
+				With("dnsname", "example.com"),
+		).
 		Route("POST /2013-04-01/hostedzone/ABCDEFG/rrset",
 			servermock.ResponseFromFixture("changeResourceRecordSetsResponse.xml").
-				WithHeader("Content-Type", "application/xml")).
+				WithHeader("Content-Type", "application/xml"),
+		).
 		Route("GET /2013-04-01/change/123456",
 			servermock.ResponseFromFixture("getChangeResponse.xml").
-				WithHeader("Content-Type", "application/xml")).
+				WithHeader("Content-Type", "application/xml"),
+		).
 		Route("GET /2013-04-01/hostedzone/ABCDEFG/rrset",
 			servermock.Noop().
 				WithHeader("Content-Type", "application/xml"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "_acme-challenge.example.com.").
-				With("type", "TXT")).
+				With("type", "TXT"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")

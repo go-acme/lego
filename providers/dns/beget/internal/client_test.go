@@ -63,7 +63,8 @@ func TestClient_ChangeTXTRecord(t *testing.T) {
 func TestClient_ChangeTXTRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/changeRecords",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	records := []Record{{Data: "txtTXTtxt", TTL: 300}}
@@ -77,7 +78,8 @@ func TestClient_ChangeTXTRecord_error(t *testing.T) {
 func TestClient_ChangeTXTRecord_answer_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/changeRecords",
-			servermock.ResponseFromFixture("answer_error.json")).
+			servermock.ResponseFromFixture("answer_error.json"),
+		).
 		Build(t)
 
 	records := []Record{{Data: "txtTXTtxt", TTL: 300}}

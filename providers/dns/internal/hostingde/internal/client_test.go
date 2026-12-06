@@ -10,16 +10,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("secret")
-	client.HTTPClient = server.Client()
-	client.BaseURL, _ = url.Parse(server.URL)
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("secret")
+			client.HTTPClient = server.Client()
+			client.BaseURL, _ = url.Parse(server.URL)
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_ListZoneConfigs(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /zoneConfigsFind",
 			servermock.ResponseFromFixture("zoneConfigsFind.json"),
 			servermock.CheckRequestJSONBodyFromFixture("zoneConfigsFind-request.json"),
@@ -68,7 +71,7 @@ func TestClient_ListZoneConfigs(t *testing.T) {
 }
 
 func TestClient_ListZoneConfigs_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /zoneConfigsFind",
 			servermock.ResponseFromFixture("zoneConfigsFind_error.json"),
 		).
@@ -85,7 +88,7 @@ func TestClient_ListZoneConfigs_error(t *testing.T) {
 }
 
 func TestClient_UpdateZone(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /zoneUpdate",
 			servermock.ResponseFromFixture("zoneUpdate.json"),
 			servermock.CheckRequestJSONBodyFromFixture("zoneUpdate-request_remove.json"),
@@ -163,7 +166,7 @@ func TestClient_UpdateZone(t *testing.T) {
 }
 
 func TestClient_UpdateZone_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /zoneUpdate",
 			servermock.ResponseFromFixture("zoneUpdate_error.json"),
 		).

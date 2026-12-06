@@ -11,15 +11,17 @@ import (
 const fakeToken = "BAMAuthToken: dQfuRMTUxNjc3MjcyNDg1ODppcGFybXM="
 
 func TestClient_CreateAuthenticatedContext(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /Services/REST/v1/login",
 			servermock.RawStringResponse(fakeToken),
 			servermock.CheckQueryParameter().
 				With("username", "user").
-				With("password", "secret")).
+				With("password", "secret"),
+		).
 		Route("DELETE /Services/REST/v1/delete", nil,
 			servermock.CheckHeader().
-				WithAuthorization(fakeToken)).
+				WithAuthorization(fakeToken),
+		).
 		Build(t)
 
 	ctx, err := client.CreateAuthenticatedContext(t.Context())

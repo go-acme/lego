@@ -33,7 +33,8 @@ func TestClient_AddRRSetRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/example.com/rrsets/www/TXT/actions/add_records",
 			servermock.ResponseFromFixture("add_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json"),
+		).
 		Build(t)
 
 	records := []Record{{
@@ -59,7 +60,8 @@ func TestClient_AddRRSetRecords_error_invalid_input(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/example.com/rrsets/www/TXT/actions/add_records",
 			servermock.ResponseFromFixture("error-invalid_input.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	records := []Record{{
@@ -75,7 +77,8 @@ func TestClient_AddRRSetRecords_error_resource_limit_exceeded(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/example.com/rrsets/www/TXT/actions/add_records",
 			servermock.ResponseFromFixture("error-resource_limit_exceeded.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	records := []Record{{
@@ -91,7 +94,8 @@ func TestClient_AddRRSetRecords_error_deprecated_api_endpoint(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/example.com/rrsets/www/TXT/actions/add_records",
 			servermock.ResponseFromFixture("error-deprecated_api_endpoint.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	records := []Record{{
@@ -107,7 +111,8 @@ func TestClient_RemoveRRSetRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/example.com/rrsets/www/TXT/actions/remove_records",
 			servermock.ResponseFromFixture("remove_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json"),
+		).
 		Build(t)
 
 	records := []Record{{
@@ -131,7 +136,9 @@ func TestClient_RemoveRRSetRecords(t *testing.T) {
 
 func TestClient_GetAction(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /actions/123", servermock.ResponseFromFixture("get_action.json")).
+		Route("GET /actions/123",
+			servermock.ResponseFromFixture("get_action.json"),
+		).
 		Build(t)
 
 	result, err := client.GetAction(t.Context(), 123)

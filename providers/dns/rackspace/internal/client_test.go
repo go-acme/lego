@@ -21,7 +21,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With(AuthToken, "secret"),
 	)
 }
@@ -30,7 +31,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/1234/records",
 			servermock.ResponseFromFixture("add-records.json"),
-			servermock.CheckRequestJSONBody(`{"records":[{"name":"example.com","type":"TXT","data":"value1","ttl":120,"id":"abc"}]}`)).
+			servermock.CheckRequestJSONBody(`{"records":[{"name":"example.com","type":"TXT","data":"value1","ttl":120,"id":"abc"}]}`),
+		).
 		Build(t)
 
 	record := Record{
@@ -56,7 +58,9 @@ func TestClient_DeleteRecord(t *testing.T) {
 
 func TestClient_searchRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /domains/1234/records", servermock.ResponseFromFixture("search-records.json")).
+		Route("GET /domains/1234/records",
+			servermock.ResponseFromFixture("search-records.json"),
+		).
 		Build(t)
 
 	records, err := client.searchRecords(t.Context(), "1234", "2725233", "A")
@@ -79,7 +83,9 @@ func TestClient_searchRecords(t *testing.T) {
 
 func TestClient_listDomainsByName(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /domains", servermock.ResponseFromFixture("list-domains-by-name.json")).
+		Route("GET /domains",
+			servermock.ResponseFromFixture("list-domains-by-name.json"),
+		).
 		Build(t)
 
 	domains, err := client.listDomainsByName(t.Context(), "1234")

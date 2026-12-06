@@ -22,11 +22,13 @@ func setupClient(token string) func(server *httptest.Server) (*Client, error) {
 
 func TestClient_GetRecords(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient("tokenA"),
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer tokenA"),
 	).
 		Route("GET /dns_zones/zoneID/dns_records",
-			servermock.ResponseFromFixture("get_records.json")).
+			servermock.ResponseFromFixture("get_records.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "zoneID")
@@ -49,7 +51,8 @@ func TestClient_CreateRecord(t *testing.T) {
 	).
 		Route("POST /dns_zones/zoneID/dns_records",
 			servermock.ResponseFromFixture("create_record.json").
-				WithStatusCode(http.StatusCreated)).
+				WithStatusCode(http.StatusCreated),
+		).
 		Build(t)
 
 	record := DNSRecord{
@@ -75,12 +78,14 @@ func TestClient_CreateRecord(t *testing.T) {
 
 func TestClient_RemoveRecord(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient("tokenC"),
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer tokenC"),
 	).
 		Route("DELETE /dns_zones/zoneID/dns_records/recordID",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.RemoveRecord(t.Context(), "zoneID", "recordID")

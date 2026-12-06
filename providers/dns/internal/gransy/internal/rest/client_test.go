@@ -105,7 +105,8 @@ func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns/example.com/record",
 			servermock.ResponseFromFixture("create_record.json"),
-			servermock.CheckHeader().WithContentType("application/json"),
+			servermock.CheckHeader().
+				WithContentType("application/json"),
 			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
 		).
 		Build(t)
@@ -134,7 +135,8 @@ func TestClient_UpdateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /dns/example.com/record/160",
 			servermock.ResponseFromFixture("empty.json"),
-			servermock.CheckHeader().WithContentType("application/json"),
+			servermock.CheckHeader().
+				WithContentType("application/json"),
 			servermock.CheckRequestJSONBodyFromFixture("update_record-request.json"),
 		).
 		Build(t)

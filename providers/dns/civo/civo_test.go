@@ -160,11 +160,13 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /dns",
 			servermock.ResponseFromInternal("list_domain_names.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		// https://www.civo.com/api/dns#create-a-new-dns-record
 		Route("POST /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.ResponseFromInternal("create_dns_record.json"),
-			servermock.CheckRequestJSONBodyFromInternal("create_dns_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_dns_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abd", "123d==")
@@ -177,17 +179,20 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("GET /dns",
 			servermock.ResponseFromInternal("list_domain_names.json"),
 			servermock.CheckQueryParameter().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		// https://www.civo.com/api/dns#list-dns-records
 		Route("GET /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.ResponseFromInternal("list_dns_records.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		// https://www.civo.com/api/dns#deleting-a-dns-record
 		Route("DELETE /dns/edc5dacf-a2ad-4757-41ee-c12f06259c70/records/76cc107f-fbef-4e2b-b97f-f5d34f4075d3",
 			servermock.ResponseFromInternal("delete_dns_record.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abd", "123d==")

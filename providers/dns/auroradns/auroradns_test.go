@@ -180,10 +180,12 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 				ID:   "c56a4180-65aa-42ec-a945-5fd21dec0538",
 				Name: "example.com",
 			}}).
-				WithStatusCode(http.StatusCreated)).
+				WithStatusCode(http.StatusCreated),
+		).
 		Route("DELETE /zones/c56a4180-65aa-42ec-a945-5fd21dec0538/records/ec56a4180-65aa-42ec-a945-5fd21dec0538",
 			servermock.RawStringResponse("{}").
-				WithStatusCode(http.StatusCreated)).
+				WithStatusCode(http.StatusCreated),
+		).
 		Build(t)
 
 	provider.recordIDs["abc"] = "ec56a4180-65aa-42ec-a945-5fd21dec0538"

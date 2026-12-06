@@ -26,7 +26,8 @@ func mockBuilder(password string) *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithContentType("text/xml"),
+		servermock.CheckHeader().
+			WithContentType("text/xml"),
 	)
 }
 

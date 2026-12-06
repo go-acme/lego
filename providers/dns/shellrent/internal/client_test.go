@@ -56,7 +56,8 @@ func TestClient_ListServices_error_status(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /purchase",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.ListServices(t.Context())
@@ -93,7 +94,8 @@ func TestClient_GetServiceDetails_error_status(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /purchase/details/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetServiceDetails(t.Context(), 123)
@@ -130,7 +132,8 @@ func TestClient_GetDomainDetails_error_status(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domain/details/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetDomainDetails(t.Context(), 123)
@@ -167,7 +170,8 @@ func TestClient_CreateRecord_error_status(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns_record/store/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.CreateRecord(t.Context(), 123, Record{})
@@ -200,7 +204,8 @@ func TestClient_DeleteRecord_error_status(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns_record/remove/123/456",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 123, 456)

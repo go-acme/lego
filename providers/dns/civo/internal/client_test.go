@@ -36,7 +36,8 @@ func TestClient_ListDomains(t *testing.T) {
 		Route("GET /dns",
 			servermock.ResponseFromFixture("list_domain_names.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		Build(t)
 
 	domains, err := client.ListDomains(t.Context())
@@ -56,7 +57,8 @@ func TestClient_ListDNSRecords(t *testing.T) {
 		Route("GET /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.ResponseFromFixture("list_dns_records.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		Build(t)
 
 	records, err := client.ListDNSRecords(t.Context(), "7088fcea-7658-43e6-97fa-273f901978fd")
@@ -80,7 +82,8 @@ func TestClient_ListDNSRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.ListDNSRecords(t.Context(), "7088fcea-7658-43e6-97fa-273f901978fd")
@@ -96,7 +99,8 @@ func TestClient_ListDNSRecords_error_raw(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.RawStringResponse(http.StatusText(http.StatusNotFound)).
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	_, err := client.ListDNSRecords(t.Context(), "7088fcea-7658-43e6-97fa-273f901978fd")
@@ -107,7 +111,8 @@ func TestClient_CreateDNSRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns/7088fcea-7658-43e6-97fa-273f901978fd/records",
 			servermock.ResponseFromFixture("create_dns_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("create_dns_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_dns_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -137,7 +142,8 @@ func TestClient_DeleteDNSRecord(t *testing.T) {
 		Route("DELETE /dns/edc5dacf-a2ad-4757-41ee-c12f06259c70/records/76cc107f-fbef-4e2b-b97f-f5d34f4075d3",
 			servermock.ResponseFromFixture("delete_dns_record.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("region", "LON1")).
+				With("region", "LON1"),
+		).
 		Build(t)
 
 	record := Record{

@@ -23,7 +23,8 @@ func TestClient_Login(t *testing.T) {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	).
 		Route("POST /v3/auth/token", IdentityHandlerMock()).
 		Build(t)

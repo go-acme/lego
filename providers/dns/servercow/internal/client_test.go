@@ -21,7 +21,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("X-Auth-Username", "user").
 			With("X-Auth-Password", "secret"),
 	)
@@ -29,7 +30,9 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /example.com", servermock.ResponseFromFixture("records-01.json")).
+		Route("GET /example.com",
+			servermock.ResponseFromFixture("records-01.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "example.com")
@@ -46,7 +49,9 @@ func TestClient_GetRecords(t *testing.T) {
 
 func TestClient_GetRecords_error(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /example.com", servermock.JSONEncode(Message{ErrorMsg: "authentication failed"})).
+		Route("GET /example.com",
+			servermock.JSONEncode(Message{ErrorMsg: "authentication failed"}),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "example.com")
@@ -59,7 +64,8 @@ func TestClient_CreateUpdateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /example.com",
 			servermock.JSONEncode(Message{Message: "ok"}),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT","ttl":30,"content":["aaa","bbb"]}`)).
+			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT","ttl":30,"content":["aaa","bbb"]}`),
+		).
 		Build(t)
 
 	record := Record{
@@ -79,7 +85,8 @@ func TestClient_CreateUpdateRecord(t *testing.T) {
 func TestClient_CreateUpdateRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /example.com",
-			servermock.JSONEncode(Message{ErrorMsg: "parameter type must be cname, txt, tlsa, caa, a or aaaa"})).
+			servermock.JSONEncode(Message{ErrorMsg: "parameter type must be cname, txt, tlsa, caa, a or aaaa"}),
+		).
 		Build(t)
 
 	record := Record{
@@ -96,7 +103,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /example.com",
 			servermock.JSONEncode(Message{Message: "ok"}),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT"}`)).
+			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT"}`),
+		).
 		Build(t)
 
 	record := Record{
@@ -114,7 +122,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /example.com",
-			servermock.JSONEncode(Message{ErrorMsg: "parameter type must be cname, txt, tlsa, caa, a or aaaa"})).
+			servermock.JSONEncode(Message{ErrorMsg: "parameter type must be cname, txt, tlsa, caa, a or aaaa"}),
+		).
 		Build(t)
 
 	record := Record{

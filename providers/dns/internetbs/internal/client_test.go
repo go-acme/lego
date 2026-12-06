@@ -45,7 +45,8 @@ func TestClient_AddRecord(t *testing.T) {
 				With("value", "xxx").
 				With("password", testPassword).
 				With("apiKey", testAPIKey).
-				With("ResponseFormat", "JSON")).
+				With("ResponseFormat", "JSON"),
+		).
 		Build(t)
 
 	query := RecordQuery{
@@ -62,7 +63,8 @@ func TestClient_AddRecord(t *testing.T) {
 func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /Domain/DnsRecord/Add",
-			servermock.ResponseFromFixture("Domain_DnsRecord_Add_FAILURE.json")).
+			servermock.ResponseFromFixture("Domain_DnsRecord_Add_FAILURE.json"),
+		).
 		Build(t)
 
 	query := RecordQuery{
@@ -116,7 +118,8 @@ func TestClient_RemoveRecord(t *testing.T) {
 				With("type", "TXT").
 				With("password", testPassword).
 				With("apiKey", testAPIKey).
-				With("ResponseFormat", "JSON")).
+				With("ResponseFormat", "JSON"),
+		).
 		Build(t)
 
 	query := RecordQuery{
@@ -131,7 +134,8 @@ func TestClient_RemoveRecord(t *testing.T) {
 func TestClient_RemoveRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /Domain/DnsRecord/Remove",
-			servermock.ResponseFromFixture("Domain_DnsRecord_Remove_FAILURE.json")).
+			servermock.ResponseFromFixture("Domain_DnsRecord_Remove_FAILURE.json"),
+		).
 		Build(t)
 
 	query := RecordQuery{
@@ -171,7 +175,8 @@ func TestClient_ListRecords(t *testing.T) {
 				With("Domain", "example.com").
 				With("password", testPassword).
 				With("apiKey", testAPIKey).
-				With("ResponseFormat", "JSON")).
+				With("ResponseFormat", "JSON"),
+		).
 		Build(t)
 
 	query := ListRecordQuery{
@@ -226,7 +231,8 @@ func TestClient_ListRecords(t *testing.T) {
 func TestClient_ListRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /Domain/DnsRecord/List",
-			servermock.ResponseFromFixture("Domain_DnsRecord_List_FAILURE.json")).
+			servermock.ResponseFromFixture("Domain_DnsRecord_List_FAILURE.json"),
+		).
 		Build(t)
 
 	query := ListRecordQuery{

@@ -24,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("OAuth secret"),
 	)
 }
@@ -33,7 +34,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /directory/v1/org/123456/domains/example.com/dns",
 			servermock.ResponseFromFixture("add-record.json"),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge","text":"txtxtxt","ttl":60,"type":"TXT"}`)).
+			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge","text":"txtxtxt","ttl":60,"type":"TXT"}`),
+		).
 		Build(t)
 
 	record := Record{
@@ -61,7 +63,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /directory/v1/org/123456/domains/example.com/dns",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	record := Record{
@@ -80,7 +83,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /directory/v1/org/123456/domains/example.com/dns/789456",
-			servermock.ResponseFromFixture("delete-record.json")).
+			servermock.ResponseFromFixture("delete-record.json"),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", 789456)
@@ -91,7 +95,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /directory/v1/org/123456/domains/example.com/dns/789456",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", 789456)

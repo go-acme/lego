@@ -24,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("X-TCpanel-Token", "secret"),
 	)
 }
@@ -32,7 +33,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_GetZones(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/zones",
-			servermock.ResponseFromFixture("get_zones.json")).
+			servermock.ResponseFromFixture("get_zones.json"),
+		).
 		Build(t)
 
 	zones, err := client.GetZones(t.Context())
@@ -58,7 +60,8 @@ func TestClient_GetZones_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/zones",
 			servermock.RawStringResponse(`{"error": "unauthorized"}`).
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	zones, err := client.GetZones(t.Context())
@@ -70,7 +73,8 @@ func TestClient_GetZones_error(t *testing.T) {
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/zones/6/records",
-			servermock.ResponseFromFixture("get_records.json")).
+			servermock.ResponseFromFixture("get_records.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), 6, "")
@@ -108,7 +112,8 @@ func TestClient_CreateRecord(t *testing.T) {
 		Route("POST /dns/zones/6/records",
 			servermock.ResponseFromFixture("create_record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -136,7 +141,8 @@ func TestClient_CreateRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns/zones/6/records",
 			servermock.RawStringResponse(`{"error": "bad request"}`).
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	record := Record{
@@ -156,7 +162,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns/zones/6/records/101",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 6, 101)
@@ -167,7 +174,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns/zones/6/records/999",
 			servermock.RawStringResponse(`{"error": "not found"}`).
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 6, 999)

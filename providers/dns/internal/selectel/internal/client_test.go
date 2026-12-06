@@ -11,6 +11,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		setupClient,
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			With(tokenHeader, "token"),
+	)
+}
+
 func setupClient(server *httptest.Server) (*Client, error) {
 	client := NewClient("token")
 	client.BaseURL, _ = url.Parse(server.URL)
@@ -21,8 +30,12 @@ func setupClient(server *httptest.Server) (*Client, error) {
 
 func TestClient_ListRecords(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders()).
-		Route("GET /123/records/", servermock.ResponseFromFixture("list_records.json")).
+		servermock.CheckHeader().
+			WithJSONHeaders(),
+	).
+		Route("GET /123/records/",
+			servermock.ResponseFromFixture("list_records.json"),
+		).
 		Build(t)
 
 	records, err := client.ListRecords(t.Context(), 123)
@@ -38,11 +51,11 @@ func TestClient_ListRecords(t *testing.T) {
 }
 
 func TestClient_ListRecords_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			With(tokenHeader, "token")).
+	client := mockBuilder().
 		Route("GET /123/records/",
-			servermock.ResponseFromFixture("error.json").WithStatusCode(http.StatusUnauthorized)).
+			servermock.ResponseFromFixture("error.json").
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	records, err := client.ListRecords(t.Context(), 123)
@@ -52,15 +65,18 @@ func TestClient_ListRecords_error(t *testing.T) {
 }
 
 func TestClient_GetDomainByName(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			With(tokenHeader, "token")).
+	client := mockBuilder().
 		Route("GET /sub.sub.example.org",
-			servermock.Noop().WithStatusCode(http.StatusNotFound)).
+			servermock.Noop().
+				WithStatusCode(http.StatusNotFound),
+		).
 		Route("GET /sub.example.org",
-			servermock.Noop().WithStatusCode(http.StatusNotFound)).
+			servermock.Noop().
+				WithStatusCode(http.StatusNotFound),
+		).
 		Route("GET /example.org",
-			servermock.ResponseFromFixture("domains.json")).
+			servermock.ResponseFromFixture("domains.json"),
+		).
 		Build(t)
 
 	domain, err := client.GetDomainByName(t.Context(), "sub.sub.example.org")
@@ -75,12 +91,11 @@ func TestClient_GetDomainByName(t *testing.T) {
 }
 
 func TestClient_AddRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			With(tokenHeader, "token")).
+	client := mockBuilder().
 		Route("POST /123/records/",
 			servermock.ResponseFromFixture("add_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
+		).
 		Build(t)
 
 	record, err := client.AddRecord(t.Context(), 123, Record{
@@ -106,9 +121,7 @@ func TestClient_AddRecord(t *testing.T) {
 }
 
 func TestClient_DeleteRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			With(tokenHeader, "token")).
+	client := mockBuilder().
 		Route("DELETE /123/records/456", nil).
 		Build(t)
 

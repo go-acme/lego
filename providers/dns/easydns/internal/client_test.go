@@ -20,14 +20,17 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("tok", "k"),
 	)
 }
 
 func TestClient_ListZones(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /zones/records/all/example.com", servermock.ResponseFromFixture("list-zone.json")).
+		Route("GET /zones/records/all/example.com",
+			servermock.ResponseFromFixture("list-zone.json"),
+		).
 		Build(t)
 
 	zones, err := client.ListZones(t.Context(), "example.com")
@@ -49,7 +52,9 @@ func TestClient_ListZones(t *testing.T) {
 
 func TestClient_ListZones_error(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /zones/records/all/example.com", servermock.ResponseFromFixture("error1.json")).
+		Route("GET /zones/records/all/example.com",
+			servermock.ResponseFromFixture("error1.json"),
+		).
 		Build(t)
 
 	_, err := client.ListZones(t.Context(), "example.com")
@@ -59,8 +64,10 @@ func TestClient_ListZones_error(t *testing.T) {
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /zones/records/add/example.com/TXT",
-			servermock.ResponseFromFixture("add-record.json").WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"domain":"example.com","host":"test631","ttl":"300","prio":"0","type":"TXT","rdata":"txt"}`)).
+			servermock.ResponseFromFixture("add-record.json").
+				WithStatusCode(http.StatusCreated),
+			servermock.CheckRequestJSONBody(`{"domain":"example.com","host":"test631","ttl":"300","prio":"0","type":"TXT","rdata":"txt"}`),
+		).
 		Build(t)
 
 	record := ZoneRecord{
@@ -81,7 +88,9 @@ func TestClient_AddRecord(t *testing.T) {
 func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /zones/records/add/example.com/TXT",
-			servermock.ResponseFromFixture("error1.json").WithStatusCode(http.StatusCreated)).
+			servermock.ResponseFromFixture("error1.json").
+				WithStatusCode(http.StatusCreated),
+		).
 		Build(t)
 
 	record := ZoneRecord{
@@ -99,7 +108,9 @@ func TestClient_AddRecord_error(t *testing.T) {
 
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /zones/records/example.com/xxx", nil).
+		Route("DELETE /zones/records/example.com/xxx",
+			servermock.Noop(),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "example.com", "xxx")

@@ -145,9 +145,11 @@ func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/add_records",
 			servermock.ResponseFromFixture("add_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_success.json")).
+			servermock.ResponseFromFixture("get_action_success.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -158,9 +160,11 @@ func TestDNSProvider_Present_error(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/add_records",
 			servermock.ResponseFromFixture("add_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_error.json")).
+			servermock.ResponseFromFixture("get_action_error.json"),
+		).
 		Build(t)
 
 	provider.config.PollingInterval = 20 * time.Millisecond
@@ -174,9 +178,11 @@ func TestDNSProvider_Present_running(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/add_records",
 			servermock.ResponseFromFixture("add_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_running.json")).
+			servermock.ResponseFromFixture("get_action_running.json"),
+		).
 		Build(t)
 
 	provider.config.PollingInterval = 20 * time.Millisecond
@@ -190,9 +196,11 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/remove_records",
 			servermock.ResponseFromFixture("remove_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_success.json")).
+			servermock.ResponseFromFixture("get_action_success.json"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
@@ -203,9 +211,11 @@ func TestDNSProvider_CleanUp_error(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/remove_records",
 			servermock.ResponseFromFixture("remove_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_error.json")).
+			servermock.ResponseFromFixture("get_action_error.json"),
+		).
 		Build(t)
 
 	provider.config.PollingInterval = 20 * time.Millisecond
@@ -219,9 +229,11 @@ func TestDNSProvider_CleanUp_running(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /zones/example.com/rrsets/_acme-challenge/TXT/actions/remove_records",
 			servermock.ResponseFromFixture("remove_rrset_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("remove_rrset_records-request.json"),
+		).
 		Route("GET /actions/1",
-			servermock.ResponseFromFixture("get_action_running.json")).
+			servermock.ResponseFromFixture("get_action_running.json"),
+		).
 		Build(t)
 
 	provider.config.PollingInterval = 20 * time.Millisecond

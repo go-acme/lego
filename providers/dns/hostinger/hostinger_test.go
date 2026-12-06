@@ -118,7 +118,8 @@ func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("PUT /api/dns/v1/zones/example.com",
 			servermock.ResponseFromInternal("update_dns_records.json"),
-			servermock.CheckRequestJSONBodyFromInternal("update_dns_records-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("update_dns_records-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "", "123d==")
@@ -128,10 +129,12 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp_update(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /api/dns/v1/zones/example.com",
-			servermock.ResponseFromInternal("get_dns_records_acme.json")).
+			servermock.ResponseFromInternal("get_dns_records_acme.json"),
+		).
 		Route("PUT /api/dns/v1/zones/example.com",
 			servermock.ResponseFromInternal("update_dns_records.json"),
-			servermock.CheckRequestJSONBodyFromInternal("update_dns_records_base-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("update_dns_records_base-request.json"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
@@ -141,10 +144,12 @@ func TestDNSProvider_CleanUp_update(t *testing.T) {
 func TestDNSProvider_CleanUp_delete(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /api/dns/v1/zones/example.com",
-			servermock.ResponseFromInternal("get_dns_records_empty.json")).
+			servermock.ResponseFromInternal("get_dns_records_empty.json"),
+		).
 		Route("DELETE /api/dns/v1/zones/example.com",
 			servermock.ResponseFromInternal("delete_dns_records.json"),
-			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`)).
+			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "", "123d==")

@@ -9,16 +9,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("secret")
-	client.baseURL = server.URL
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("secret")
+			client.baseURL = server.URL
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_AddTXTRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /",
 			servermock.RawStringResponse("OK"),
 			servermock.CheckQueryParameter().Strict().
@@ -34,7 +37,7 @@ func TestClient_AddTXTRecord(t *testing.T) {
 }
 
 func TestClient_RemoveTXTRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /",
 			servermock.RawStringResponse("OK"),
 			servermock.CheckQueryParameter().Strict().

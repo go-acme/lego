@@ -80,7 +80,8 @@ func TestClient_ChangeResourceRecordSets_errors(t *testing.T) {
 				Route("POST /",
 					mockServerResponse(test.responseBody, test.statusCode),
 					servermock.CheckHeader().
-						WithContentType("text/xml; charset=utf-8")).
+						WithContentType("text/xml; charset=utf-8"),
+				).
 				Build(t)
 
 			res, err := client.ChangeResourceRecordSets(t.Context(), "example.com", ChangeResourceRecordSetsRequest{})

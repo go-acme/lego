@@ -127,7 +127,7 @@ func TestNewDNSProvider_Present(t *testing.T) {
 			builder: mockBuilder("RAW").
 				Route("/present",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
+					servermock.CheckRequestJSONBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
 		},
 		{
 			desc:          "error raw mode",
@@ -188,7 +188,7 @@ func TestNewDNSProvider_Cleanup(t *testing.T) {
 			builder: mockBuilder("RAW").
 				Route("/cleanup",
 					servermock.RawStringResponse("lego"),
-					servermock.CheckRequestBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
+					servermock.CheckRequestJSONBody(`{"domain":"domain","token":"token","keyAuth":"key"}`)),
 		},
 		{
 			desc:          "error raw mode",
@@ -261,7 +261,8 @@ func mockBuilderWithBasicAuth(username, password string) *servermock.Builder[*DN
 
 			return NewDNSProviderConfig(config)
 		},
-		servermock.CheckHeader().WithBasicAuth("user", "secret"),
+		servermock.CheckHeader().
+			WithBasicAuth("user", "secret"),
 	)
 }
 

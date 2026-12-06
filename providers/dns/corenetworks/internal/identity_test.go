@@ -10,7 +10,9 @@ import (
 
 func TestClient_CreateAuthenticationToken(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /auth/token", servermock.ResponseFromFixture("auth.json")).
+		Route("POST /auth/token",
+			servermock.ResponseFromFixture("auth.json"),
+		).
 		Build(t)
 
 	token, err := client.CreateAuthenticationToken(t.Context())

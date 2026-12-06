@@ -174,9 +174,13 @@ func TestPresent_httpStorage(t *testing.T) {
 				return NewDNSProviderConfig(config)
 			}).
 				// Fetch
-				Route("GET /example.com", servermock.Noop().WithStatusCode(http.StatusNotFound)).
+				Route("GET /example.com",
+					servermock.Noop().WithStatusCode(http.StatusNotFound),
+				).
 				// Put
-				Route("POST /example.com", servermock.Noop().WithStatusCode(test.StatusCode)).
+				Route("POST /example.com",
+					servermock.Noop().WithStatusCode(test.StatusCode),
+				).
 				Build(t)
 
 			client := newMockClient().WithRegisterAccount(egTestAccount)
@@ -226,7 +230,9 @@ func TestRegister_httpStorage(t *testing.T) {
 				return NewDNSProviderConfig(config)
 			}).
 				// Put
-				Route("POST /example.com", servermock.Noop().WithStatusCode(test.StatusCode)).
+				Route("POST /example.com",
+					servermock.Noop().WithStatusCode(test.StatusCode),
+				).
 				Build(t)
 
 			provider.client = newMockClient().WithRegisterAccount(egTestAccount)

@@ -32,9 +32,9 @@ func TestClient_ListDomains(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/v2/domains",
 			servermock.ResponseFromFixture("get_domains.json"),
-			servermock.CheckQueryParameter().
-				With("sort", "domain_utf8").
-				Strict()).
+			servermock.CheckQueryParameter().Strict().
+				With("sort", "domain_utf8"),
+		).
 		Build(t)
 
 	domains, err := client.ListDomains(t.Context())
@@ -68,7 +68,8 @@ func TestClient_ListDomains_error(t *testing.T) {
 func TestClient_ListDomainRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/v2/dns/123",
-			servermock.ResponseFromFixture("get_domain_records.json")).
+			servermock.ResponseFromFixture("get_domain_records.json"),
+		).
 		Build(t)
 
 	domainRecords, err := client.ListDomainRecords(t.Context(), 123)
@@ -102,7 +103,8 @@ func TestClient_ListDomainRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/v2/dns/8",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.ListDomainRecords(t.Context(), 8)
@@ -114,7 +116,8 @@ func TestClient_UpdateDomainRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /api/v2/dns/8",
 			servermock.ResponseFromFixture("update_domain_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("update_domain_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("update_domain_records-request.json"),
+		).
 		Build(t)
 
 	records := DomainRecords{
@@ -158,7 +161,8 @@ func TestClient_UpdateDomainRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /api/v2/dns/123",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	records := DomainRecords{}

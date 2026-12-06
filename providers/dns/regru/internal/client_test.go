@@ -31,7 +31,8 @@ func TestRemoveRecord(t *testing.T) {
 				With("input_data", `{"domains":[{"dname":"example.com"}],"subdomain":"_acme-challenge","content":"txttxttxt","record_type":"TXT","output_content_type":"plain"}`).
 				With("username", "user").
 				With("password", "secret").
-				With("input_format", "json")).
+				With("input_format", "json"),
+		).
 		Build(t)
 
 	err := client.RemoveTxtRecord(t.Context(), "example.com", "_acme-challenge", "txttxttxt")
@@ -81,7 +82,8 @@ func TestAddTXTRecord(t *testing.T) {
 				With("input_data", `{"domains":[{"dname":"example.com"}],"subdomain":"_acme-challenge","text":"txttxttxt","output_content_type":"plain"}`).
 				With("username", "user").
 				With("password", "secret").
-				With("input_format", "json")).
+				With("input_format", "json"),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "_acme-challenge", "txttxttxt")

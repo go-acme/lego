@@ -37,11 +37,13 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /123456/domains",
 			servermock.ResponseFromFixture("zone_details.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com")).
+				With("name", "example.com"),
+		).
 		Route("POST /123456/domains/112233/records",
 			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusAccepted),
-			servermock.CheckRequestJSONBody(`{"records":[{"name":"_acme-challenge.example.com","type":"TXT","data":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","ttl":300}]}`)).
+			servermock.CheckRequestJSONBody(`{"records":[{"name":"_acme-challenge.example.com","type":"TXT","data":"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY","ttl":300}]}`),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -53,16 +55,19 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Route("GET /123456/domains",
 			servermock.ResponseFromFixture("zone_details.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com")).
+				With("name", "example.com"),
+		).
 		Route("GET /123456/domains/112233/records",
 			servermock.ResponseFromFixture("record_details.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("type", "TXT").
-				With("name", "_acme-challenge.example.com")).
+				With("name", "_acme-challenge.example.com"),
+		).
 		Route("DELETE /123456/domains/112233/records",
 			servermock.ResponseFromFixture("delete.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("id", "TXT-654321")).
+				With("id", "TXT-654321"),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
@@ -124,7 +129,8 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 			return NewDNSProviderConfig(config)
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	).
 		Route("POST /v2.0/tokens",
 			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {

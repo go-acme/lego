@@ -27,7 +27,9 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 func TestClient_GetAllZones(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /dns/domain", servermock.ResponseFromFixture("zone_domains_all.json")).
+		Route("GET /dns/domain",
+			servermock.ResponseFromFixture("zone_domains_all.json"),
+		).
 		Build(t)
 
 	groups, err := client.GetAllZones(t.Context())
@@ -112,7 +114,8 @@ func TestClient_GetAllZones_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/domain",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetAllZones(t.Context())
@@ -123,7 +126,9 @@ func TestClient_GetAllZones_error(t *testing.T) {
 
 func TestClient_GetAllZoneRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /dns/domain/4/records/SPF_TXT", servermock.ResponseFromFixture("zone_records_all.json")).
+		Route("GET /dns/domain/4/records/SPF_TXT",
+			servermock.ResponseFromFixture("zone_records_all.json"),
+		).
 		Build(t)
 
 	groups, err := client.GetAllZoneRecords(t.Context(), 4)
@@ -165,7 +170,8 @@ func TestClient_GetAllZoneRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/domain/4/records/SPF_TXT",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetAllZoneRecords(t.Context(), 4)
@@ -176,7 +182,9 @@ func TestClient_GetAllZoneRecords_error(t *testing.T) {
 
 func TestClient_DeleteZoneRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /dns/domain/4/records/SPF_TXT/6", servermock.ResponseFromFixture("zone_record_delete.json")).
+		Route("DELETE /dns/domain/4/records/SPF_TXT/6",
+			servermock.ResponseFromFixture("zone_record_delete.json"),
+		).
 		Build(t)
 
 	err := client.DeleteZoneRecord(t.Context(), 4, 6)
@@ -187,7 +195,8 @@ func TestClient_DeleteZoneRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns/domain/4/records/SPF_TXT/6",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteZoneRecord(t.Context(), 4, 6)
@@ -204,7 +213,8 @@ func TestClient_CreateZoneRecord(t *testing.T) {
 				WithContentTypeFromURLEncoded(),
 			servermock.CheckForm().Strict().
 				With("config", `[{"zone_id":1,"spf_txt_domain_id":2,"domain_name":"example.com","domain_ttl":120,"domain_location_id":3,"record_type":"TXT","records":[{"record_id":123,"value":["value1"],"domain_id":1}]}]
-`)).
+`),
+		).
 		Build(t)
 
 	record := ZoneRecord{
@@ -234,7 +244,8 @@ func TestClient_CreateZoneRecord_error(t *testing.T) {
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
 			servermock.CheckHeader().
-				WithContentTypeFromURLEncoded()).
+				WithContentTypeFromURLEncoded(),
+		).
 		Build(t)
 
 	record := ZoneRecord{}
@@ -251,7 +262,8 @@ func TestClient_CreateZoneRecord_error_bad_request(t *testing.T) {
 			servermock.ResponseFromFixture("error_bad_request.json").
 				WithStatusCode(http.StatusBadRequest),
 			servermock.CheckHeader().
-				WithContentTypeFromURLEncoded()).
+				WithContentTypeFromURLEncoded(),
+		).
 		Build(t)
 
 	record := ZoneRecord{}
@@ -270,7 +282,8 @@ func TestClient_UpdateZoneRecord(t *testing.T) {
 				WithContentTypeFromURLEncoded(),
 			servermock.CheckForm().Strict().
 				With("config", `[{"zone_id":4,"spf_txt_domain_id":6,"records":null}]
-`)).
+`),
+		).
 		Build(t)
 
 	record := ZoneRecord{
@@ -288,7 +301,8 @@ func TestClient_UpdateZoneRecord_error(t *testing.T) {
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
 			servermock.CheckHeader().
-				WithContentTypeFromURLEncoded()).
+				WithContentTypeFromURLEncoded(),
+		).
 		Build(t)
 
 	record := ZoneRecord{

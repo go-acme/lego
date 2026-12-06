@@ -23,7 +23,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -130,8 +131,10 @@ func TestGetDNSRecordIdx(t *testing.T) {
 
 func TestClient_GetDNSRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /", servermock.ResponseFromFixture("get_dns_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("get_dns_records-request.json")).
+		Route("POST /",
+			servermock.ResponseFromFixture("get_dns_records.json"),
+			servermock.CheckRequestJSONBodyFromFixture("get_dns_records-request.json"),
+		).
 		Build(t)
 
 	expected := []DNSRecord{{

@@ -17,8 +17,10 @@ func mockContext(t *testing.T) context.Context {
 
 func TestClient_login(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /Session", servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`)).
+		Route("POST /Session",
+			servermock.ResponseFromFixture("login.json"),
+			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`),
+		).
 		Build(t)
 
 	sess, err := client.login(t.Context())
@@ -31,7 +33,8 @@ func TestClient_login(t *testing.T) {
 
 func TestClient_Logout(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With(authTokenHeader, "tok"),
 	).
 		Route("DELETE /Session", nil).
@@ -44,7 +47,8 @@ func TestClient_Logout(t *testing.T) {
 func TestClient_CreateAuthenticatedContext(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /Session", servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`)).
+			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`),
+		).
 		Build(t)
 
 	ctx, err := client.CreateAuthenticatedContext(t.Context())

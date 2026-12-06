@@ -11,21 +11,26 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient("user")
-	client.BaseURL, _ = url.Parse(server.URL)
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient("user")
+			client.BaseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
 
-	client.maxElapsedTime = 1 * time.Second
+			client.maxElapsedTime = 1 * time.Second
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_GetDNSSettings(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("POST /KasApi.php", servermock.ResponseFromFixture("get_dns_settings.xml"),
+	client := mockBuilder().
+		Route("POST /KasApi.php",
+			servermock.ResponseFromFixture("get_dns_settings.xml"),
 			servermock.CheckRequestBodyFromFixture("get_dns_settings-request.xml").
-				IgnoreWhitespace()).
+				IgnoreWhitespace(),
+		).
 		Build(t)
 
 	records, err := client.GetDNSSettings(mockContext(t), "example.com", "")
@@ -101,7 +106,7 @@ func TestClient_GetDNSSettings(t *testing.T) {
 }
 
 func TestClient_GetDNSSettings_error_flood_protection(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /KasApi.php",
 			servermock.ResponseFromFixture("flood_protection.xml"),
 		).
@@ -116,10 +121,12 @@ func TestClient_GetDNSSettings_error_flood_protection(t *testing.T) {
 }
 
 func TestClient_AddDNSSettings(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("POST /KasApi.php", servermock.ResponseFromFixture("add_dns_settings.xml"),
+	client := mockBuilder().
+		Route("POST /KasApi.php",
+			servermock.ResponseFromFixture("add_dns_settings.xml"),
 			servermock.CheckRequestBodyFromFixture("add_dns_settings-request.xml").
-				IgnoreWhitespace()).
+				IgnoreWhitespace(),
+		).
 		Build(t)
 
 	record := DNSRequest{
@@ -136,10 +143,12 @@ func TestClient_AddDNSSettings(t *testing.T) {
 }
 
 func TestClient_DeleteDNSSettings(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
-		Route("POST /KasApi.php", servermock.ResponseFromFixture("delete_dns_settings.xml"),
+	client := mockBuilder().
+		Route("POST /KasApi.php",
+			servermock.ResponseFromFixture("delete_dns_settings.xml"),
 			servermock.CheckRequestBodyFromFixture("delete_dns_settings-request.xml").
-				IgnoreWhitespace()).
+				IgnoreWhitespace(),
+		).
 		Build(t)
 
 	r, err := client.DeleteDNSSettings(mockContext(t), "57347450")

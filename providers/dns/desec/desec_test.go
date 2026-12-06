@@ -136,7 +136,8 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 			return p, nil
 		},
-		servermock.CheckHeader().WithAuthorization("Token secret"),
+		servermock.CheckHeader().
+			WithAuthorization("Token secret"),
 	)
 }
 

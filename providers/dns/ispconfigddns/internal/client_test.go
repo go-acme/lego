@@ -9,19 +9,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client, err := NewClient(server.URL, "secret")
-	if err != nil {
-		return nil, err
-	}
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient(server.URL, "secret")
+			if err != nil {
+				return nil, err
+			}
 
-	client.HTTPClient = server.Client()
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_AddTXTRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /ddns/update.php",
 			servermock.Noop(),
 			servermock.CheckHeader().
@@ -40,7 +43,7 @@ func TestClient_AddTXTRecord(t *testing.T) {
 }
 
 func TestClient_AddTXTRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("POST /ddns/update.php",
 			servermock.RawStringResponse("Missing or invalid token.").
 				WithStatusCode(http.StatusUnauthorized),
@@ -52,7 +55,7 @@ func TestClient_AddTXTRecord_error(t *testing.T) {
 }
 
 func TestClient_DeleteTXTRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("DELETE /ddns/update.php",
 			servermock.Noop(),
 			servermock.CheckHeader().
@@ -71,7 +74,7 @@ func TestClient_DeleteTXTRecord(t *testing.T) {
 }
 
 func TestClient_DeleteTXTRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("DELETE /ddns/update.php",
 			servermock.RawStringResponse("Missing or invalid token.").
 				WithStatusCode(http.StatusUnauthorized),

@@ -9,23 +9,28 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient(server.URL, "user", "secret")
-	client.HTTPClient = server.Client()
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client := NewClient(server.URL, "user", "secret")
+			client.HTTPClient = server.Client()
 
-	return client, nil
+			return client, nil
+		})
 }
 
 func TestClient_LookupParentZoneID(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient).
+	client := mockBuilder().
 		Route("GET /Services/REST/v1/getEntityByName",
 			servermock.SubRoutesQuery("name").
-				Route("com", servermock.JSONEncode(EntityResponse{
-					ID:         2,
-					Name:       "com",
-					Type:       ZoneType,
-					Properties: "test",
-				})).
+				Route("com",
+					servermock.JSONEncode(EntityResponse{
+						ID:         2,
+						Name:       "com",
+						Type:       ZoneType,
+						Properties: "test",
+					}),
+				).
 				WithFallback(servermock.RawStringResponse(`{}`)),
 		).
 		Build(t)

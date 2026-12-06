@@ -32,7 +32,8 @@ func TestClient_AddRecords(t *testing.T) {
 			servermock.ResponseFromFixture("add_record.json"),
 			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
 			servermock.CheckHeader().
-				With("X-Domainrobot-Context", "123")).
+				With("X-Domainrobot-Context", "123"),
+		).
 		Build(t)
 
 	records := []*ResourceRecord{{
@@ -95,7 +96,8 @@ func TestClient_AddRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zone/example.com/_stream",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	records := []*ResourceRecord{{
@@ -115,7 +117,8 @@ func TestClient_RemoveRecords(t *testing.T) {
 			servermock.ResponseFromFixture("remove_record.json"),
 			servermock.CheckRequestJSONBodyFromFixture("remove_record-request.json"),
 			servermock.CheckHeader().
-				With("X-Domainrobot-Context", "123")).
+				With("X-Domainrobot-Context", "123"),
+		).
 		Build(t)
 
 	records := []*ResourceRecord{{

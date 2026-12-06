@@ -32,7 +32,8 @@ func TestClient_ListPurchases(t *testing.T) {
 				Strict().
 				With("search", "example.com").
 				With("page", "1").
-				With("per_page", "50")).
+				With("per_page", "50"),
+		).
 		Build(t)
 
 	purchases, err := client.ListPurchases(t.Context(), "example.com")
@@ -48,7 +49,8 @@ func TestClient_ListPurchases_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /purchases",
 			servermock.ResponseFromFixture("error_400.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.ListPurchases(t.Context(), "example.com")
@@ -58,7 +60,8 @@ func TestClient_ListPurchases_error(t *testing.T) {
 func TestClient_GetDomain(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/456",
-			servermock.ResponseFromFixture("domain.json")).
+			servermock.ResponseFromFixture("domain.json"),
+		).
 		Build(t)
 
 	domain, err := client.GetDomain(t.Context(), 456)
@@ -74,7 +77,8 @@ func TestClient_CreateRecord(t *testing.T) {
 		Route("POST /domains/456/dns/records",
 			servermock.ResponseFromFixture("record-create.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromFixture("record-create-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("record-create-request.json"),
+		).
 		Build(t)
 
 	record, err := client.CreateRecord(t.Context(), 456, Record{
@@ -91,7 +95,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/456/dns/records/abc789",
 			servermock.Noop().
-				WithStatusCode(http.StatusNoContent)).
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 456, "abc789")
@@ -102,7 +107,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /domains/456/dns/records/abc789",
 			servermock.ResponseFromFixture("error_401.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 456, "abc789")

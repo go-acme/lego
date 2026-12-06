@@ -20,7 +20,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -70,7 +71,10 @@ func TestGetRootDomain(t *testing.T) {
 			t.Parallel()
 
 			client := mockBuilder().
-				Route(test.pattern, servermock.ResponseFromFixture(test.file).WithStatusCode(test.status)).
+				Route(test.pattern,
+					servermock.ResponseFromFixture(test.file).
+						WithStatusCode(test.status),
+				).
 				Build(t)
 
 			domain, err := client.GetRootDomain(t.Context(), "test.lego.freeddns.org")
@@ -160,9 +164,12 @@ func TestGetRecords(t *testing.T) {
 			t.Parallel()
 
 			client := mockBuilder().
-				Route(test.pattern, servermock.ResponseFromFixture(test.file).WithStatusCode(test.status),
+				Route(test.pattern,
+					servermock.ResponseFromFixture(test.file).
+						WithStatusCode(test.status),
 					servermock.CheckQueryParameter().Strict().
-						With("recordType", "TXT")).
+						With("recordType", "TXT"),
+				).
 				Build(t)
 
 			records, err := client.GetRecords(t.Context(), "_acme-challenge.lego.freeddns.org", "TXT")
@@ -214,8 +221,11 @@ func TestAddNewRecord(t *testing.T) {
 			t.Parallel()
 
 			client := mockBuilder().
-				Route(test.pattern, servermock.ResponseFromFixture(test.file).WithStatusCode(test.status),
-					servermock.CheckRequestJSONBodyFromFixture("add_new_record-request.json")).
+				Route(test.pattern,
+					servermock.ResponseFromFixture(test.file).
+						WithStatusCode(test.status),
+					servermock.CheckRequestJSONBodyFromFixture("add_new_record-request.json"),
+				).
 				Build(t)
 
 			record := DNSRecord{
@@ -274,7 +284,10 @@ func TestDeleteRecord(t *testing.T) {
 			t.Parallel()
 
 			client := mockBuilder().
-				Route(test.pattern, servermock.ResponseFromFixture(test.file).WithStatusCode(test.status)).
+				Route(test.pattern,
+					servermock.ResponseFromFixture(test.file).
+						WithStatusCode(test.status),
+				).
 				Build(t)
 
 			err := client.DeleteRecord(t.Context(), 9007481, 6041418)

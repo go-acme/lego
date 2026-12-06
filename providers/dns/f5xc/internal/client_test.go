@@ -143,7 +143,8 @@ func TestClient_GetRRSet_error(t *testing.T) {
 func TestClient_DeleteRRSet(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/config/dns/namespaces/system/dns_zones/example.com/rrsets/groupA/www/TXT",
-			servermock.ResponseFromFixture("get.json")).
+			servermock.ResponseFromFixture("get.json"),
+		).
 		Build(t)
 
 	result, err := client.DeleteRRSet(t.Context(), "example.com", "groupA", "www", "TXT")

@@ -38,7 +38,8 @@ func TestClient_CreateDNSRecord(t *testing.T) {
 			servermock.ResponseFromFixture("create_record.json"),
 			servermock.CheckHeader().
 				WithContentType("application/json"),
-			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("create_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -67,7 +68,8 @@ func TestClient_CreateDNSRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/023e105f4ecef8ad9ca31a8372d0c353/dns_records",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	record := Record{
@@ -84,7 +86,8 @@ func TestClient_CreateDNSRecord_error(t *testing.T) {
 func TestClient_DeleteDNSRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /zones/023e105f4ecef8ad9ca31a8372d0c353/dns_records/xxx",
-			servermock.ResponseFromFixture("delete_record.json")).
+			servermock.ResponseFromFixture("delete_record.json"),
+		).
 		Build(t)
 
 	err := client.DeleteDNSRecord(t.Context(), "023e105f4ecef8ad9ca31a8372d0c353", "xxx")
@@ -95,7 +98,8 @@ func TestClient_DeleteDNSRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /zones/023e105f4ecef8ad9ca31a8372d0c353/dns_records/xxx",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	err := client.DeleteDNSRecord(t.Context(), "023e105f4ecef8ad9ca31a8372d0c353", "xxx")
@@ -108,7 +112,8 @@ func TestClient_ZonesByName(t *testing.T) {
 			servermock.ResponseFromFixture("zones.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com").
-				With("per_page", "50")).
+				With("per_page", "50"),
+		).
 		Build(t)
 
 	zones, err := client.ZonesByName(t.Context(), "example.com")
@@ -167,7 +172,8 @@ func TestClient_ZonesByName_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /zones",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	_, err := client.ZonesByName(t.Context(), "example.com")

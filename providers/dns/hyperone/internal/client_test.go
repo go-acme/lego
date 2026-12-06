@@ -32,7 +32,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Bearer"),
 	)
 }
@@ -40,7 +41,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_FindRecordset(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/loc123/project/proj123/zone/zone321/recordset",
-			servermock.ResponseFromFixture("recordset.json")).
+			servermock.ResponseFromFixture("recordset.json"),
+		).
 		Build(t)
 
 	recordset, err := client.FindRecordset(t.Context(), "zone321", "SOA", "example.com.")
@@ -67,7 +69,8 @@ func TestClient_CreateRecordset(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns/loc123/project/proj123/zone/zone123/recordset",
 			servermock.ResponseFromFixture("createRecordset.json"),
-			servermock.CheckRequestJSONBodyFromStruct(expectedReqBody)).
+			servermock.CheckRequestJSONBodyFromStruct(expectedReqBody),
+		).
 		Build(t)
 
 	rs, err := client.CreateRecordset(t.Context(), "zone123", "TXT", "test.example.com.", "value", 3600)
@@ -89,7 +92,8 @@ func TestClient_DeleteRecordset(t *testing.T) {
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/loc123/project/proj123/zone/321/recordset/322/record",
-			servermock.ResponseFromFixture("record.json")).
+			servermock.ResponseFromFixture("record.json"),
+		).
 		Build(t)
 
 	records, err := client.GetRecords(t.Context(), "321", "322")
@@ -114,7 +118,8 @@ func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns/loc123/project/proj123/zone/z123/recordset/rs325/record",
 			servermock.ResponseFromFixture("createRecord.json"),
-			servermock.CheckRequestJSONBodyFromStruct(expectedReqBody)).
+			servermock.CheckRequestJSONBodyFromStruct(expectedReqBody),
+		).
 		Build(t)
 
 	rs, err := client.CreateRecord(t.Context(), "z123", "rs325", "value")
@@ -127,7 +132,8 @@ func TestClient_CreateRecord(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /dns/loc123/project/proj123/zone/321/recordset/322/record/323",
-			servermock.ResponseFromFixture("createRecord.json")).
+			servermock.ResponseFromFixture("createRecord.json"),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "321", "322", "323")
@@ -137,7 +143,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 func TestClient_FindZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/loc123/project/proj123/zone",
-			servermock.ResponseFromFixture("zones.json")).
+			servermock.ResponseFromFixture("zones.json"),
+		).
 		Build(t)
 
 	zone, err := client.FindZone(t.Context(), "example.com")
@@ -157,7 +164,8 @@ func TestClient_FindZone(t *testing.T) {
 func TestClient_GetZones(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/loc123/project/proj123/zone",
-			servermock.ResponseFromFixture("zones.json")).
+			servermock.ResponseFromFixture("zones.json"),
+		).
 		Build(t)
 
 	zones, err := client.GetZones(t.Context())

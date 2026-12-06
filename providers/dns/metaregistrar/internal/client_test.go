@@ -24,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With(tokenHeader, "secret"),
 	)
 }
@@ -33,7 +34,8 @@ func TestClient_UpdateDNSZone(t *testing.T) {
 	client := mockBuilder().
 		Route("PATCH /dnszone/example.com",
 			servermock.ResponseFromFixture("update-dns-zone.json"),
-			servermock.CheckRequestJSONBody(`{"add":[{"name":"@","type":"TXT","ttl":60,"content":"value"}]}`)).
+			servermock.CheckRequestJSONBody(`{"add":[{"name":"@","type":"TXT","ttl":60,"content":"value"}]}`),
+		).
 		Build(t)
 
 	updateRequest := DNSZoneUpdateRequest{
@@ -80,7 +82,8 @@ func TestClient_UpdateDNSZone_error(t *testing.T) {
 			client := mockBuilder().
 				Route("PATCH /dnszone/example.com",
 					servermock.ResponseFromFixture(test.filename).
-						WithStatusCode(http.StatusUnprocessableEntity)).
+						WithStatusCode(http.StatusUnprocessableEntity),
+				).
 				Build(t)
 
 			updateRequest := DNSZoneUpdateRequest{

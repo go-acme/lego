@@ -34,7 +34,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_ListDomains(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domain/",
-			servermock.ResponseFromFixture("domains.json")).
+			servermock.ResponseFromFixture("domains.json"),
+		).
 		Build(t)
 
 	result, err := client.ListDomains(t.Context())
@@ -54,8 +55,10 @@ func TestClient_AddRecord(t *testing.T) {
 
 	client := mockBuilder().
 		Route("POST /record/",
-			servermock.Noop().WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBodyFromFixture("record_add-request.json")).
+			servermock.Noop().
+				WithStatusCode(http.StatusCreated),
+			servermock.CheckRequestJSONBodyFromFixture("record_add-request.json"),
+		).
 		Build(t)
 
 	record := RecordRequest{
@@ -73,8 +76,7 @@ func TestClient_AddRecord(t *testing.T) {
 
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /record/789/",
-			servermock.Noop()).
+		Route("DELETE /record/789/", servermock.Noop()).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), 789)

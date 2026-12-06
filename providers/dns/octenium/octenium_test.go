@@ -157,7 +157,8 @@ func TestDNSProvider_Present(t *testing.T) {
 		Route("GET /domains",
 			servermock.ResponseFromFixture("list_domains.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("domain-name", "example.com")).
+				With("domain-name", "example.com"),
+		).
 		Route("POST /domains/dns-records/add",
 			servermock.ResponseFromFixture("add_dns_record.json"),
 			servermock.CheckHeader().
@@ -167,7 +168,8 @@ func TestDNSProvider_Present(t *testing.T) {
 				With("name", "_acme-challenge.example.com.").
 				With("ttl", "120").
 				With("type", "TXT").
-				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY")).
+				With("value", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -184,14 +186,16 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 				WithContentType("application/x-www-form-urlencoded"),
 			servermock.CheckForm().Strict().
 				With("order-id", "2976").
-				With("types[]", "TXT")).
+				With("types[]", "TXT"),
+		).
 		Route("POST /domains/dns-records/delete",
 			servermock.ResponseFromFixture("delete_dns_record.json"),
 			servermock.CheckHeader().
 				WithContentType("application/x-www-form-urlencoded"),
 			servermock.CheckForm().Strict().
 				With("order-id", "2976").
-				With("line", "123")).
+				With("line", "123"),
+		).
 		Build(t)
 
 	provider.domainIDs["abc"] = "2976"

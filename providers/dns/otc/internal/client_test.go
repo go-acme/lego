@@ -20,7 +20,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders(),
+		servermock.CheckHeader().
+			WithJSONHeaders(),
 	)
 }
 
@@ -29,7 +30,8 @@ func TestClient_GetZoneID(t *testing.T) {
 		Route("GET /zones",
 			servermock.ResponseFromFixture("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Build(t)
 
 	zoneID, err := client.GetZoneID(t.Context(), "example.com.", false)
@@ -44,7 +46,8 @@ func TestClient_GetZoneID_private(t *testing.T) {
 			servermock.ResponseFromFixture("zones_GET.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("name", "example.com.").
-				With("type", "private")).
+				With("type", "private"),
+		).
 		Build(t)
 
 	zoneID, err := client.GetZoneID(t.Context(), "example.com.", true)
@@ -58,7 +61,8 @@ func TestClient_GetZoneID_error(t *testing.T) {
 		Route("GET /zones",
 			servermock.ResponseFromFixture("zones_GET_empty.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Build(t)
 
 	_, err := client.GetZoneID(t.Context(), "example.com.", false)
@@ -99,7 +103,8 @@ func TestClient_CreateRecordSet(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /zones/123123/recordsets",
 			servermock.ResponseFromFixture("zones-recordsets_POST.json"),
-			servermock.CheckRequestJSONBodyFromFixture("zones-recordsets_POST-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("zones-recordsets_POST-request.json"),
+		).
 		Build(t)
 
 	rs := RecordSets{
@@ -116,7 +121,8 @@ func TestClient_CreateRecordSet(t *testing.T) {
 func TestClient_DeleteRecordSet(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /zones/123123/recordsets/321321",
-			servermock.ResponseFromFixture("zones-recordsets_DELETE.json")).
+			servermock.ResponseFromFixture("zones-recordsets_DELETE.json"),
+		).
 		Build(t)
 
 	err := client.DeleteRecordSet(t.Context(), "123123", "321321")

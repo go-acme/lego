@@ -148,7 +148,8 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.ResponseFromInternal("create_record.json"),
 			servermock.CheckHeader().
 				WithContentType("application/json; charset=utf-8"),
-			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json")).
+			servermock.CheckRequestJSONBodyFromInternal("create_record-request.json"),
+		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
@@ -158,9 +159,11 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /api/clouddns/v1/zone.json/example.com",
-			servermock.ResponseFromInternal("get_zone.json")).
+			servermock.ResponseFromInternal("get_zone.json"),
+		).
 		Route("DELETE /api/clouddns/v1/zone.json/example.com/records/12345678-1234-1234-1234-123456789abc",
-			servermock.Noop()).
+			servermock.Noop(),
+		).
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")

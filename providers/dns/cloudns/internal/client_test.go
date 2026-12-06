@@ -12,18 +12,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupClient(subAuthID string) func(server *httptest.Server) (*Client, error) {
-	return func(server *httptest.Server) (*Client, error) {
-		client, err := NewClient("myAuthID", subAuthID, "myAuthPassword")
-		if err != nil {
-			return nil, err
-		}
+func mockBuilder(subAuthID string) *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*Client, error) {
+			client, err := NewClient("myAuthID", subAuthID, "myAuthPassword")
+			if err != nil {
+				return nil, err
+			}
 
-		client.BaseURL, _ = url.Parse(server.URL)
-		client.HTTPClient = server.Client()
+			client.BaseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
 
-		return client, nil
-	}
+			return client, nil
+		})
 }
 
 func TestNewClient(t *testing.T) {
@@ -106,7 +107,7 @@ func TestClient_GetZone(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient("")).
+			client := mockBuilder("").
 				Route("GET /get-zone-info.json",
 					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
@@ -186,7 +187,7 @@ func TestClient_ListRecord(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient("")).
+			client := mockBuilder("").
 				Route("GET /records.json",
 					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
@@ -339,7 +340,7 @@ func TestClient_AddRecord(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient(test.subAuthID)).
+			client := mockBuilder(test.subAuthID).
 				Route("POST /add-record.json",
 					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
@@ -427,7 +428,7 @@ func TestClient_RemoveRecord(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient("")).
+			client := mockBuilder("").
 				Route("POST /delete-record.json",
 					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().
@@ -491,7 +492,7 @@ func TestClient_GetSyncProgress(t *testing.T) {
 
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
-			client := servermock.NewBuilder[*Client](setupClient("")).
+			client := mockBuilder("").
 				Route("GET /update-status.json",
 					mockServerResponse(test.apiResponse),
 					servermock.CheckQueryParameter().Strict().

@@ -27,7 +27,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithBasicAuth("l.u", "p").
 			WithRegexp(headerTOTPToken, `\d{6}`),
 	)
@@ -36,7 +37,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_GetZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /anycast/nicmanager-anycastdns4.net",
-			servermock.ResponseFromFixture("zone.json")).
+			servermock.ResponseFromFixture("zone.json"),
+		).
 		Build(t)
 
 	zone, err := client.GetZone(t.Context(), "nicmanager-anycastdns4.net")
@@ -63,7 +65,8 @@ func TestClient_GetZone_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /anycast/foo",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	_, err := client.GetZone(t.Context(), "foo")
@@ -74,7 +77,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /anycast/zonedomain.tld/records",
 			servermock.Noop().
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Build(t)
 
 	record := RecordCreateUpdate{
@@ -92,7 +96,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /anycast/zonedomain.tld/records",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	record := RecordCreateUpdate{
@@ -110,7 +115,8 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /anycast/zonedomain.tld/records/6",
 			servermock.Noop().
-				WithStatusCode(http.StatusAccepted)).
+				WithStatusCode(http.StatusAccepted),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "zonedomain.tld", 6)
@@ -121,7 +127,8 @@ func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /anycast/zonedomain.tld/records/6",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusNotFound)).
+				WithStatusCode(http.StatusNotFound),
+		).
 		Build(t)
 
 	err := client.DeleteRecord(t.Context(), "zonedomain.tld", 6)

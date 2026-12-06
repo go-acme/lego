@@ -9,6 +9,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func mockBuilder() *servermock.Builder[*Client] {
+	return servermock.NewBuilder(
+		setupClient,
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithAuthorization("Njalla secret"),
+	)
+}
+
 func setupClient(server *httptest.Server) (*Client, error) {
 	client := NewClient("secret")
 	client.apiEndpoint = server.URL
@@ -18,13 +27,11 @@ func setupClient(server *httptest.Server) (*Client, error) {
 }
 
 func TestClient_AddRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			WithAuthorization("Njalla secret"),
-	).
+	client := mockBuilder().
 		Route("POST /",
 			servermock.ResponseFromFixture("add_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{
@@ -51,10 +58,13 @@ func TestClient_AddRecord(t *testing.T) {
 
 func TestClient_AddRecord_error(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Njalla invalid"),
 	).
-		Route("POST /", servermock.ResponseFromFixture("auth_error.json")).
+		Route("POST /",
+			servermock.ResponseFromFixture("auth_error.json"),
+		).
 		Build(t)
 
 	client.token = "invalid"
@@ -74,13 +84,11 @@ func TestClient_AddRecord_error(t *testing.T) {
 }
 
 func TestClient_ListRecords(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			WithAuthorization("Njalla secret"),
-	).
+	client := mockBuilder().
 		Route("POST /",
 			servermock.ResponseFromFixture("list_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("list_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("list_records-request.json"),
+		).
 		Build(t)
 
 	records, err := client.ListRecords(t.Context(), "example.com")
@@ -110,10 +118,13 @@ func TestClient_ListRecords(t *testing.T) {
 
 func TestClient_ListRecords_error(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			WithAuthorization("Njalla invalid"),
 	).
-		Route("POST /", servermock.ResponseFromFixture("auth_error.json")).
+		Route("POST /",
+			servermock.ResponseFromFixture("auth_error.json"),
+		).
 		Build(t)
 
 	client.token = "invalid"
@@ -125,13 +136,11 @@ func TestClient_ListRecords_error(t *testing.T) {
 }
 
 func TestClient_RemoveRecord(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			WithAuthorization("Njalla secret"),
-	).
+	client := mockBuilder().
 		Route("POST /",
 			servermock.RawStringResponse(`{"jsonrpc":"2.0"}`),
-			servermock.CheckRequestJSONBodyFromFixture("remove_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("remove_record-request.json"),
+		).
 		Build(t)
 
 	err := client.RemoveRecord(t.Context(), "123", "example.com")
@@ -139,11 +148,10 @@ func TestClient_RemoveRecord(t *testing.T) {
 }
 
 func TestClient_RemoveRecord_error(t *testing.T) {
-	client := servermock.NewBuilder[*Client](setupClient,
-		servermock.CheckHeader().WithJSONHeaders().
-			WithAuthorization("Njalla secret"),
-	).
-		Route("POST /", servermock.ResponseFromFixture("remove_record_error_missing_domain.json")).
+	client := mockBuilder().
+		Route("POST /",
+			servermock.ResponseFromFixture("remove_record_error_missing_domain.json"),
+		).
 		Build(t)
 
 	err := client.RemoveRecord(t.Context(), "123", "example.com")

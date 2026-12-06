@@ -39,7 +39,8 @@ func TestClient_Login(t *testing.T) {
 
 				servermock.ResponseFromFixture("login.json").ServeHTTP(rw, req)
 			}),
-			servermock.CheckRequestJSONBodyFromFixture("login-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("login-request.json"),
+		).
 		Build(t)
 
 	auth, err := client.Login(t.Context())
@@ -61,7 +62,8 @@ func TestClient_Login_error(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /api/v1/auth/login",
 			servermock.ResponseFromFixture("error.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.Login(t.Context())
@@ -71,7 +73,8 @@ func TestClient_Login_error(t *testing.T) {
 func TestClient_Me(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/v1/auth/me",
-			servermock.ResponseFromFixture("me.json")).
+			servermock.ResponseFromFixture("me.json"),
+		).
 		Build(t)
 
 	info, err := client.Me(t.Context())
@@ -94,7 +97,8 @@ func TestClient_GetDNSZones(t *testing.T) {
 		Route("GET /api/v1/dns/",
 			servermock.ResponseFromFixture("zones.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("name", "example.com.")).
+				With("name", "example.com."),
+		).
 		Build(t)
 
 	zones, err := client.GetDNSZones(t.Context(), "example.com.")
@@ -122,7 +126,8 @@ func TestClient_CreateDNSRecord(t *testing.T) {
 			servermock.CheckQueryParameter().Strict().
 				With("zone", "example.com.").
 				With("uid", "123").
-				With("hostname", "_acme-challenge")).
+				With("hostname", "_acme-challenge"),
+		).
 		Build(t)
 
 	record := Record{
@@ -145,7 +150,8 @@ func TestClient_DeleteDNSRecord(t *testing.T) {
 				With("zone", "example.com.").
 				With("uid", "123").
 				With("type", "TXT").
-				With("hostname", "_acme-challenge")).
+				With("hostname", "_acme-challenge"),
+		).
 		Build(t)
 
 	record := Record{

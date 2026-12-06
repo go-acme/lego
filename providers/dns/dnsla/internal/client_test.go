@@ -35,7 +35,8 @@ func TestClient_ListDomains(t *testing.T) {
 			servermock.ResponseFromFixture("domains.json"),
 			servermock.CheckQueryParameter().
 				With("pageIndex", "1").
-				With("pageSize", "10")).
+				With("pageSize", "10"),
+		).
 		Build(t)
 
 	pager := Pager{
@@ -71,7 +72,8 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /api/record",
 			servermock.ResponseFromFixture("add_record.json"),
-			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
+		).
 		Build(t)
 
 	record := Record{

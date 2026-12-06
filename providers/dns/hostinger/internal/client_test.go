@@ -24,7 +24,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			return client, nil
 		},
-		servermock.CheckHeader().WithJSONHeaders().
+		servermock.CheckHeader().
+			WithJSONHeaders().
 			With("Authorization", "Bearer secret"),
 	)
 }
@@ -32,7 +33,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_GetDNSRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/dns/v1/zones/example.com",
-			servermock.ResponseFromFixture("get_dns_records.json")).
+			servermock.ResponseFromFixture("get_dns_records.json"),
+		).
 		Build(t)
 
 	records, err := client.GetDNSRecords(t.Context(), "example.com")
@@ -64,7 +66,8 @@ func TestClient_GetDNSRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("error_401.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	_, err := client.GetDNSRecords(t.Context(), "example.com")
@@ -76,7 +79,8 @@ func TestClient_UpdateDNSRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("update_dns_records.json"),
-			servermock.CheckRequestJSONBodyFromFixture("update_dns_records-request.json")).
+			servermock.CheckRequestJSONBodyFromFixture("update_dns_records-request.json"),
+		).
 		Build(t)
 
 	zone := ZoneRequest{
@@ -101,7 +105,8 @@ func TestClient_UpdateDNSRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("error_422.json").
-				WithStatusCode(http.StatusBadRequest)).
+				WithStatusCode(http.StatusBadRequest),
+		).
 		Build(t)
 
 	zone := ZoneRequest{
@@ -124,7 +129,8 @@ func TestClient_DeleteDNSRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("delete_dns_records.json"),
-			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`)).
+			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`),
+		).
 		Build(t)
 
 	filters := []Filter{{
@@ -140,7 +146,8 @@ func TestClient_DeleteDNSRecords_error(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /api/dns/v1/zones/example.com",
 			servermock.ResponseFromFixture("error_401.json").
-				WithStatusCode(http.StatusUnauthorized)).
+				WithStatusCode(http.StatusUnauthorized),
+		).
 		Build(t)
 
 	filters := []Filter{{

@@ -17,7 +17,7 @@
           "value": "1234"
         },
         "dom_domain": {
-          "value": "mydomain.com"
+          "value": "example.com"
         },
         "nameservers_using_default": {
           "value": "1"
@@ -31,7 +31,7 @@
               "value": "123456"
             },
             "name": {
-              "value": "*.mydomain.com"
+              "value": "*.example.com"
             },
             "type": {
               "value": "A"
@@ -54,7 +54,7 @@
               "value": "234567"
             },
             "name": {
-              "value": "mydomain.com"
+              "value": "example.com"
             },
             "type": {
               "value": "MX"

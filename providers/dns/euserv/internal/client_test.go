@@ -48,9 +48,9 @@ func TestClient_SetRecord(t *testing.T) {
 				With("subaction", "kc2_domain_dns_set").
 				With("dom_id", "a1").
 				With("dns_record_id", "b2").
-				With("subdomain", "foo").
+				With("subdomain", "_acme-challenge").
 				With("type", "TXT").
-				With("content", "txtTXTtxt").
+				With("content", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY").
 				With("ttl", "120").
 				With("lang_id", "2").
 				With("method", "json"),
@@ -60,9 +60,9 @@ func TestClient_SetRecord(t *testing.T) {
 	request := SetRecordRequest{
 		DomainID:  "a1",
 		ID:        "b2",
-		Subdomain: "foo",
+		Subdomain: "_acme-challenge",
 		Type:      "TXT",
-		Content:   "txtTXTtxt",
+		Content:   "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		TTL:       120,
 	}
 
@@ -79,7 +79,7 @@ func TestClient_GetRecords(t *testing.T) {
 				With("dns_records_load_keyword", "bar").
 				With("dns_records_load_only_for_dom_id", "a1").
 				With("dns_records_load_page", "6").
-				With("dns_records_load_subdomain", "foo").
+				With("dns_records_load_subdomain", "_acme-challenge").
 				With("dns_records_load_type", "TXT").
 				With("lang_id", "2").
 				With("method", "json"),
@@ -90,7 +90,7 @@ func TestClient_GetRecords(t *testing.T) {
 		Page:         "6",
 		OnlyForDomID: "a1",
 		Keyword:      "bar",
-		Subdomain:    "foo",
+		Subdomain:    "_acme-challenge",
 		Type:         "TXT",
 	}
 
@@ -99,13 +99,13 @@ func TestClient_GetRecords(t *testing.T) {
 
 	expected := []Domain{{
 		ID:                      APIValue{Value: "1234"},
-		Domain:                  APIValue{Value: "mydomain.com"},
+		Domain:                  APIValue{Value: "example.com"},
 		NameserversUsingDefault: APIValue{Value: "1"},
 		DNSRecordCount:          APIValue{Value: "2"},
 		DNSRecords: []DNSRecord{
 			{
 				ID:        APIValue{Value: "123456"},
-				Name:      APIValue{Value: "*.mydomain.com"},
+				Name:      APIValue{Value: "*.example.com"},
 				Type:      APIValue{Value: "A"},
 				Subdomain: APIValue{Value: "*"},
 				Content:   APIValue{Value: "XX.XX.XX.XX"},
@@ -114,7 +114,7 @@ func TestClient_GetRecords(t *testing.T) {
 			},
 			{
 				ID:        APIValue{Value: "234567"},
-				Name:      APIValue{Value: "mydomain.com"},
+				Name:      APIValue{Value: "example.com"},
 				Type:      APIValue{Value: "MX"},
 				Subdomain: APIValue{Value: ""},
 				Content:   APIValue{Value: "mx10.kundencontroller.de"},

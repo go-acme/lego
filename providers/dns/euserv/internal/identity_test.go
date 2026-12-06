@@ -34,7 +34,8 @@ func TestIdentifier_getSessionID(t *testing.T) {
 			servermock.ResponseFromFixture("session.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("lang_id", "2").
-				With("method", "json")).
+				With("method", "json"),
+		).
 		Build(t)
 
 	id, err := identifier.getSessionID(t.Context())
@@ -55,7 +56,8 @@ func TestIdentifier_login(t *testing.T) {
 				With("api_version", "2.14.2-0").
 				With("sess_id", "aae22b4573276b6c14e72da4c66f9546781201291131766515229").
 				With("lang_id", "2").
-				With("method", "json")).
+				With("method", "json"),
+		).
 		Build(t)
 
 	request := LoginRequest{
@@ -74,7 +76,8 @@ func TestIdentifier_login(t *testing.T) {
 func TestIdentifier_login_error(t *testing.T) {
 	identifier := servermock.NewBuilder[*Identifier](setupIdentifierClient).
 		Route("GET /",
-			servermock.ResponseFromFixture("error.json")).
+			servermock.ResponseFromFixture("error.json"),
+		).
 		Build(t)
 
 	request := LoginRequest{
@@ -96,7 +99,8 @@ func TestIdentifier_Logout(t *testing.T) {
 				With("action", "logout").
 				With("lang_id", "2").
 				With("sess_id", "aae22b4573276b6c14e72da4c66f9546781201291131766515229").
-				With("method", "json")).
+				With("method", "json"),
+		).
 		Build(t)
 
 	err := identifier.Logout(mockContext(t))

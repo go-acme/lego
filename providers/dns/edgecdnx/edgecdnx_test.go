@@ -179,9 +179,6 @@ func TestDNSProvider_Present_update(t *testing.T) {
 			servermock.ResponseFromInternal("update_dns_endpoint.json"),
 			servermock.CheckRequestJSONBodyFromInternal("update_dns_endpoint-request.json"),
 		).
-		Route("/",
-			servermock.DumpRequest(),
-		).
 		Build(t)
 
 	err := provider.Present(t.Context(), "example.com", "abc", "123d==")

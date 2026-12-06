@@ -171,7 +171,6 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("/", servermock.DumpRequest()).
 		Route("GET /dns/zones/z123/records",
 			servermock.ResponseFromInternal("records-exist.json"),
 			servermock.CheckQueryParameter().Strict().

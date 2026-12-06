@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
@@ -57,7 +58,8 @@ func NewDefaultConfig() *Config {
 
 // DNSProvider implements the challenge.Provider interface.
 type DNSProvider struct {
-	client ycdns.DnsZoneClient
+	lazyClient func() (ycdns.DnsZoneClient, error)
+
 	config *Config
 }
 
@@ -89,19 +91,26 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("yandexcloud: some credentials information are missing folder id")
 	}
 
-	creds, err := decodeCredentials(config.IamToken)
+	key, err := decodeKey(config.IamToken)
 	if err != nil {
 		return nil, fmt.Errorf("yandexcloud: iam token is malformed: %w", err)
 	}
 
-	sdk, err := ycsdk.Build(context.Background(), options.WithCredentials(creds))
-	if err != nil {
-		return nil, fmt.Errorf("yandexcloud: unable to build yandex cloud sdk: %w", err)
-	}
-
 	return &DNSProvider{
-		client: ycdns.NewDnsZoneClient(sdk),
 		config: config,
+		lazyClient: sync.OnceValues(func() (ycdns.DnsZoneClient, error) {
+			accountKey, errC := credentials.ServiceAccountKey(key)
+			if errC != nil {
+				return nil, errC
+			}
+
+			sdk, errC := ycsdk.Build(context.Background(), options.WithCredentials(accountKey))
+			if errC != nil {
+				return nil, errC
+			}
+
+			return ycdns.NewDnsZoneClient(sdk), nil
+		}),
 	}, nil
 }
 
@@ -114,7 +123,12 @@ func (d *DNSProvider) Present(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("yandexcloud: could not find zone for domain %q: %w", domain, err)
 	}
 
-	zone, err := d.findZone(ctx, authZone)
+	client, err := d.lazyClient()
+	if err != nil {
+		return fmt.Errorf("yandexcloud: unable to build sdk: %w", err)
+	}
+
+	zone, err := d.findZone(ctx, client, authZone)
 	if err != nil {
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
@@ -124,7 +138,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
 
-	err = d.upsertRecordSetData(ctx, zone.GetId(), subDomain, info.Value)
+	err = d.upsertRecordSetData(ctx, client, zone.GetId(), subDomain, info.Value)
 	if err != nil {
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
@@ -141,7 +155,12 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("yandexcloud: could not find zone for domain %q: %w", domain, err)
 	}
 
-	zone, err := d.findZone(ctx, authZone)
+	client, err := d.lazyClient()
+	if err != nil {
+		return fmt.Errorf("yandexcloud: unable to build sdk: %w", err)
+	}
+
+	zone, err := d.findZone(ctx, client, authZone)
 	if err != nil {
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
@@ -151,7 +170,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
 
-	err = d.removeRecordSetData(ctx, zone.GetId(), subDomain, info.Value)
+	err = d.removeRecordSetData(ctx, client, zone.GetId(), subDomain, info.Value)
 	if err != nil {
 		return fmt.Errorf("yandexcloud: %w", err)
 	}
@@ -165,14 +184,14 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
-func (d *DNSProvider) findZone(ctx context.Context, authZone string) (*ycdnsproto.DnsZone, error) {
+func (d *DNSProvider) findZone(ctx context.Context, client ycdns.DnsZoneClient, authZone string) (*ycdnsproto.DnsZone, error) {
 	list := &ycdnsproto.ListDnsZonesRequest{
 		FolderId: d.config.FolderID,
 		PageSize: 1000,
 	}
 
 	for {
-		response, err := d.client.List(ctx, list)
+		response, err := client.List(ctx, list)
 		if err != nil {
 			return nil, fmt.Errorf("list zones: %w", err)
 		}
@@ -193,14 +212,14 @@ func (d *DNSProvider) findZone(ctx context.Context, authZone string) (*ycdnsprot
 	return nil, fmt.Errorf("zone not found for %s", authZone)
 }
 
-func (d *DNSProvider) upsertRecordSetData(ctx context.Context, zoneID, name, value string) error {
+func (d *DNSProvider) upsertRecordSetData(ctx context.Context, client ycdns.DnsZoneClient, zoneID, name, value string) error {
 	get := &ycdnsproto.GetDnsZoneRecordSetRequest{
 		DnsZoneId: zoneID,
 		Name:      name,
 		Type:      "TXT",
 	}
 
-	exist, err := d.client.GetRecordSet(ctx, get)
+	exist, err := client.GetRecordSet(ctx, get)
 	if err != nil {
 		if !strings.Contains(err.Error(), "RecordSet not found") {
 			return err
@@ -233,19 +252,19 @@ func (d *DNSProvider) upsertRecordSetData(ctx context.Context, zoneID, name, val
 		Additions: []*ycdnsproto.RecordSet{record},
 	}
 
-	_, err = d.client.UpdateRecordSets(ctx, update)
+	_, err = client.UpdateRecordSets(ctx, update)
 
 	return err
 }
 
-func (d *DNSProvider) removeRecordSetData(ctx context.Context, zoneID, name, value string) error {
+func (d *DNSProvider) removeRecordSetData(ctx context.Context, client ycdns.DnsZoneClient, zoneID, name, value string) error {
 	get := &ycdnsproto.GetDnsZoneRecordSetRequest{
 		DnsZoneId: zoneID,
 		Name:      name,
 		Type:      "TXT",
 	}
 
-	previousRecord, err := d.client.GetRecordSet(ctx, get)
+	previousRecord, err := client.GetRecordSet(ctx, get)
 	if err != nil {
 		if strings.Contains(err.Error(), "RecordSet not found") {
 			// RecordSet is not present, nothing to do
@@ -281,13 +300,13 @@ func (d *DNSProvider) removeRecordSetData(ctx context.Context, zoneID, name, val
 		Additions: additions,
 	}
 
-	_, err = d.client.UpdateRecordSets(ctx, update)
+	_, err = client.UpdateRecordSets(ctx, update)
 
 	return err
 }
 
-// decodeCredentials converts base64 encoded json of iam token to struct.
-func decodeCredentials(accountB64 string) (credentials.Credentials, error) {
+// decodeKey converts base64 encoded json of iam token to struct.
+func decodeKey(accountB64 string) (*iamkey.Key, error) {
 	account, err := base64.StdEncoding.DecodeString(accountB64)
 	if err != nil {
 		return nil, err
@@ -300,7 +319,7 @@ func decodeCredentials(accountB64 string) (credentials.Credentials, error) {
 		return nil, err
 	}
 
-	return credentials.ServiceAccountKey(key)
+	return key, nil
 }
 
 func appendRecordSetData(record *ycdnsproto.RecordSet, value string) bool {

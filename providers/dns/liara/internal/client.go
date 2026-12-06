@@ -14,7 +14,7 @@ import (
 	"golang.org/x/oauth2"
 )
 
-const defaultBaseURL = "https://dns-service.iran.liara.ir"
+const defaultBaseURL = "https://dns-service.liara.ir"
 
 // Client a Liara DNS API client.
 type Client struct {
@@ -40,7 +40,7 @@ func NewClient(hc *http.Client, teamID string) *Client {
 }
 
 // GetRecords gets the records of a domain.
-// https://openapi.liara.ir/?urls.primaryName=DNS
+// https://developers.liara.ir/dns/dns-record/get-all-dns-record
 func (c *Client) GetRecords(ctx context.Context, domainName string) ([]Record, error) {
 	endpoint := c.baseURL.JoinPath("api", "v1", "zones", domainName, "dns-records")
 
@@ -76,6 +76,7 @@ func (c *Client) GetRecords(ctx context.Context, domainName string) ([]Record, e
 }
 
 // CreateRecord creates a record.
+// https://developers.liara.ir/dns/dns-record/create-dns-record
 func (c *Client) CreateRecord(ctx context.Context, domainName string, record Record) (*Record, error) {
 	endpoint := c.baseURL.JoinPath("api", "v1", "zones", domainName, "dns-records")
 
@@ -111,6 +112,7 @@ func (c *Client) CreateRecord(ctx context.Context, domainName string, record Rec
 }
 
 // GetRecord gets a specific record.
+// https://developers.liara.ir/dns/dns-record/get-dns-record
 func (c *Client) GetRecord(ctx context.Context, domainName, recordID string) (*Record, error) {
 	endpoint := c.baseURL.JoinPath("api", "v1", "zones", domainName, "dns-records", recordID)
 
@@ -146,6 +148,7 @@ func (c *Client) GetRecord(ctx context.Context, domainName, recordID string) (*R
 }
 
 // DeleteRecord deletes a record.
+// https://developers.liara.ir/dns/dns-record/delete-dns-record
 func (c *Client) DeleteRecord(ctx context.Context, domainName, recordID string) error {
 	endpoint := c.baseURL.JoinPath("api", "v1", "zones", domainName, "dns-records", recordID)
 

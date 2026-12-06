@@ -20,4 +20,4 @@ lego run --dns liara -d '*.example.com' -d example.com
     LIARA_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://openapi.liara.ir/?urls.primaryName=DNS"
+  API = "https://developers.liara.ir/pages/dns"

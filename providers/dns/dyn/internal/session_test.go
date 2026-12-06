@@ -19,7 +19,7 @@ func TestClient_login(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /Session",
 			servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`),
+			servermock.CheckRequestJSONBodyFromFixture("login-request.json"),
 		).
 		Build(t)
 
@@ -46,8 +46,9 @@ func TestClient_Logout(t *testing.T) {
 
 func TestClient_CreateAuthenticatedContext(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /Session", servermock.ResponseFromFixture("login.json"),
-			servermock.CheckRequestJSONBody(`{"customer_name":"bob","user_name":"user","password":"secret"}`),
+		Route("POST /Session",
+			servermock.ResponseFromFixture("login.json"),
+			servermock.CheckRequestJSONBodyFromFixture("login-request.json"),
 		).
 		Build(t)
 

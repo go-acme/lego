@@ -33,8 +33,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /directory/v1/org/123456/domains/example.com/dns",
-			servermock.ResponseFromFixture("add-record.json"),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge","text":"txtxtxt","ttl":60,"type":"TXT"}`),
+			servermock.ResponseFromFixture("add_record.json"),
+			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
 		).
 		Build(t)
 
@@ -83,7 +83,7 @@ func TestClient_AddRecord_error(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /directory/v1/org/123456/domains/example.com/dns/789456",
-			servermock.ResponseFromFixture("delete-record.json"),
+			servermock.ResponseFromFixture("delete_record.json"),
 		).
 		Build(t)
 

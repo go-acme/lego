@@ -1,0 +1,6 @@
+{
+  "name": "_acme-challenge",
+  "text": "txtxtxt",
+  "ttl": 60,
+  "type": "TXT"
+}

@@ -1,0 +1,11 @@
+{
+  "domains": [
+    {
+      "dname": "example.com"
+    }
+  ],
+  "subdomain": "_acme-challenge",
+  "content": "txttxttxt",
+  "record_type": "TXT",
+  "output_content_type": "plain"
+}

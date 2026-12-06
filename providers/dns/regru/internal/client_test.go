@@ -28,7 +28,7 @@ func TestRemoveRecord(t *testing.T) {
 		Route("POST /zone/remove_record",
 			servermock.ResponseFromFixture("remove_record.json"),
 			servermock.CheckForm().Strict().
-				With("input_data", `{"domains":[{"dname":"example.com"}],"subdomain":"_acme-challenge","content":"txttxttxt","record_type":"TXT","output_content_type":"plain"}`).
+				WithJSONFixture("input_data", "remove_record-request.json").
 				With("username", "user").
 				With("password", "secret").
 				With("input_format", "json"),
@@ -79,7 +79,7 @@ func TestAddTXTRecord(t *testing.T) {
 		Route("POST /zone/add_txt",
 			servermock.ResponseFromFixture("add_txt_record.json"),
 			servermock.CheckForm().Strict().
-				With("input_data", `{"domains":[{"dname":"example.com"}],"subdomain":"_acme-challenge","text":"txttxttxt","output_content_type":"plain"}`).
+				WithJSONFixture("input_data", "add_txt_record-request.json").
 				With("username", "user").
 				With("password", "secret").
 				With("input_format", "json"),

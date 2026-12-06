@@ -9,18 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Link represents a middleware interface, enabling middleware chaining.
-type Link interface {
-	Bind(next http.Handler) http.Handler
-}
-
-// LinkFunc defines a function type [Link].
-type LinkFunc func(next http.Handler) http.Handler
-
-func (f LinkFunc) Bind(next http.Handler) http.Handler {
-	return f(next)
-}
-
 // ClientBuilder defines a function type for creating a client of type T based on a httptest.Server instance.
 type ClientBuilder[T any] func(server *httptest.Server) (T, error)
 

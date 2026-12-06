@@ -15,9 +15,10 @@ import (
 // QueryParameterLink validates query parameters in HTTP requests.
 // The strict flag enforces exact matches with specified query parameters.
 type QueryParameterLink struct {
-	values     map[string]string
-	regexes    map[string]*regexp.Regexp
-	filenames  map[string]string
+	values    map[string]string
+	regexes   map[string]*regexp.Regexp
+	filenames map[string]string
+
 	strict     bool
 	statusCode int
 }

@@ -126,7 +126,6 @@ func TestDNSProvider_Present(t *testing.T) {
 		name        string
 		mock        *servermock.Builder[*DNSProvider]
 		domain      string
-		token       string
 		keyAuth     string
 		expectError bool
 	}{
@@ -138,7 +137,6 @@ func TestDNSProvider_Present(t *testing.T) {
 					servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
 				),
 			domain:      "example.com",
-			keyAuth:     "szDTG4zmM0GsKG91QAGO2M4UYOJMwU8oFpWOP7eTjCw",
 			expectError: false,
 		},
 		{
@@ -148,7 +146,6 @@ func TestDNSProvider_Present(t *testing.T) {
 					servermock.ResponseFromFixture("error.json"),
 				),
 			domain:      "example.com",
-			keyAuth:     "szDTG4zmM0GsKG91QAGO2M4UYOJMwU8oFpWOP7eTjCw",
 			expectError: true,
 		},
 	}
@@ -156,7 +153,7 @@ func TestDNSProvider_Present(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			provider := test.mock.Build(t)
 
-			err := provider.Present(t.Context(), test.domain, test.token, test.keyAuth)
+			err := provider.Present(t.Context(), test.domain, "abc", "123d==")
 			if test.expectError {
 				require.Error(t, err)
 			} else {
@@ -171,8 +168,6 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		name        string
 		mock        *servermock.Builder[*DNSProvider]
 		domain      string
-		token       string
-		keyAuth     string
 		expectError bool
 	}{
 		{
@@ -182,7 +177,6 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 					servermock.Noop().WithStatusCode(http.StatusNoContent),
 				),
 			domain:      "example.com",
-			keyAuth:     "szDTG4zmM0GsKG91QAGO2M4UYOJMwU8oFpWOP7eTjCw",
 			expectError: false,
 		},
 		{
@@ -192,7 +186,6 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 					servermock.ResponseFromFixture("error.json"),
 				),
 			domain:      "example.com",
-			keyAuth:     "szDTG4zmM0GsKG91QAGO2M4UYOJMwU8oFpWOP7eTjCw",
 			expectError: true,
 		},
 	}
@@ -201,7 +194,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			provider := test.mock.Build(t)
 
-			err := provider.CleanUp(t.Context(), test.domain, test.token, test.keyAuth)
+			err := provider.CleanUp(t.Context(), test.domain, "abc", "123d==")
 			if test.expectError {
 				require.ErrorContains(t, err, "bindman: ERROR (400): bar; ")
 			} else {

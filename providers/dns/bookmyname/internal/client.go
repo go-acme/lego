@@ -22,7 +22,7 @@ type Client struct {
 	username string
 	password string
 
-	baseURL    string
+	BaseURL    string
 	HTTPClient *http.Client
 }
 
@@ -35,7 +35,7 @@ func NewClient(username, password string) (*Client, error) {
 	return &Client{
 		username:   username,
 		password:   password,
-		baseURL:    defaultBaseURL,
+		BaseURL:    defaultBaseURL,
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
@@ -59,7 +59,7 @@ func (c *Client) RemoveRecord(ctx context.Context, record Record) error {
 }
 
 func (c *Client) createEndpoint(record Record, action string) (*url.URL, error) {
-	endpoint, err := url.Parse(c.baseURL)
+	endpoint, err := url.Parse(c.BaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse URL:  %w", err)
 	}

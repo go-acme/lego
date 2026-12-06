@@ -64,7 +64,7 @@ func TestClient_CreateUpdateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /example.com",
 			servermock.JSONEncode(Message{Message: "ok"}),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT","ttl":30,"content":["aaa","bbb"]}`),
+			servermock.CheckRequestJSONBodyFromFixture("create_update_record-request.json"),
 		).
 		Build(t)
 
@@ -103,7 +103,7 @@ func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /example.com",
 			servermock.JSONEncode(Message{Message: "ok"}),
-			servermock.CheckRequestJSONBody(`{"name":"_acme-challenge.www","type":"TXT"}`),
+			servermock.CheckRequestJSONBodyFromFixture("delete_record_request.json"),
 		).
 		Build(t)
 

@@ -1,0 +1,9 @@
+{
+  "name": "_acme-challenge.www",
+  "type": "TXT",
+  "ttl": 30,
+  "content": [
+    "aaa",
+    "bbb"
+  ]
+}

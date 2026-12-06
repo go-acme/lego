@@ -19,12 +19,14 @@ func setupClient(server *httptest.Server) (*Client, error) {
 
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
-		Route("GET /", servermock.RawStringResponse("OK"),
+		Route("GET /",
+			servermock.RawStringResponse("OK"),
 			servermock.CheckQueryParameter().Strict().
 				With("clear", "false").
 				With("domains", "com").
 				With("token", "secret").
-				With("txt", "value")).
+				With("txt", "value"),
+		).
 		Build(t)
 
 	err := client.AddTXTRecord(t.Context(), "example.com", "value")
@@ -33,12 +35,14 @@ func TestClient_AddTXTRecord(t *testing.T) {
 
 func TestClient_RemoveTXTRecord(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
-		Route("GET /", servermock.RawStringResponse("OK"),
+		Route("GET /",
+			servermock.RawStringResponse("OK"),
 			servermock.CheckQueryParameter().Strict().
 				With("clear", "true").
 				With("domains", "com").
 				With("token", "secret").
-				With("txt", "")).
+				With("txt", ""),
+		).
 		Build(t)
 
 	err := client.RemoveTXTRecord(t.Context(), "example.com")

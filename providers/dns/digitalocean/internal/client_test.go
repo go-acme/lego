@@ -27,15 +27,16 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_AddTxtRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /v2/domains/example.com/records",
-			servermock.ResponseFromFixture("domains-records_POST.json").
+			servermock.ResponseFromFixture("domains_records_POST.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"type":"TXT","name":"_acme-challenge.example.com.","data":"w6uP8Tcg6K2QR905Rms8iXTlksL6OD1KOWBxTK7wxPI","ttl":30}`)).
+			servermock.CheckRequestJSONBodyFromFixture("domains_records_POST-request.json"),
+		).
 		Build(t)
 
 	record := Record{
 		Type: "TXT",
 		Name: "_acme-challenge.example.com.",
-		Data: "w6uP8Tcg6K2QR905Rms8iXTlksL6OD1KOWBxTK7wxPI",
+		Data: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		TTL:  30,
 	}
 
@@ -46,7 +47,7 @@ func TestClient_AddTxtRecord(t *testing.T) {
 		ID:   1234567,
 		Type: "TXT",
 		Name: "_acme-challenge",
-		Data: "w6uP8Tcg6K2QR905Rms8iXTlksL6OD1KOWBxTK7wxPI",
+		Data: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		TTL:  0,
 	}}
 
@@ -56,8 +57,9 @@ func TestClient_AddTxtRecord(t *testing.T) {
 func TestClient_RemoveTxtRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /v2/domains/example.com/records/1234567",
-			servermock.ResponseFromFixture("domains-records_POST.json").
-				WithStatusCode(http.StatusNoContent)).
+			servermock.Noop().
+				WithStatusCode(http.StatusNoContent),
+		).
 		Build(t)
 
 	err := client.RemoveTxtRecord(t.Context(), "example.com", 1234567)

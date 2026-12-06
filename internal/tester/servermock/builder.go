@@ -1,11 +1,14 @@
 package servermock
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/require"
 )
 
@@ -69,4 +72,22 @@ func (b *Builder[T]) BuildHTTPS(t *testing.T) T {
 	require.NoError(t, err)
 
 	return client
+}
+
+func cmpJSON(expectedRaw, actualRaw []byte, expected, actual any) error {
+	err := json.Unmarshal(expectedRaw, &expected)
+	if err != nil {
+		return fmt.Errorf("the expected content is not valid JSON: %w", err)
+	}
+
+	err = json.Unmarshal(actualRaw, &actual)
+	if err != nil {
+		return fmt.Errorf("the content is not valid JSON: %w", err)
+	}
+
+	if !cmp.Equal(actual, expected) {
+		return fmt.Errorf("content differences:\n%s", cmp.Diff(actual, expected))
+	}
+
+	return nil
 }

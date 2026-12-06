@@ -1,15 +1,12 @@
 package servermock
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
-
-	"github.com/google/go-cmp/cmp"
 )
 
 // QueryParameterLink validates query parameters in HTTP requests.
@@ -76,24 +73,9 @@ func (l *QueryParameterLink) Bind(next http.Handler) http.Handler {
 				return
 			}
 
-			err = json.Unmarshal(expectedRaw, &expected)
+			err = cmpJSON(expectedRaw, []byte(value), expected, actual)
 			if err != nil {
-				msg := fmt.Sprintf("the expected %q query parameter value is not valid JSON: %v", k, err)
-				http.Error(rw, msg, http.StatusBadRequest)
-
-				return
-			}
-
-			err = json.Unmarshal([]byte(value), &actual)
-			if err != nil {
-				msg := fmt.Sprintf("%q query parameter value is not valid JSON: %v", k, err)
-				http.Error(rw, msg, http.StatusBadRequest)
-
-				return
-			}
-
-			if !cmp.Equal(actual, expected) {
-				msg := fmt.Sprintf("%q query parameter value differences: %s", k, cmp.Diff(actual, expected))
+				msg := fmt.Sprintf("%q query parameter value: %v", k, err)
 				http.Error(rw, msg, http.StatusBadRequest)
 
 				return

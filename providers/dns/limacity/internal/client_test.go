@@ -31,7 +31,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_GetDomains(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains.json",
-			servermock.ResponseFromFixture("get-domains.json"),
+			servermock.ResponseFromFixture("domains_get.json"),
 		).
 		Build(t)
 
@@ -63,7 +63,7 @@ func TestClient_GetDomains_error(t *testing.T) {
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/123/records.json",
-			servermock.ResponseFromFixture("get-records.json"),
+			servermock.ResponseFromFixture("records_get.json"),
 		).
 		Build(t)
 
@@ -105,7 +105,7 @@ func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/123/records.json",
 			servermock.ResponseFromFixture("ok.json"),
-			servermock.CheckRequestJSONBody(`{"nameserver_record":{"name":"foo","content":"bar","ttl":12,"type":"TXT"}}`),
+			servermock.CheckRequestJSONBodyFromFixture("record_add-request.json"),
 		).
 		Build(t)
 
@@ -143,7 +143,7 @@ func TestClient_UpdateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /domains/123/records/456",
 			servermock.ResponseFromFixture("ok.json"),
-			servermock.CheckRequestJSONBody(`{"nameserver_record":{}}`),
+			servermock.CheckRequestJSONBodyFromFixture("record_update-request.json"),
 		).
 		Build(t)
 

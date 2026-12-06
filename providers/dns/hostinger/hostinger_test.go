@@ -148,7 +148,7 @@ func TestDNSProvider_CleanUp_delete(t *testing.T) {
 		).
 		Route("DELETE /api/dns/v1/zones/example.com",
 			servermock.ResponseFromInternal("delete_dns_records.json"),
-			servermock.CheckRequestJSONBody(`{"filters":[{"name":"_acme-challenge","type":"TXT"}]}`),
+			servermock.CheckRequestJSONBodyFromInternal("delete_dns_records-request.json"),
 		).
 		Build(t)
 

@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "ttl": {
+      "auto": true
+    }
+  },
+  "entries": [
+    "txt"
+  ]
+}

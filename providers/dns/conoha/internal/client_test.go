@@ -87,15 +87,15 @@ func TestClient_GetDomainID(t *testing.T) {
 func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /v1/domains/lego/records",
-			servermock.ResponseFromFixture("domains-records_POST.json"),
-			servermock.CheckRequestJSONBody(`{"name":"lego.com.","type":"TXT","data":"txtTXTtxt","ttl":300}`),
+			servermock.ResponseFromFixture("domains_records_POST.json"),
+			servermock.CheckRequestJSONBodyFromFixture("domains_records_POST-request.json"),
 		).
 		Build(t)
 
 	domainID := "lego"
 
 	record := Record{
-		Name: "lego.com.",
+		Name: "example.com.",
 		Type: "TXT",
 		Data: "txtTXTtxt",
 		TTL:  300,
@@ -118,7 +118,7 @@ func TestClient_CreateRecord_error(t *testing.T) {
 	domainID := "lego"
 
 	record := Record{
-		Name: "lego.com.",
+		Name: "example.com.",
 		Type: "TXT",
 		Data: "txtTXTtxt",
 		TTL:  300,
@@ -133,7 +133,7 @@ func TestClient_CreateRecord_error(t *testing.T) {
 func TestClient_GetRecordID(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records",
-			servermock.ResponseFromFixture("domains-records_GET.json"),
+			servermock.ResponseFromFixture("domains_records_GET.json"),
 		).
 		Build(t)
 
@@ -148,7 +148,7 @@ func TestClient_GetRecordID(t *testing.T) {
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("DELETE /v1/domains/89acac79-38e7-497d-807c-a011e1310438/records/2e32e609-3a4f-45ba-bdef-e50eacd345ad",
-			servermock.ResponseFromFixture("domains-records_GET.json"),
+			servermock.ResponseFromFixture("domains_records_GET.json"),
 		).
 		Build(t)
 

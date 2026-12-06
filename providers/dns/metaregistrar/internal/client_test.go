@@ -33,8 +33,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_UpdateDNSZone(t *testing.T) {
 	client := mockBuilder().
 		Route("PATCH /dnszone/example.com",
-			servermock.ResponseFromFixture("update-dns-zone.json"),
-			servermock.CheckRequestJSONBody(`{"add":[{"name":"@","type":"TXT","ttl":60,"content":"value"}]}`),
+			servermock.ResponseFromFixture("update_dns_zone.json"),
+			servermock.CheckRequestJSONBodyFromFixture("update_dns_zone-request.json"),
 		).
 		Build(t)
 
@@ -72,7 +72,7 @@ func TestClient_UpdateDNSZone_error(t *testing.T) {
 		},
 		{
 			desc:     "API error",
-			filename: "error-response.json",
+			filename: "error_response.json",
 			expected: "error: does_not_exist: This server does not exist",
 		},
 	}

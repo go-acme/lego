@@ -29,7 +29,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_ListDomains(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains",
-			servermock.ResponseFromFixture("domain-list-domains.json"),
+			servermock.ResponseFromFixture("domain_list_domains.json"),
 		).
 		Build(t)
 
@@ -50,7 +50,7 @@ func TestClient_ListDomains(t *testing.T) {
 func TestClient_ListDomains_error(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains",
-			servermock.ResponseFromFixture("error-client.json").
+			servermock.ResponseFromFixture("error_client.json").
 				WithStatusCode(http.StatusBadRequest),
 		).
 		Build(t)
@@ -62,7 +62,7 @@ func TestClient_ListDomains_error(t *testing.T) {
 func TestClient_ListDNSZones(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /projects/my-project-id/dns-zones",
-			servermock.ResponseFromFixture("dns-list-dns-zones.json"),
+			servermock.ResponseFromFixture("dns_list_dns_zones.json"),
 		).
 		Build(t)
 
@@ -85,7 +85,7 @@ func TestClient_ListDNSZones(t *testing.T) {
 func TestClient_GetDNSZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns-zones/my-zone-id",
-			servermock.ResponseFromFixture("dns-get-dns-zone.json"),
+			servermock.ResponseFromFixture("dns_get_dns_zone.json"),
 		).
 		Build(t)
 
@@ -106,8 +106,8 @@ func TestClient_GetDNSZone(t *testing.T) {
 func TestClient_CreateDNSZone(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /dns-zones",
-			servermock.ResponseFromFixture("dns-create-dns-zone.json"),
-			servermock.CheckRequestJSONBody(`{"name":"test","parentZoneId":"my-parent-zone-id"}`),
+			servermock.ResponseFromFixture("dns_create_dns_zone.json"),
+			servermock.CheckRequestJSONBodyFromFixture("dns_create_dns_zone-request.json"),
 		).
 		Build(t)
 
@@ -131,7 +131,7 @@ func TestClient_UpdateTXTRecord(t *testing.T) {
 		Route("PUT /dns-zones/my-zone-id/record-sets/txt",
 			servermock.Noop().
 				WithStatusCode(http.StatusNoContent),
-			servermock.CheckRequestJSONBody(`{"settings":{"ttl":{"auto":true}},"entries":["txt"]}`),
+			servermock.CheckRequestJSONBodyFromFixture("dns_update_record_set-request.json"),
 		).
 		Build(t)
 

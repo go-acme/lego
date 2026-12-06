@@ -24,7 +24,7 @@ func setupClient(server *httptest.Server) (*Client, error) {
 func TestClient_GetDomains(t *testing.T) {
 	client := servermock.NewBuilder[*Client](setupClient).
 		Route("GET /api",
-			servermock.ResponseFromFixture("get_domains.json"),
+			servermock.ResponseFromFixture("domains_get.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("get_domains", ""),
 		).
@@ -98,7 +98,7 @@ func TestClient_AddRecord(t *testing.T) {
 			WithContentTypeFromURLEncoded(),
 	).
 		Route("POST /api",
-			servermock.ResponseFromFixture("add_record.json").
+			servermock.ResponseFromFixture("record_add.json").
 				WithStatusCode(http.StatusCreated),
 			servermock.CheckForm().Strict().
 				With("add_record", "lego.ipv64.net").
@@ -131,7 +131,7 @@ func TestClient_DeleteRecord(t *testing.T) {
 	).
 		Route("DELETE /api",
 			// the query parameters can be checked because the Go server ignores the body of a DELETE request.
-			servermock.ResponseFromFixture("del_record.json").
+			servermock.ResponseFromFixture("record_del.json").
 				WithStatusCode(http.StatusAccepted),
 		).
 		Build(t)

@@ -1,0 +1,10 @@
+{
+  "name": "string",
+  "type": "string",
+  "ttl": 3600,
+  "contents": [
+    {
+      "text": "string"
+    }
+  ]
+}

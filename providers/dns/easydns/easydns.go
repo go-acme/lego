@@ -153,10 +153,8 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("easydns: error adding zone record: %w", err)
 	}
 
-	key := getMapKey(info.EffectiveFQDN, info.Value)
-
 	d.recordIDsMu.Lock()
-	d.recordIDs[key] = recordID
+	d.recordIDs[token] = recordID
 	d.recordIDsMu.Unlock()
 
 	return nil
@@ -166,10 +164,8 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	key := getMapKey(info.EffectiveFQDN, info.Value)
-
 	d.recordIDsMu.Lock()
-	recordID, exists := d.recordIDs[key]
+	recordID, exists := d.recordIDs[token]
 	d.recordIDsMu.Unlock()
 
 	if !exists {
@@ -191,7 +187,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	}
 
 	d.recordIDsMu.Lock()
-	delete(d.recordIDs, key)
+	delete(d.recordIDs, token)
 	d.recordIDsMu.Unlock()
 
 	return nil
@@ -207,10 +203,6 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 // Returns the interval between each iteration.
 func (d *DNSProvider) Sequential() time.Duration {
 	return d.config.SequenceInterval
-}
-
-func getMapKey(fqdn, value string) string {
-	return fqdn + "|" + value
 }
 
 func (d *DNSProvider) findZone(ctx context.Context, domain string) (string, error) {

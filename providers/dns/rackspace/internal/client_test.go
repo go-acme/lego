@@ -30,8 +30,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/1234/records",
-			servermock.ResponseFromFixture("add-records.json"),
-			servermock.CheckRequestJSONBody(`{"records":[{"name":"example.com","type":"TXT","data":"value1","ttl":120,"id":"abc"}]}`),
+			servermock.ResponseFromFixture("add_records.json"),
+			servermock.CheckRequestJSONBodyFromFixture("add_records-request.json"),
 		).
 		Build(t)
 
@@ -59,7 +59,7 @@ func TestClient_DeleteRecord(t *testing.T) {
 func TestClient_searchRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/1234/records",
-			servermock.ResponseFromFixture("search-records.json"),
+			servermock.ResponseFromFixture("search_records.json"),
 		).
 		Build(t)
 
@@ -84,7 +84,7 @@ func TestClient_searchRecords(t *testing.T) {
 func TestClient_listDomainsByName(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains",
-			servermock.ResponseFromFixture("list-domains-by-name.json"),
+			servermock.ResponseFromFixture("list_domains_by_name.json"),
 		).
 		Build(t)
 

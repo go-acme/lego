@@ -1,0 +1,11 @@
+{
+  "records": [
+    {
+      "name": "example.com",
+      "type": "TXT",
+      "data": "value1",
+      "ttl": 120,
+      "id": "abc"
+    }
+  ]
+}

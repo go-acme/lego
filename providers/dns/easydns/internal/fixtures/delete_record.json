@@ -1,0 +1,8 @@
+{
+  "msg": "OK",
+  "data": {
+    "domain": "example.com",
+    "id": "123456"
+  },
+  "status": 200
+}

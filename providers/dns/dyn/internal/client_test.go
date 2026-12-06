@@ -35,7 +35,7 @@ func TestClient_Publish(t *testing.T) {
 	client := mockBuilder().
 		Route("PUT /Zone/example.com",
 			servermock.ResponseFromFixture("publish.json"),
-			servermock.CheckRequestJSONBody(`{"publish":true,"notes":"my message"}`),
+			servermock.CheckRequestJSONBodyFromFixture("publish-request.json"),
 		).
 		Build(t)
 
@@ -46,12 +46,12 @@ func TestClient_Publish(t *testing.T) {
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /TXTRecord/example.com/example.com.",
-			servermock.ResponseFromFixture("create-txt-record.json"),
-			servermock.CheckRequestJSONBody(`{"rdata":{"txtdata":"txt"},"ttl":"120"}`),
+			servermock.ResponseFromFixture("create_txt_record.json"),
+			servermock.CheckRequestJSONBodyFromFixture("create_txt_record-request.json"),
 		).
 		Build(t)
 
-	err := client.AddTXTRecord(t.Context(), "example.com", "example.com.", "txt", 120)
+	err := client.AddTXTRecord(t.Context(), "example.com", "example.com.", "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY", 120)
 	require.NoError(t, err)
 }
 

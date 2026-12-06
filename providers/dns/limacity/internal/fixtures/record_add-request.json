@@ -1,0 +1,8 @@
+{
+  "nameserver_record": {
+    "name": "foo",
+    "content": "bar",
+    "ttl": 12,
+    "type": "TXT"
+  }
+}

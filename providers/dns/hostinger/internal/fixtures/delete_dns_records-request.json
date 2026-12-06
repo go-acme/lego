@@ -1,0 +1,8 @@
+{
+  "filters": [
+    {
+      "name": "_acme-challenge",
+      "type": "TXT"
+    }
+  ]
+}

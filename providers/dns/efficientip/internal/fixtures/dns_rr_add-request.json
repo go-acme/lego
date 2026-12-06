@@ -1,0 +1,7 @@
+{
+  "dns_name": "dns.smart",
+  "dnsview_name": "external",
+  "rr_name": "test.example.com",
+  "rr_type": "TXT",
+  "value1": "test"
+}

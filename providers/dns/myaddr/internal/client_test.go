@@ -35,7 +35,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_AddTXTRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /update", nil,
-			servermock.CheckRequestJSONBody(`{"key":"secret","acme_challenge":"txt"}`),
+			servermock.CheckRequestJSONBodyFromFixture("add-request.json"),
 		).
 		Build(t)
 

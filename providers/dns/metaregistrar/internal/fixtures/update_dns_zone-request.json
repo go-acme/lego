@@ -1,0 +1,10 @@
+{
+  "add": [
+    {
+      "name": "@",
+      "type": "TXT",
+      "ttl": 60,
+      "content": "value"
+    }
+  ]
+}

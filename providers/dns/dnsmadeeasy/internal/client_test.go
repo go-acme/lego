@@ -36,7 +36,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_GetDomain(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dns/managed/name",
-			servermock.RawStringResponse(`{"id": 1, "name": "foo"}`),
+			servermock.ResponseFromFixture("get_domains.json"),
 			servermock.CheckQueryParameter().Strict().
 				With("domainname", "example.com"),
 		).

@@ -30,7 +30,7 @@ func mockBuilder(teamID string) *servermock.Builder[*Client] {
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder("").
 		Route("GET /api/v1/zones/example.com/dns-records",
-			servermock.ResponseFromFixture("RecordsResponse.json"),
+			servermock.ResponseFromFixture("records.json"),
 		).
 		Build(t)
 
@@ -56,7 +56,7 @@ func TestClient_GetRecords(t *testing.T) {
 func TestClient_GetRecord(t *testing.T) {
 	client := mockBuilder("").
 		Route("GET /api/v1/zones/example.com/dns-records/123",
-			servermock.ResponseFromFixture("RecordResponse.json"),
+			servermock.ResponseFromFixture("record.json"),
 		).
 		Build(t)
 
@@ -80,9 +80,9 @@ func TestClient_GetRecord(t *testing.T) {
 func TestClient_CreateRecord(t *testing.T) {
 	client := mockBuilder("").
 		Route("POST /api/v1/zones/example.com/dns-records",
-			servermock.ResponseFromFixture("RecordResponse.json").
+			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"name":"string","type":"string","ttl":3600,"contents":[{"text":"string"}]}`),
+			servermock.CheckRequestJSONBodyFromFixture("record_create-request.json"),
 		).
 		Build(t)
 
@@ -118,9 +118,9 @@ func TestClient_CreateRecord(t *testing.T) {
 func TestClient_CreateRecord_withTeamID(t *testing.T) {
 	client := mockBuilder("123").
 		Route("POST /api/v1/zones/example.com/dns-records",
-			servermock.ResponseFromFixture("RecordResponse.json").
+			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusCreated),
-			servermock.CheckRequestJSONBody(`{"name":"string","type":"string","ttl":3600,"contents":[{"text":"string"}]}`),
+			servermock.CheckRequestJSONBodyFromFixture("record_create-request.json"),
 			servermock.CheckQueryParameter().Strict().With("teamID", "123"),
 		).
 		Build(t)

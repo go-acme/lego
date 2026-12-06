@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
@@ -30,19 +31,12 @@ func mockBuilder() *servermock.Builder[*Client] {
 }
 
 func TestClient_ChangeResourceRecordSets(t *testing.T) {
-	responseBody := `<?xml version="1.0" encoding="UTF-8"?>
-<ChangeResourceRecordSetsResponse xmlns="https://route53.amazonaws.com/doc/2012-12-12/">
-  <ChangeInfo>
-    <Id>xxxxx</Id>
-    <Status>INSYNC</Status>
-    <SubmittedAt>2015-08-05T00:00:00.000Z</SubmittedAt>
-  </ChangeInfo>
-</ChangeResourceRecordSetsResponse>
-`
-
 	client := mockBuilder().
-		Route("POST /", servermock.RawStringResponse(responseBody),
-			servermock.CheckHeader().WithContentType("text/xml; charset=utf-8")).
+		Route("POST /",
+			servermock.ResponseFromFixture("ChangeResourceRecordSetsResponse.xml"),
+			servermock.CheckHeader().
+				WithContentType("text/xml; charset=utf-8"),
+		).
 		Build(t)
 
 	res, err := client.ChangeResourceRecordSets(t.Context(), "example.com", ChangeResourceRecordSetsRequest{})
@@ -61,18 +55,10 @@ func TestClient_ChangeResourceRecordSets_errors(t *testing.T) {
 		expected     string
 	}{
 		{
-			desc: "API error",
-			responseBody: `<?xml version="1.0" encoding="UTF-8"?>
-<ErrorResponse>
-  <Error>
-    <Type>Sender</Type>
-    <Code>AuthFailed</Code>
-    <Message>The request signature we calculated does not match the signature you provided.</Message>
-  </Error>
-</ErrorResponse>
-`,
-			statusCode: http.StatusUnauthorized,
-			expected:   "Sender(AuthFailed): The request signature we calculated does not match the signature you provided.",
+			desc:         "API error",
+			responseBody: "AuthFailed.xml",
+			statusCode:   http.StatusUnauthorized,
+			expected:     "Sender(AuthFailed): The request signature we calculated does not match the signature you provided.",
 		},
 		{
 			desc:         "response body error",
@@ -92,8 +78,7 @@ func TestClient_ChangeResourceRecordSets_errors(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder().
 				Route("POST /",
-					servermock.RawStringResponse(test.responseBody).
-						WithStatusCode(test.statusCode),
+					mockServerResponse(test.responseBody, test.statusCode),
 					servermock.CheckHeader().
 						WithContentType("text/xml; charset=utf-8")).
 				Build(t)
@@ -106,18 +91,10 @@ func TestClient_ChangeResourceRecordSets_errors(t *testing.T) {
 }
 
 func TestClient_GetChange(t *testing.T) {
-	responseBody := `<?xml version="1.0" encoding="UTF-8"?>
-<GetChangeResponse xmlns="https://route53.amazonaws.com/doc/2012-12-12/">
-  <ChangeInfo>
-    <Id>xxxxx</Id>
-    <Status>INSYNC</Status>
-    <SubmittedAt>2015-08-05T00:00:00.000Z</SubmittedAt>
-  </ChangeInfo>
-</GetChangeResponse>
-`
-
 	client := mockBuilder().
-		Route("GET /", servermock.RawStringResponse(responseBody)).
+		Route("GET /",
+			servermock.ResponseFromFixture("GetChangeResponse.xml"),
+		).
 		Build(t)
 
 	res, err := client.GetChange(t.Context(), "12345")
@@ -136,18 +113,10 @@ func TestClient_GetChange_errors(t *testing.T) {
 		expected     string
 	}{
 		{
-			desc: "API error",
-			responseBody: `<?xml version="1.0" encoding="UTF-8"?>
-<ErrorResponse>
-  <Error>
-    <Type>Sender</Type>
-    <Code>AuthFailed</Code>
-    <Message>The request signature we calculated does not match the signature you provided.</Message>
-  </Error>
-</ErrorResponse>
-`,
-			statusCode: http.StatusUnauthorized,
-			expected:   "Sender(AuthFailed): The request signature we calculated does not match the signature you provided.",
+			desc:         "API error",
+			responseBody: "AuthFailed.xml",
+			statusCode:   http.StatusUnauthorized,
+			expected:     "Sender(AuthFailed): The request signature we calculated does not match the signature you provided.",
 		},
 		{
 			desc:         "response body error",
@@ -167,7 +136,8 @@ func TestClient_GetChange_errors(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			client := mockBuilder().
 				Route("GET /",
-					servermock.RawStringResponse(test.responseBody).WithStatusCode(test.statusCode)).
+					mockServerResponse(test.responseBody, test.statusCode),
+				).
 				Build(t)
 
 			res, err := client.GetChange(t.Context(), "12345")
@@ -175,4 +145,12 @@ func TestClient_GetChange_errors(t *testing.T) {
 			assert.EqualError(t, err, test.expected)
 		})
 	}
+}
+
+func mockServerResponse(resp string, statusCode int) http.Handler {
+	if strings.HasSuffix(resp, ".xml") {
+		return servermock.ResponseFromFixture(resp).WithStatusCode(statusCode)
+	}
+
+	return servermock.RawStringResponse(resp).WithStatusCode(statusCode)
 }

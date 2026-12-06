@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ChangeResourceRecordSetsResponse xmlns="https://route53.amazonaws.com/doc/2012-12-12/">
+    <ChangeInfo>
+        <Id>xxxxx</Id>
+        <Status>INSYNC</Status>
+        <SubmittedAt>2015-08-05T00:00:00.000Z</SubmittedAt>
+    </ChangeInfo>
+</ChangeResourceRecordSetsResponse>

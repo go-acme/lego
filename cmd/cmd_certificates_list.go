@@ -26,6 +26,7 @@ type ListCertificate struct {
 	ExpirationDate string   `json:"expirationDate,omitempty"`
 	Expired        bool     `json:"expired"`
 	Issuer         string   `json:"issuer,omitempty"`
+	KeyType        string   `json:"keyType,omitempty"`
 	Path           string   `json:"path,omitempty"`
 }
 
@@ -86,6 +87,11 @@ func listCertificatesText(basePath string) error {
 
 		fmt.Println("├── Expiration Date:", info.ExpirationDate)
 		fmt.Println("├── Issuer:", info.Issuer)
+
+		if info.KeyType != "" {
+			fmt.Println("├── Key Type:", info.KeyType)
+		}
+
 		fmt.Println("└── Certificate Path:", info.Path)
 		fmt.Println()
 	}
@@ -125,6 +131,15 @@ func readCertificates(basePath string) ([]ListCertificate, error) {
 			return nil, err
 		}
 
+		var keyType string
+
+		kt, err := certcrypto.GetCertificateKeyType(pCert)
+		if err != nil {
+			log.Warn("Unable to determine the key type.", slog.String("certificate", certFilename), log.ErrorAttr(err))
+		} else {
+			keyType = kt.String()
+		}
+
 		name := strings.TrimSuffix(filepath.Base(certFilename), storage.ExtCert)
 
 		certificates = append(certificates, ListCertificate{
@@ -134,6 +149,7 @@ func readCertificates(basePath string) ([]ListCertificate, error) {
 			ExpirationDate: pCert.NotAfter.String(),
 			Expired:        pCert.NotAfter.Before(time.Now()),
 			Issuer:         pCert.Issuer.String(),
+			KeyType:        keyType,
 			Path:           certFilename,
 		})
 	}

@@ -171,6 +171,18 @@ func CreateRecoverFlags() []cli.Flag {
 	return flags
 }
 
+func CreateUnregisterFlags() []cli.Flag {
+	flags := []cli.Flag{
+		CreatePathFlag(true),
+		createKeyTypeFlag("Key type of the account."),
+	}
+
+	flags = append(flags, createACMEClientFlags()...)
+	flags = append(flags, createAccountFlags()...)
+
+	return flags
+}
+
 func CreateKeyRolloverFlags() []cli.Flag {
 	flags := []cli.Flag{
 		CreatePathFlag(true),

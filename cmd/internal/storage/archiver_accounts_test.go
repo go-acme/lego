@@ -55,6 +55,29 @@ func TestArchiver_Accounts(t *testing.T) {
 	require.Empty(t, accounts)
 }
 
+func TestArchiver_Account(t *testing.T) {
+	archiver := NewArchiver(t.TempDir())
+
+	generateFakeAccountFiles(t, archiver.accountsBasePath, "ca.example.com", "foo")
+	generateFakeAccountFiles(t, archiver.accountsBasePath, "ca.example.com", "bar")
+
+	err := archiver.Account(&Account{
+		ID:     "foo",
+		Server: "https://ca.example.com/dir",
+		Origin: OriginConfiguration,
+	})
+	require.NoError(t, err)
+
+	accounts, err := archiver.ListArchivedAccounts()
+	require.NoError(t, err)
+
+	require.Len(t, accounts, 1)
+	assert.Regexp(t, `ca\.example\.com_foo_\d+\.zip`, accounts[0])
+
+	assert.NoDirExists(t, filepath.Join(archiver.accountsBasePath, "ca.example.com", "foo"))
+	assert.DirExists(t, filepath.Join(archiver.accountsBasePath, "ca.example.com", "bar"))
+}
+
 func TestArchiver_Restore_accounts(t *testing.T) {
 	cfg := &configuration.Configuration{
 		Storage: t.TempDir(),

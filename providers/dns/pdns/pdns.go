@@ -22,25 +22,27 @@ import (
 const (
 	envNamespace = "PDNS_"
 
-	EnvAPIKey = envNamespace + "API_KEY"
 	EnvAPIURL = envNamespace + "API_URL"
+	EnvAPIKey = envNamespace + "API_KEY"
+
+	EnvServerName = envNamespace + "SERVER_NAME"
+	EnvAPIVersion = envNamespace + "API_VERSION"
 
 	EnvTTL                = envNamespace + "TTL"
-	EnvAPIVersion         = envNamespace + "API_VERSION"
 	EnvPropagationTimeout = envNamespace + "PROPAGATION_TIMEOUT"
 	EnvPollingInterval    = envNamespace + "POLLING_INTERVAL"
 	EnvHTTPTimeout        = envNamespace + "HTTP_TIMEOUT"
-	EnvServerName         = envNamespace + "SERVER_NAME"
 )
 
 var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 
 // Config is used to configure the creation of the DNSProvider.
 type Config struct {
-	APIKey             string
-	Host               *url.URL
-	ServerName         string
-	APIVersion         int
+	Host       *url.URL
+	APIKey     string
+	ServerName string
+	APIVersion int
+
 	PropagationTimeout time.Duration
 	PollingInterval    time.Duration
 	TTL                int
@@ -71,7 +73,7 @@ type DNSProvider struct {
 // Credentials must be passed in the environment variable:
 // PDNS_API_URL and PDNS_API_KEY.
 func NewDNSProvider() (*DNSProvider, error) {
-	values, err := env.Get(EnvAPIKey, EnvAPIURL)
+	values, err := env.Get(EnvAPIURL, EnvAPIKey)
 	if err != nil {
 		return nil, fmt.Errorf("pdns: %w", err)
 	}

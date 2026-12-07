@@ -66,7 +66,7 @@ certificates:
     account: foo
     
     # The key type used to generate the certificate.
-    # If not set, use the account key type, or EC256 if no account key type is defined.
+    # If not set, use the account key type, or EC384 if no account key type is defined.
     #
     # Required.
     keyType: RSA2048
@@ -379,7 +379,7 @@ accounts:
     
     # The key type used to generate the account private key.
     #
-    # Default: EC256
+    # Default: EC384
     keyType: RSA2048
     
     # The acceptance of the terms of service.

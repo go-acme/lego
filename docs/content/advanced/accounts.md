@@ -24,7 +24,7 @@ Found the following accounts:
 noemail@example.com
 ├── Email: 
 ├── Server: https://acme-v02.api.letsencrypt.org/directory
-├── Key Type: EC256
+├── Key Type: EC384
 └── Path: /path/to/.lego/accounts/acme-v02.api.letsencrypt.org/noemail@example.com/account.json
 
 ...

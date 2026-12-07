@@ -26,6 +26,7 @@ _.example.com
 ├── Domains: *.example.com, example.com
 ├── Expiration Date: 2026-04-08 21:02:27 +0000 UTC
 ├── Issuer: CN=(STAGING) Puzzling Parsnip E7,O=(STAGING) Let's Encrypt,C=US
+├── Key Type: EC384
 └── Certificate Path: /path/to/.lego/certificates/_.example.com.crt
 
 ...

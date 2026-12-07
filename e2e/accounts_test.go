@@ -29,6 +29,45 @@ func TestAccount_Register(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestAccount_Unregister(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	err := load.RunLego(t.Context(),
+		"accounts", "register",
+		"-m", testEmail1,
+		"--accept-tos",
+		"-s", caDirectory,
+	)
+	require.NoError(t, err)
+
+	accountDir := filepath.FromSlash(".lego/accounts/localhost_14000/lego@example.com")
+	require.DirExists(t, accountDir)
+
+	stdinReader, stdinWriter := io.Pipe()
+
+	defer func() { _ = stdinReader.Close() }()
+
+	go func() {
+		defer func() { _ = stdinWriter.Close() }()
+
+		_, _ = io.WriteString(stdinWriter, "Y\n")
+	}()
+
+	err = load.RunLegoWithInput(t.Context(),
+		stdinReader,
+		"accounts", "unregister",
+		"-m", testEmail1,
+		"-s", caDirectory,
+	)
+	require.NoError(t, err)
+
+	require.NoDirExists(t, accountDir)
+
+	archives, err := filepath.Glob(filepath.FromSlash(".lego/archives/accounts/localhost_14000_lego@example.com_*.zip"))
+	require.NoError(t, err)
+	require.Len(t, archives, 1)
+}
+
 func TestAccount_Recover(t *testing.T) {
 	loader.CleanLegoFiles(t.Context())
 

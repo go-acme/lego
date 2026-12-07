@@ -64,6 +64,24 @@ lego accounts register --help
 
 Or read the [documentation]({{% ref "references/ref-flags/#lego-accounts-register" %}}).
 
+## Unregister
+
+You can deactivate/unregister an account, and archive its files, by using the following command:
+
+```bash
+lego accounts unregister --account-id='myaccount'
+```
+
+The account files are archived in `.lego/archives/accounts/` (see [Archives]({{% ref "advanced/archives" %}})).
+
+To know the available options, run:
+
+```bash
+lego accounts unregister --help
+```
+
+Or read the [documentation]({{% ref "references/ref-flags/#lego-accounts-unregister" %}}).
+
 ## Key Rollover
 
 You can change the account private key (a key rollover) by using the following command:

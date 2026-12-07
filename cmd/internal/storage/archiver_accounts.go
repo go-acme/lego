@@ -29,6 +29,35 @@ func (m *Archiver) Accounts(cfg *configuration.Configuration) error {
 	return nil
 }
 
+func (m *Archiver) Account(account *Account) error {
+	serverURL, err := url.Parse(account.Server)
+	if err != nil {
+		return fmt.Errorf("invalid server URL %q: %w", account.Server, err)
+	}
+
+	srv := sanitizeHost(serverURL)
+	accID := account.GetID()
+
+	dir := filepath.Join(m.accountsBasePath, srv, accID)
+
+	if isManaged(account.Origin) {
+		log.Warn(
+			"The account has been created by the configuration file: the account will be recreated if it is still defined in the configuration.",
+			slog.String("accountID", accID),
+			slog.String("filepath", dir),
+		)
+	}
+
+	date := strconv.FormatInt(time.Now().Unix(), 10)
+
+	err = m.archiveAccount("accountID", dir, srv, accID, date)
+	if err != nil {
+		return fmt.Errorf("archive account (accountID) %q: %w", accID, err)
+	}
+
+	return nil
+}
+
 func (m *Archiver) ListArchivedAccounts() ([]string, error) {
 	return listArchives(m.accountsArchivePath)
 }

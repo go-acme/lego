@@ -1,21 +1,14 @@
-// Package pdns implements a DNS provider for solving the DNS-01 challenge using PowerDNS nameserver.
 package pdns
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"net/url"
-	"strconv"
+	"os"
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
-	"github.com/go-acme/lego/v5/challenge/dns01"
-	"github.com/go-acme/lego/v5/log"
 	"github.com/go-acme/lego/v5/platform/env"
-	"github.com/go-acme/lego/v5/providers/dns/internal/clientdebug"
-	"github.com/go-acme/lego/v5/providers/dns/pdns/internal"
 )
 
 // Environment variables names.
@@ -36,90 +29,136 @@ const (
 
 var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 
-// Config is used to configure the creation of the DNSProvider.
-type Config struct {
-	Host       *url.URL
-	APIKey     string
-	ServerName string
-	APIVersion int
-
-	PropagationTimeout time.Duration
-	PollingInterval    time.Duration
-	TTL                int
-	HTTPClient         *http.Client
-}
-
-// NewDefaultConfig returns a default configuration for the DNSProvider.
-func NewDefaultConfig() *Config {
-	return &Config{
-		ServerName:         env.GetOrDefaultString(EnvServerName, "localhost"),
-		APIVersion:         env.GetOrDefaultInt(EnvAPIVersion, 0),
-		TTL:                env.GetOrDefaultInt(EnvTTL, dns01.DefaultTTL),
-		PropagationTimeout: env.GetOrDefaultSecond(EnvPropagationTimeout, 120*time.Second),
-		PollingInterval:    env.GetOrDefaultSecond(EnvPollingInterval, 2*time.Second),
-		HTTPClient: &http.Client{
-			Timeout: env.GetOrDefaultSecond(EnvHTTPTimeout, 30*time.Second),
-		},
-	}
-}
-
 // DNSProvider implements the challenge.Provider interface.
 type DNSProvider struct {
-	config *Config
-	client *internal.Client
+	config    *multiConfig
+	providers map[string]challenge.ProviderTimeout
 }
 
 // NewDNSProvider returns a DNSProvider instance configured for pdns.
-// Credentials must be passed in the environment variable:
-// PDNS_API_URL and PDNS_API_KEY.
+// Credentials must be passed in the environment variables.
 func NewDNSProvider() (*DNSProvider, error) {
-	values, err := env.Get(EnvAPIURL, EnvAPIKey)
-	if err != nil {
-		return nil, fmt.Errorf("pdns: %w", err)
+	mapping := parseEnvMapping(os.Environ())
+
+	if len(mapping) == 0 {
+		mapping[""] = &envNames{
+			host:    EnvAPIURL,
+			key:     EnvAPIKey,
+			server:  EnvServerName,
+			version: EnvAPIVersion,
+		}
 	}
 
-	hostURL, err := url.Parse(values[EnvAPIURL])
-	if err != nil {
-		return nil, fmt.Errorf("pdns: %w", err)
+	config := newDefaultMultiConfig()
+
+	for k, v := range mapping {
+		values, err := env.Get(v.Key(), v.Host())
+		if err != nil {
+			return nil, fmt.Errorf("pdns%s: %w", scope(k), err)
+		}
+
+		hostURL, err := url.Parse(values[v.Host()])
+		if err != nil {
+			return nil, fmt.Errorf("pdns%s: %w", scope(k), err)
+		}
+
+		sConfig := newDefaultServerConfig()
+		sConfig.Host = hostURL
+		sConfig.APIKey = values[v.Key()]
+		sConfig.ServerName = env.GetOrDefaultString(v.Server(), "localhost")
+		sConfig.APIVersion = env.GetOrDefaultInt(v.Version(), 0)
+
+		if config.ServerConfigs == nil {
+			config.ServerConfigs = make(map[string]*serverConfig)
+		}
+
+		config.ServerConfigs[k] = sConfig
 	}
 
-	config := NewDefaultConfig()
-	config.Host = hostURL
-	config.APIKey = values[EnvAPIKey]
-
-	return NewDNSProviderConfig(config)
+	return newDNSProviderMultiConfig(config)
 }
 
 // NewDNSProviderConfig return a DNSProvider instance configured for pdns.
 func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
-	if config == nil {
-		return nil, errors.New("pdns: the configuration of the DNS provider is nil")
+	m := &DNSProvider{
+		providers: make(map[string]challenge.ProviderTimeout),
 	}
 
-	if config.APIKey == "" {
-		return nil, errors.New("pdns: API key missing")
+	provider, err := newInternalDNSProviderConfig(config)
+	if err != nil {
+		return nil, fmt.Errorf("pdns: %w", err)
 	}
 
-	if config.Host == nil || config.Host.Host == "" {
-		return nil, errors.New("pdns: API URL missing")
+	m.providers[""] = provider
+
+	m.config = &multiConfig{
+		ServerConfigs: map[string]*serverConfig{"": {
+			Host:       config.Host,
+			APIKey:     config.APIKey,
+			ServerName: config.ServerName,
+			APIVersion: config.APIVersion,
+			HTTPClient: config.HTTPClient,
+		}},
+
+		PropagationTimeout: config.PropagationTimeout,
+		PollingInterval:    config.PollingInterval,
+		TTL:                config.TTL,
 	}
 
-	client := internal.NewClient(config.Host, config.ServerName, config.APIVersion, config.APIKey)
+	return m, nil
+}
 
-	if config.HTTPClient != nil {
-		client.HTTPClient = config.HTTPClient
+func newDNSProviderMultiConfig(config *multiConfig) (*DNSProvider, error) {
+	m := &DNSProvider{
+		providers: make(map[string]challenge.ProviderTimeout),
+		config:    config,
 	}
 
-	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
+	for k, sConfig := range config.ServerConfigs {
+		cfg := NewDefaultConfig()
 
-	if config.APIVersion <= 0 {
-		err := client.SetAPIVersion(context.Background())
+		cfg.TTL = config.TTL
+		cfg.PropagationTimeout = config.PropagationTimeout
+		cfg.PollingInterval = config.PollingInterval
+
+		cfg.Host = sConfig.Host
+		cfg.APIKey = sConfig.APIKey
+		cfg.ServerName = sConfig.ServerName
+		cfg.APIVersion = sConfig.APIVersion
+
+		provider, err := newInternalDNSProviderConfig(cfg)
 		if err != nil {
-			log.Warn("pdns: failed to get API version.", log.ErrorAttr(err))
+			return nil, fmt.Errorf("pdns%s: %w", scope(k), err)
+		}
+
+		m.providers[k] = provider
+	}
+
+	return m, nil
+}
+
+// Present creates a TXT record to fulfill the dns-01 challenge.
+func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
+	for id, provider := range d.providers {
+		err := provider.Present(ctx, domain, token, keyAuth)
+		if err != nil {
+			return fmt.Errorf("pdns%s: %w", scope(id), err)
 		}
 	}
 
-	return &DNSProvider{config: config, client: client}, nil
+	return nil
+}
+
+// CleanUp removes the TXT record matching the specified parameters.
+func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
+	for id, provider := range d.providers {
+		err := provider.CleanUp(ctx, domain, token, keyAuth)
+		if err != nil {
+			return fmt.Errorf("pdns%s: %w", scope(id), err)
+		}
+	}
+
+	return nil
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.
@@ -128,128 +167,10 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
-// Present creates a TXT record to fulfill the dns-01 challenge.
-func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
-	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
-
-	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
-	if err != nil {
-		return fmt.Errorf("pdns: could not find zone for domain %q: %w", domain, err)
+func scope(id string) string {
+	if id != "" {
+		return "[" + id + "]"
 	}
 
-	zone, err := d.client.GetHostedZone(ctx, authZone)
-	if err != nil {
-		return fmt.Errorf("pdns: get hosted zone for %s: %w", authZone, err)
-	}
-
-	name := info.EffectiveFQDN
-	if d.client.APIVersion() == 0 {
-		// pre-v1 API wants non-fqdn
-		name = dns01.UnFqdn(info.EffectiveFQDN)
-	}
-
-	// Look for existing records.
-	existingRRSet := findTxtRecord(zone, info.EffectiveFQDN)
-
-	var records []internal.Record
-	if existingRRSet != nil {
-		records = existingRRSet.Records
-	}
-
-	records = append(records, internal.Record{
-		Content:  strconv.Quote(info.Value),
-		Disabled: false,
-
-		// pre-v1 API
-		Type: "TXT",
-		Name: name,
-		TTL:  d.config.TTL,
-	})
-
-	rrSets := internal.RRSets{
-		RRSets: []internal.RRSet{{
-			Name:       name,
-			ChangeType: "REPLACE",
-			Type:       "TXT",
-			Kind:       "Master",
-			TTL:        d.config.TTL,
-			Records:    records,
-		}},
-	}
-
-	err = d.client.UpdateRecords(ctx, zone, rrSets)
-	if err != nil {
-		return fmt.Errorf("pdns: update records: %w", err)
-	}
-
-	err = d.client.Notify(ctx, zone)
-	if err != nil {
-		return fmt.Errorf("pdns: notify: %w", err)
-	}
-
-	return nil
-}
-
-// CleanUp removes the TXT record matching the specified parameters.
-func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
-	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
-
-	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
-	if err != nil {
-		return fmt.Errorf("pdns: could not find zone for domain %q: %w", domain, err)
-	}
-
-	zone, err := d.client.GetHostedZone(ctx, authZone)
-	if err != nil {
-		return fmt.Errorf("pdns: get hosted zone for %s: %w", authZone, err)
-	}
-
-	// Look for existing records.
-	set := findTxtRecord(zone, info.EffectiveFQDN)
-	if set == nil {
-		return fmt.Errorf("pdns: no existing record found for %s", info.EffectiveFQDN)
-	}
-
-	var records []internal.Record
-
-	for _, r := range set.Records {
-		if r.Content != strconv.Quote(info.Value) {
-			records = append(records, r)
-		}
-	}
-
-	rrSet := internal.RRSet{
-		Name: set.Name,
-		Type: set.Type,
-	}
-
-	if len(records) > 0 {
-		rrSet.ChangeType = "REPLACE"
-		rrSet.TTL = d.config.TTL
-		rrSet.Records = records
-	} else {
-		rrSet.ChangeType = "DELETE"
-	}
-
-	err = d.client.UpdateRecords(ctx, zone, internal.RRSets{RRSets: []internal.RRSet{rrSet}})
-	if err != nil {
-		return fmt.Errorf("pdns: update records: %w", err)
-	}
-
-	err = d.client.Notify(ctx, zone)
-	if err != nil {
-		return fmt.Errorf("pdns: notify: %w", err)
-	}
-
-	return nil
-}
-
-func findTxtRecord(zone *internal.HostedZone, fqdn string) *internal.RRSet {
-	for _, set := range zone.RRSets {
-		if set.Type == "TXT" && (set.Name == dns01.UnFqdn(fqdn) || set.Name == fqdn) {
-			return &set
-		}
-	}
-
-	return nil
+	return id
 }

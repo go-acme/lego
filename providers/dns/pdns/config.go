@@ -65,6 +65,7 @@ type multiConfig struct {
 
 func newDefaultMultiConfig() *multiConfig {
 	return &multiConfig{
+		ServerConfigs:      make(map[string]*serverConfig),
 		TTL:                env.GetOrDefaultInt(EnvTTL, dns01.DefaultTTL),
 		PropagationTimeout: env.GetOrDefaultSecond(EnvPropagationTimeout, 120*time.Second),
 		PollingInterval:    env.GetOrDefaultSecond(EnvPollingInterval, 2*time.Second),

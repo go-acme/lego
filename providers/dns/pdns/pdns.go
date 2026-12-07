@@ -2,6 +2,7 @@ package pdns
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -67,10 +68,6 @@ func NewDNSProvider() (*DNSProvider, error) {
 		sConfig.APIKey = values[v.Key()]
 		sConfig.ServerName = env.GetOrDefaultString(v.Server(), "localhost")
 		sConfig.APIVersion = env.GetOrDefaultInt(v.Version(), 0)
-
-		if config.ServerConfigs == nil {
-			config.ServerConfigs = make(map[string]*serverConfig)
-		}
 
 		config.ServerConfigs[k] = sConfig
 	}
@@ -151,14 +148,16 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 // CleanUp removes the TXT record matching the specified parameters.
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
+	var err error
+
 	for id, provider := range d.providers {
-		err := provider.CleanUp(ctx, domain, token, keyAuth)
-		if err != nil {
-			return fmt.Errorf("pdns%s: %w", scope(id), err)
+		errC := provider.CleanUp(ctx, domain, token, keyAuth)
+		if errC != nil {
+			err = errors.Join(err, fmt.Errorf("pdns%s: %w", scope(id), errC))
 		}
 	}
 
-	return nil
+	return err
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.

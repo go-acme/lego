@@ -3,6 +3,7 @@ package pdns
 import (
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester"
@@ -234,5 +235,106 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 		Build(t)
 
 	err := provider.CleanUp(t.Context(), "example.org", "abc", "123d==")
+	require.NoError(t, err)
+}
+
+func mockServer(key string) *servermock.Builder[*httptest.Server] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*httptest.Server, error) {
+			return server, nil
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			With("X-Api-Key", key),
+	).
+		Route("GET /api",
+			servermock.JSONEncode([]map[string]any{{"url": "/x", "version": 4}}),
+		)
+}
+
+func TestDNSProvider_Present_multi(t *testing.T) {
+	mConfig := newDefaultMultiConfig()
+
+	serverA := mockServer("secret0").
+		Route("GET /api/v4/servers/localhost/zones/example.org.",
+			servermock.ResponseFromInternal("zone.json"),
+		).
+		Route("PATCH /api/v4/servers/localhost/zones/example.org.",
+			servermock.Noop(),
+			servermock.CheckRequestJSONBodyFromInternal("zone_a.json"),
+		).
+		Route("PUT /api/v4/servers/localhost/zones/example.org./notify",
+			servermock.Noop(),
+		).Build(t)
+
+	serverB := mockServer("secret1").
+		Route("GET /api/v4/servers/localhost/zones/example.org.",
+			servermock.ResponseFromInternal("zone.json"),
+		).
+		Route("PATCH /api/v4/servers/localhost/zones/example.org.",
+			servermock.Noop(),
+			servermock.CheckRequestJSONBodyFromInternal("zone_a.json"),
+		).
+		Route("PUT /api/v4/servers/localhost/zones/example.org./notify",
+			servermock.Noop(),
+		).
+		Build(t)
+
+	servers := []*httptest.Server{serverA, serverB}
+
+	for i, server := range servers {
+		sConfig := newDefaultServerConfig()
+		sConfig.APIKey = "secret" + strconv.Itoa(i)
+		sConfig.Host, _ = url.Parse(server.URL)
+		sConfig.HTTPClient = server.Client()
+
+		mConfig.ServerConfigs[strconv.Itoa(i)] = sConfig
+	}
+
+	provider, err := newDNSProviderMultiConfig(mConfig)
+	require.NoError(t, err)
+
+	err = provider.Present(t.Context(), "example.org", "abc", "123d==")
+	require.NoError(t, err)
+}
+
+func TestDNSProvider_CleanUp_multi(t *testing.T) {
+	mConfig := newDefaultMultiConfig()
+
+	serverA := mockServer("secret0").
+		Route("GET /api/v4/servers/localhost/zones/example.org.",
+			servermock.ResponseFromInternal("zone_b.json"),
+		).
+		Route("PATCH /api/v4/servers/localhost/zones",
+			servermock.ResponseFromInternal("zone.json"),
+			servermock.CheckRequestJSONBodyFromInternal("zone_update-request.json"),
+		).
+		Build(t)
+
+	serverB := mockServer("secret1").
+		Route("GET /api/v4/servers/localhost/zones/example.org.",
+			servermock.ResponseFromInternal("zone_b.json"),
+		).
+		Route("PATCH /api/v4/servers/localhost/zones",
+			servermock.ResponseFromInternal("zone.json"),
+			servermock.CheckRequestJSONBodyFromInternal("zone_update-request.json"),
+		).
+		Build(t)
+
+	servers := []*httptest.Server{serverA, serverB}
+
+	for i, server := range servers {
+		sConfig := newDefaultServerConfig()
+		sConfig.APIKey = "secret" + strconv.Itoa(i)
+		sConfig.Host, _ = url.Parse(server.URL)
+		sConfig.HTTPClient = server.Client()
+
+		mConfig.ServerConfigs[strconv.Itoa(i)] = sConfig
+	}
+
+	provider, err := newDNSProviderMultiConfig(mConfig)
+	require.NoError(t, err)
+
+	err = provider.CleanUp(t.Context(), "example.org", "abc", "123d==")
 	require.NoError(t, err)
 }

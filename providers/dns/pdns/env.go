@@ -54,41 +54,43 @@ func newEnvNames(suffix string) *envNames {
 	return &envNames{suffix: suffix}
 }
 
-func (e *envNames) Set(prefix, envName string) {
-	switch prefix {
-	case EnvAPIURL + "_":
-		e.host = envName
-	case EnvAPIKey + "_":
-		e.key = envName
-	case EnvServerName + "_":
-		e.server = envName
-	case EnvAPIVersion + "_":
-		e.version = envName
+func (e *envNames) Set(baseName, effectiveName string) {
+	switch baseName {
+	case EnvAPIURL:
+		e.host = effectiveName
+	case EnvAPIKey:
+		e.key = effectiveName
+	case EnvServerName:
+		e.server = effectiveName
+	case EnvAPIVersion:
+		e.version = effectiveName
 	}
 }
 
 func parseEnvMapping(environ []string) map[string]*envNames {
-	prefixes := []string{
-		EnvAPIURL + "_",
-		EnvAPIKey + "_",
-		EnvServerName + "_",
-		EnvAPIVersion + "_",
+	envs := []string{
+		EnvAPIURL,
+		EnvAPIKey,
+		EnvServerName,
+		EnvAPIVersion,
 	}
 
 	mapping := map[string]*envNames{}
 
 	for _, s := range environ {
-		for _, prefix := range prefixes {
+		for _, envName := range envs {
+			prefix := envName + "_"
+
 			if !strings.HasPrefix(s, prefix) {
 				continue
 			}
 
-			envName, _, found := strings.Cut(s, "=")
+			effectiveName, _, found := strings.Cut(s, "=")
 			if !found {
 				continue
 			}
 
-			suffix := strings.TrimPrefix(envName, prefix)
+			suffix := strings.TrimPrefix(effectiveName, prefix)
 
 			name := normalizeName(suffix)
 
@@ -101,7 +103,7 @@ func parseEnvMapping(environ []string) map[string]*envNames {
 			}
 
 			names := mapping[name]
-			names.Set(prefix, envName)
+			names.Set(envName, effectiveName)
 		}
 	}
 

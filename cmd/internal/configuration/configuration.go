@@ -94,6 +94,8 @@ type Certificate struct {
 
 	KeyType certcrypto.KeyType `yaml:"keyType,omitempty"`
 
+	PrivateKey string `yaml:"privateKey,omitempty"`
+
 	Challenge string `yaml:"challenge,omitempty"`
 	Account   string `yaml:"account,omitempty"`
 

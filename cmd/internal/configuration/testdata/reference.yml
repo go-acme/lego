@@ -66,6 +66,7 @@ certificates:
       - example.com
       - '*.example.com'
     csr: /tmp/foo.csr
+    privateKey: /tmp/foo.key
     preferredChain: "ISRG Root X1"
     profile: "tls"
     enableCommonName: true

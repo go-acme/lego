@@ -122,6 +122,7 @@ func newDNSProviderMultiConfig(config *multiConfig) (*DNSProvider, error) {
 		cfg.APIKey = sConfig.APIKey
 		cfg.ServerName = sConfig.ServerName
 		cfg.APIVersion = sConfig.APIVersion
+		cfg.HTTPClient = sConfig.HTTPClient
 
 		provider, err := newInternalDNSProviderConfig(cfg)
 		if err != nil {

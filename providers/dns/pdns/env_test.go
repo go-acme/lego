@@ -93,15 +93,39 @@ func Test_parseEnvMapping(t *testing.T) {
 			},
 		},
 		{
-			desc: "single suffix + FILE",
+			desc: "no suffix + _FILE",
 			environ: []string{
-				EnvAPIURL + "_FILE_FOO=x",
+				EnvAPIURL + "_FILE=x",
+				EnvAPIKey + "_FILE=x",
+			},
+			expected: map[string]*envNames{},
+		},
+		{
+			desc: "single suffix + _FILE",
+			environ: []string{
+				EnvAPIURL + "_FOO_FILE=x",
 			},
 			expected: map[string]*envNames{
 				"foo": {
 					suffix:  "FOO",
-					host:    "PDNS_API_URL_FILE_FOO",
+					host:    "PDNS_API_URL_FOO",
 					key:     "",
+					server:  "",
+					version: "",
+				},
+			},
+		},
+		{
+			desc: "single suffix, mixed with and without _FILE",
+			environ: []string{
+				EnvAPIURL + "_FOO=x",
+				EnvAPIKey + "_FOO_FILE=x",
+			},
+			expected: map[string]*envNames{
+				"foo": {
+					suffix:  "FOO",
+					host:    "PDNS_API_URL_FOO",
+					key:     "PDNS_API_KEY_FOO",
 					server:  "",
 					version: "",
 				},

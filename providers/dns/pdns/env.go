@@ -97,7 +97,13 @@ func parseEnvMapping(environ []string) (map[string]*envNames, error) {
 				continue
 			}
 
-			suffix := strings.TrimPrefix(strings.TrimPrefix(effectiveName, prefix), "FILE_")
+			// The "_FILE" variant is resolved by env.GetOrFile from the base name.
+			baseName := strings.TrimSuffix(effectiveName, "_FILE")
+
+			suffix, ok := strings.CutPrefix(baseName, prefix)
+			if !ok {
+				continue
+			}
 
 			name := normalizeName(suffix)
 
@@ -118,7 +124,7 @@ func parseEnvMapping(environ []string) (map[string]*envNames, error) {
 				)
 			}
 
-			names.Set(envName, effectiveName)
+			names.Set(envName, baseName)
 		}
 	}
 

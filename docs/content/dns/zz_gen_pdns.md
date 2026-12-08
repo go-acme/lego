@@ -68,6 +68,34 @@ PowerDNS Notes:
 - In order to have the SOA serial automatically increment each time the `_acme-challenge` record is added/modified via the API, set `SOA-EDIT-API` to `INCEPTION-INCREMENT` for the zone in the `domainmetadata` table
 - Some PowerDNS servers doesn't have root API endpoints enabled and API version autodetection will not work. In that case version number can be defined using `PDNS_API_VERSION`.
 
+## Multiple Main Nodes
+
+Several PowerDNS main nodes can be configured with suffixed environment variables:
+
+- `PDNS_API_URL_<NAME>` (required)
+- `PDNS_API_KEY_<NAME>`
+- `PDNS_SERVER_NAME_<NAME>`
+- `PDNS_API_VERSION_<NAME>`
+
+Only `PDNS_API_URL_<NAME>` is required.
+
+{{% notice note %}}
+The non-suffixed environment variable `PDNS_API_URL` is ignored when suffixed environment variables are used.
+{{% /notice %}}
+
+Each other option, without a suffixed override, uses the value of the non-suffixed variable (ex: `PDNS_API_KEY`).
+
+```bash
+# The nodes BAR and FAR share the same API key (PDNS_API_KEY),
+# but the node FOO uses its own API key.
+PDNS_API_URL_FOO=http://pdns-server-1:80/ \
+PDNS_API_KEY_FOO=xxx \
+PDNS_API_URL_BAR=http://pdns-server-2:80/ \
+PDNS_API_URL_FAR=http://pdns-server-4:80/ \
+PDNS_API_KEY=yyy \
+lego run --dns pdns -d '*.example.com' -d example.com
+```
+
 
 
 ## More information

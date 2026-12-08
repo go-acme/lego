@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_parseEnvMapping(t *testing.T) {
@@ -143,7 +144,7 @@ func Test_parseEnvMapping_defaults(t *testing.T) {
 				EnvAPIKey + "_FOO=x",
 			},
 			expected: &envNames{
-				host:    "",
+				host:    EnvAPIURL + "_FOO",
 				key:     EnvAPIKey + "_FOO",
 				server:  EnvServerName,
 				version: EnvAPIVersion,
@@ -155,7 +156,7 @@ func Test_parseEnvMapping_defaults(t *testing.T) {
 				EnvServerName + "_FOO=x",
 			},
 			expected: &envNames{
-				host:    "",
+				host:    EnvAPIURL + "_FOO",
 				key:     EnvAPIKey,
 				server:  EnvServerName + "_FOO",
 				version: EnvAPIVersion,
@@ -167,7 +168,7 @@ func Test_parseEnvMapping_defaults(t *testing.T) {
 				EnvAPIVersion + "_FOO=x",
 			},
 			expected: &envNames{
-				host:    "",
+				host:    EnvAPIURL + "_FOO",
 				key:     EnvAPIKey,
 				server:  EnvServerName,
 				version: EnvAPIVersion + "_FOO",
@@ -195,6 +196,9 @@ func Test_parseEnvMapping_defaults(t *testing.T) {
 			t.Parallel()
 
 			mapping := parseEnvMapping(test.environ)
+
+			require.Len(t, mapping, 1)
+			require.NotNil(t, mapping["foo"])
 
 			names := mapping["foo"]
 

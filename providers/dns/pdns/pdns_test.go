@@ -33,35 +33,31 @@ func TestNewDNSProvider(t *testing.T) {
 		{
 			desc: "success",
 			envVars: map[string]string{
-				EnvAPIURL:     "http://example.com",
-				EnvAPIKey:     "123",
-				EnvAPIVersion: "4",
+				EnvAPIURL: "http://example.com",
+				EnvAPIKey: "123",
 			},
 		},
 		{
 			desc: "missing credentials",
 			envVars: map[string]string{
-				EnvAPIURL:     "",
-				EnvAPIKey:     "",
-				EnvAPIVersion: "4",
+				EnvAPIURL: "",
+				EnvAPIKey: "",
 			},
 			expected: "pdns: some credentials information are missing: PDNS_API_URL,PDNS_API_KEY",
 		},
 		{
 			desc: "missing api key",
 			envVars: map[string]string{
-				EnvAPIURL:     "http://example.com",
-				EnvAPIKey:     "",
-				EnvAPIVersion: "4",
+				EnvAPIURL: "http://example.com",
+				EnvAPIKey: "",
 			},
 			expected: "pdns: some credentials information are missing: PDNS_API_KEY",
 		},
 		{
 			desc: "missing API URL",
 			envVars: map[string]string{
-				EnvAPIURL:     "",
-				EnvAPIKey:     "123",
-				EnvAPIVersion: "4",
+				EnvAPIURL: "",
+				EnvAPIKey: "123",
 			},
 			expected: "pdns: some credentials information are missing: PDNS_API_URL",
 		},
@@ -70,7 +66,6 @@ func TestNewDNSProvider(t *testing.T) {
 			envVars: map[string]string{
 				EnvAPIURL + "_FOO": "http://example.com",
 				EnvAPIKey + "_FOO": "123",
-				EnvAPIVersion:      "4",
 			},
 		},
 		{
@@ -78,7 +73,6 @@ func TestNewDNSProvider(t *testing.T) {
 			envVars: map[string]string{
 				EnvAPIURL + "_FOO": "http://example.com",
 				EnvAPIKey + "_FOO": "",
-				EnvAPIVersion:      "4",
 			},
 			expected: "pdns[foo]: some credentials information are missing: PDNS_API_KEY",
 		},
@@ -87,7 +81,6 @@ func TestNewDNSProvider(t *testing.T) {
 			envVars: map[string]string{
 				EnvAPIURL + "_FOO": "",
 				EnvAPIKey + "_FOO": "123",
-				EnvAPIVersion:      "4",
 			},
 			expected: "pdns[foo]: some credentials information are missing: PDNS_API_URL_FOO",
 		},
@@ -97,7 +90,6 @@ func TestNewDNSProvider(t *testing.T) {
 				EnvAPIKey:              "",
 				EnvAPIURL:              "",
 				EnvServerName + "_FOO": "example.com",
-				EnvAPIVersion:          "4",
 			},
 			expected: "pdns[foo]: some credentials information are missing: PDNS_API_URL_FOO,PDNS_API_KEY",
 		},
@@ -108,6 +100,9 @@ func TestNewDNSProvider(t *testing.T) {
 			defer envTest.RestoreEnv()
 
 			envTest.ClearEnv()
+
+			// Force the API version to 4 to avoid a useless HTTP call related to version.
+			test.envVars[EnvAPIVersion] = "4"
 
 			envTest.Apply(test.envVars)
 

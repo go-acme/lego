@@ -23,10 +23,12 @@ body:
         - Library
         - Binary
         - Docker image
+        - Snap Package
         - go install
         - Through 1Panel
         - Through Bitnami
         - Through Caddy
+        - Through certbot-dns-multi
         - Through Certimate
         - Through Dokku plugin
         - Through Home Assistant plugin

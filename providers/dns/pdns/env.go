@@ -90,7 +90,7 @@ func parseEnvMapping(environ []string) map[string]*envNames {
 				continue
 			}
 
-			suffix := strings.TrimPrefix(effectiveName, prefix)
+			suffix := strings.TrimPrefix(strings.TrimPrefix(effectiveName, prefix), "FILE_")
 
 			name := normalizeName(suffix)
 

@@ -91,6 +91,21 @@ func Test_parseEnvMapping(t *testing.T) {
 				},
 			},
 		},
+		{
+			desc: "single suffix + FILE",
+			environ: []string{
+				EnvAPIURL + "_FILE_FOO=x",
+			},
+			expected: map[string]*envNames{
+				"foo": {
+					suffix:  "FOO",
+					host:    "PDNS_API_URL_FILE_FOO",
+					key:     "",
+					server:  "",
+					version: "",
+				},
+			},
+		},
 	}
 
 	for _, test := range testCases {

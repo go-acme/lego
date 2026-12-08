@@ -28,9 +28,14 @@ func obtain(ctx context.Context, lazySetup lzSetUp, certID string, certConfig *c
 func obtainForDomains(ctx context.Context, client *lego.Client, certID string, certConfig *configuration.Certificate, certsStorage *storage.CertificatesStorage, hookManager *hook.Manager) error {
 	request := newObtainRequest(certConfig, certConfig.Domains)
 
-	// NOTE(ldez): I didn't add an option to set a private key as the file.
-	// I didn't find a use case for it when using the file configuration.
-	// Maybe this can be added in the future.
+	if certConfig.PrivateKey != "" {
+		var err error
+
+		request.PrivateKey, err = storage.ReadPrivateKeyFile(certConfig.PrivateKey)
+		if err != nil {
+			return fmt.Errorf("load private key: %w", err)
+		}
+	}
 
 	err := hookManager.PreForDomains(ctx, certID, request)
 	if err != nil {
@@ -73,9 +78,12 @@ func obtainForCSR(ctx context.Context, client *lego.Client, certID string, certC
 	// obtain a certificate for this CSR
 	request := newObtainForCSRRequest(certConfig, csr)
 
-	// NOTE(ldez): I didn't add an option to set a private key as the file.
-	// I didn't find a use case for it when using the file configuration.
-	// Maybe this can be added in the future.
+	if certConfig.PrivateKey != "" {
+		request.PrivateKey, err = storage.ReadPrivateKeyFile(certConfig.PrivateKey)
+		if err != nil {
+			return fmt.Errorf("load private key: %w", err)
+		}
+	}
 
 	err = hookManager.PreForCSR(ctx, certID, request)
 	if err != nil {

@@ -87,7 +87,12 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, cha
 
 	request := newObtainRequest(p.certConfig, renewalDomains)
 
-	if p.certConfig.Renew != nil && p.certConfig.Renew.ReuseKey {
+	if p.certConfig.PrivateKey != "" {
+		request.PrivateKey, err = storage.ReadPrivateKeyFile(p.certConfig.PrivateKey)
+		if err != nil {
+			return fmt.Errorf("load private key: %w", err)
+		}
+	} else if p.certConfig.Renew != nil && p.certConfig.Renew.ReuseKey {
 		request.PrivateKey, err = p.certsStorage.ReadPrivateKey(certID)
 		if err != nil {
 			return err
@@ -181,6 +186,13 @@ func (p *renewProcessor) renewForCSR(ctx context.Context, certID string, changed
 	)
 
 	request := newObtainForCSRRequest(p.certConfig, csr)
+
+	if p.certConfig.PrivateKey != "" {
+		request.PrivateKey, err = storage.ReadPrivateKeyFile(p.certConfig.PrivateKey)
+		if err != nil {
+			return fmt.Errorf("load private key: %w", err)
+		}
+	}
 
 	if replacesCertID != "" {
 		request.ReplacesCertID = replacesCertID

@@ -83,6 +83,12 @@ certificates:
     # Mutually exclusive with `domains`.
     csr: /tmp/foo.csr
 
+    # The path to a private key (in PEM encoding) for the certificate.
+    # By default, a private key is generated.
+    #
+    # Optional.
+    privateKey: /tmp/foo.key
+
     # The preferred chain to use.
     #
     # Optional.

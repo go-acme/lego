@@ -105,6 +105,24 @@ func lookupSoaByFqdnTestCases(t *testing.T) []lookupSoaByFqdnTestCase {
 			},
 		},
 		{
+			desc:      "a refusing nameserver does not override a valid response",
+			fqdn:      "mail.example.com.",
+			zone:      "example.com.",
+			primaryNs: "ns1.example.com.",
+			nameservers: []string{
+				dnsmock.NewServer().
+					Query("mail.example.com. SOA", dnsmock.Error(dns.RcodeSuccess)).
+					Query("example.com. SOA", dnsmock.SOA("")).
+					Build(t).
+					String(),
+				dnsmock.NewServer().
+					Query("mail.example.com. SOA", dnsmock.Error(dns.RcodeRefused)).
+					Query("example.com. SOA", dnsmock.Error(dns.RcodeRefused)).
+					Build(t).
+					String(),
+			},
+		},
+		{
 			desc:        "only non-existent nameservers",
 			fqdn:        "mail.example.com.",
 			zone:        "example.com.",

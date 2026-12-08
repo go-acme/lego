@@ -81,6 +81,8 @@ func handleRegistration(ctx context.Context, cmd *cli.Command, lazyClient lzSetU
 		if account.Registration == nil {
 			client, err := lazyClient()
 			if err != nil {
+				_ = accountsStorage.Delete(account)
+
 				return fmt.Errorf("set up client: %w", err)
 			}
 

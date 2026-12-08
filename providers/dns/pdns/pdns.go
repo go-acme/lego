@@ -56,7 +56,7 @@ func NewDNSProvider() (*DNSProvider, error) {
 	config := newDefaultMultiConfig()
 
 	for k, v := range mapping {
-		values, err := env.Get(v.Key(), v.Host())
+		values, err := env.Get(v.Host(), v.Key())
 		if err != nil {
 			return nil, fmt.Errorf("pdns%s: %w", scope(k), err)
 		}

@@ -7,6 +7,8 @@ import (
 	"github.com/go-acme/lego/v5/log"
 )
 
+const suffixSeparator = "_"
+
 type envNames struct {
 	suffix string
 
@@ -17,6 +19,10 @@ type envNames struct {
 }
 
 func (e *envNames) Host() string {
+	if e.host == "" {
+		return EnvAPIURL + suffixSeparator + e.suffix
+	}
+
 	return e.host
 }
 
@@ -79,7 +85,7 @@ func parseEnvMapping(environ []string) map[string]*envNames {
 
 	for _, s := range environ {
 		for _, envName := range envs {
-			prefix := envName + "_"
+			prefix := envName + suffixSeparator
 
 			if !strings.HasPrefix(s, prefix) {
 				continue

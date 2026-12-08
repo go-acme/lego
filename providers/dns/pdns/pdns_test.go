@@ -15,7 +15,13 @@ const envDomain = envNamespace + "DOMAIN"
 
 var envTest = tester.NewEnvTest(
 	EnvAPIURL,
-	EnvAPIKey).
+	EnvAPIKey,
+	EnvAPIVersion,
+	EnvServerName,
+	EnvAPIURL+"_FOO",
+	EnvAPIKey+"_FOO",
+	EnvServerName+"_FOO",
+).
 	WithDomain(envDomain)
 
 func TestNewDNSProvider(t *testing.T) {
@@ -27,33 +33,73 @@ func TestNewDNSProvider(t *testing.T) {
 		{
 			desc: "success",
 			envVars: map[string]string{
-				EnvAPIKey: "123",
-				EnvAPIURL: "http://example.com",
+				EnvAPIURL:     "http://example.com",
+				EnvAPIKey:     "123",
+				EnvAPIVersion: "4",
 			},
 		},
 		{
 			desc: "missing credentials",
 			envVars: map[string]string{
-				EnvAPIKey: "",
-				EnvAPIURL: "",
+				EnvAPIURL:     "",
+				EnvAPIKey:     "",
+				EnvAPIVersion: "4",
 			},
-			expected: "pdns: some credentials information are missing: PDNS_API_KEY,PDNS_API_URL",
+			expected: "pdns: some credentials information are missing: PDNS_API_URL,PDNS_API_KEY",
 		},
 		{
 			desc: "missing api key",
 			envVars: map[string]string{
-				EnvAPIKey: "",
-				EnvAPIURL: "http://example.com",
+				EnvAPIURL:     "http://example.com",
+				EnvAPIKey:     "",
+				EnvAPIVersion: "4",
 			},
 			expected: "pdns: some credentials information are missing: PDNS_API_KEY",
 		},
 		{
 			desc: "missing API URL",
 			envVars: map[string]string{
-				EnvAPIKey: "123",
-				EnvAPIURL: "",
+				EnvAPIURL:     "",
+				EnvAPIKey:     "123",
+				EnvAPIVersion: "4",
 			},
 			expected: "pdns: some credentials information are missing: PDNS_API_URL",
+		},
+		{
+			desc: "success (suffixed)",
+			envVars: map[string]string{
+				EnvAPIURL + "_FOO": "http://example.com",
+				EnvAPIKey + "_FOO": "123",
+				EnvAPIVersion:      "4",
+			},
+		},
+		{
+			desc: "missing api key (suffixed)",
+			envVars: map[string]string{
+				EnvAPIURL + "_FOO": "http://example.com",
+				EnvAPIKey + "_FOO": "",
+				EnvAPIVersion:      "4",
+			},
+			expected: "pdns[foo]: some credentials information are missing: PDNS_API_KEY",
+		},
+		{
+			desc: "missing API URL (suffixed)",
+			envVars: map[string]string{
+				EnvAPIURL + "_FOO": "",
+				EnvAPIKey + "_FOO": "123",
+				EnvAPIVersion:      "4",
+			},
+			expected: "pdns[foo]: some credentials information are missing: PDNS_API_URL_FOO",
+		},
+		{
+			desc: "missing credentials (suffixed)",
+			envVars: map[string]string{
+				EnvAPIKey:              "",
+				EnvAPIURL:              "",
+				EnvServerName + "_FOO": "example.com",
+				EnvAPIVersion:          "4",
+			},
+			expected: "pdns[foo]: some credentials information are missing: PDNS_API_URL_FOO,PDNS_API_KEY",
 		},
 	}
 
@@ -81,21 +127,21 @@ func TestNewDNSProvider(t *testing.T) {
 func TestNewDNSProviderConfig(t *testing.T) {
 	testCases := []struct {
 		desc             string
+		host             *url.URL
 		apiKey           string
 		customAPIVersion int
-		host             *url.URL
 		expected         string
 	}{
 		{
 			desc:   "success",
-			apiKey: "123",
 			host:   mustParse("http://example.com"),
+			apiKey: "123",
 		},
 		{
 			desc:             "success custom API version",
+			host:             mustParse("http://example.com"),
 			apiKey:           "123",
 			customAPIVersion: 1,
-			host:             mustParse("http://example.com"),
 		},
 		{
 			desc:     "missing credentials",
@@ -103,8 +149,8 @@ func TestNewDNSProviderConfig(t *testing.T) {
 		},
 		{
 			desc:     "missing API key",
-			apiKey:   "",
 			host:     mustParse("http://example.com"),
+			apiKey:   "",
 			expected: "pdns: API key missing",
 		},
 		{
@@ -117,8 +163,8 @@ func TestNewDNSProviderConfig(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			config := NewDefaultConfig()
-			config.APIKey = test.apiKey
 			config.Host = test.host
+			config.APIKey = test.apiKey
 			config.APIVersion = test.customAPIVersion
 
 			p, err := NewDNSProviderConfig(config)

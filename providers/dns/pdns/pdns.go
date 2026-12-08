@@ -40,7 +40,10 @@ type DNSProvider struct {
 // NewDNSProvider returns a DNSProvider instance configured for pdns.
 // Credentials must be passed in the environment variables.
 func NewDNSProvider() (*DNSProvider, error) {
-	mapping := parseEnvMapping(os.Environ())
+	mapping, err := parseEnvMapping(os.Environ())
+	if err != nil {
+		return nil, fmt.Errorf("pdns: %w", err)
+	}
 
 	if len(mapping) == 0 {
 		mapping[""] = &envNames{

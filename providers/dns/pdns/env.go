@@ -1,6 +1,7 @@
 package pdns
 
 import (
+	"fmt"
 	"strings"
 	"unicode"
 
@@ -73,7 +74,7 @@ func (e *envNames) Set(baseName, effectiveName string) {
 	}
 }
 
-func parseEnvMapping(environ []string) map[string]*envNames {
+func parseEnvMapping(environ []string) (map[string]*envNames, error) {
 	envs := []string{
 		EnvAPIURL,
 		EnvAPIKey,
@@ -109,11 +110,19 @@ func parseEnvMapping(environ []string) map[string]*envNames {
 			}
 
 			names := mapping[name]
+
+			if names.suffix != suffix {
+				return nil, fmt.Errorf(
+					"environment variable names inconsistency: the suffixes %q and %q produce the same name %q",
+					names.suffix, suffix, name,
+				)
+			}
+
 			names.Set(envName, effectiveName)
 		}
 	}
 
-	return mapping
+	return mapping, nil
 }
 
 func normalizeName(suffix string) string {

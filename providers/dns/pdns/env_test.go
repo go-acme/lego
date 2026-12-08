@@ -113,11 +113,22 @@ func Test_parseEnvMapping(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			t.Parallel()
 
-			mapping := parseEnvMapping(test.environ)
+			mapping, err := parseEnvMapping(test.environ)
+			require.NoError(t, err)
 
 			assert.Equal(t, test.expected, mapping)
 		})
 	}
+}
+
+func Test_parseEnvMapping_error(t *testing.T) {
+	environ := []string{
+		EnvAPIURL + "_FOO_BAR=x",
+		EnvAPIURL + "_FOOBAR=x",
+	}
+
+	_, err := parseEnvMapping(environ)
+	require.EqualError(t, err, `environment variable names inconsistency: the suffixes "FOO_BAR" and "FOOBAR" produce the same name "foobar"`)
 }
 
 func Test_parseEnvMapping_defaults(t *testing.T) {
@@ -195,7 +206,8 @@ func Test_parseEnvMapping_defaults(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			t.Parallel()
 
-			mapping := parseEnvMapping(test.environ)
+			mapping, err := parseEnvMapping(test.environ)
+			require.NoError(t, err)
 
 			require.Len(t, mapping, 1)
 			require.NotNil(t, mapping["foo"])

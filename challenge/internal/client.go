@@ -82,25 +82,43 @@ func (c *Client) SendQueryCustom(ctx context.Context, fqdn string, rtype uint16,
 	}
 
 	var (
-		r      *dns.Msg
-		err    error
-		errAll error
+		last     *dns.Msg
+		fallback *dns.Msg
+		errAll   error
 	)
 
 	for _, ns := range nameservers {
-		r, err = c.exchange(ctx, m, ns)
-		if err == nil && len(r.Answer) > 0 {
-			break
+		r, err := c.exchange(ctx, m, ns)
+		if err != nil {
+			errAll = errors.Join(errAll, err)
+			continue
 		}
 
-		errAll = errors.Join(errAll, err)
+		last = r
+
+		if r.Rcode != dns.RcodeSuccess && r.Rcode != dns.RcodeNameError {
+			// REFUSED, SERVFAIL, etc. must not override a valid response from another nameserver.
+			continue
+		}
+
+		if len(r.Answer) > 0 {
+			return r, nil
+		}
+
+		if fallback == nil {
+			fallback = r
+		}
 	}
 
-	if err != nil {
-		return r, errAll
+	if fallback != nil {
+		return fallback, nil
 	}
 
-	return r, nil
+	if last != nil {
+		return last, nil
+	}
+
+	return nil, errAll
 }
 
 func (c *Client) exchange(ctx context.Context, m *dns.Msg, ns string) (*dns.Msg, error) {

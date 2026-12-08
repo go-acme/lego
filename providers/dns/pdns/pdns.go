@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
+	"github.com/go-acme/lego/v5/log"
 	"github.com/go-acme/lego/v5/platform/env"
 )
 
@@ -48,6 +49,8 @@ func NewDNSProvider() (*DNSProvider, error) {
 			server:  EnvServerName,
 			version: EnvAPIVersion,
 		}
+	} else if env.GetOrFile(EnvAPIURL) != "" {
+		log.Warnf(log.LazySprintf("The env var %s is ignored when using Multiple Main Nodes syntax.", EnvAPIURL))
 	}
 
 	config := newDefaultMultiConfig()

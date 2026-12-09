@@ -236,6 +236,12 @@ challenges:
       # The S3 bucket name to use for HTTP-01 based challenges. Challenges will be written to the S3 bucket.
       s3Bucket: 's3-bucket'
 
+      # Use the stateless mode for HTTP-01 based challenges: nothing is written or served by lego.
+      # The web server must already answer `.well-known/acme-challenge/<token>` with `<token>.<account key thumbprint>`.
+      #
+      # Optional.
+      stateless: true
+
   # The ID/Name of the challenge.
   #
   # Required.

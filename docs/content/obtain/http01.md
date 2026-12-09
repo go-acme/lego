@@ -103,3 +103,135 @@ To know the available options, read the [documentation]({{% ref "references/ref-
 
 {{% /tab %}}
 {{< /tabs >}}
+
+## Using the stateless mode
+
+In stateless mode, lego doesn't start a server and doesn't write any file: the web server must already answer the challenge requests.
+
+The expected response to `/.well-known/acme-challenge/<token>` is `<token>.<account key thumbprint>`.
+The token changes for each challenge, but the thumbprint is fixed for a given account key,
+so the web server can be configured once, with nothing to update between the issuances.
+
+{{% notice warning %}}
+If the account key changes (a new account, a key rollover), the thumbprint changes and the web server configuration must be updated.
+{{% /notice %}}
+
+### 1. Get the account thumbprint
+
+Register the account (or use an existing one), then display its thumbprint:
+
+```bash
+lego accounts list
+```
+
+```
+Found the following accounts:
+foo@example.com
+├── Email: foo@example.com
+├── Server: https://acme-v02.api.letsencrypt.org/directory
+├── Key Type: EC256
+├── Thumbprint: EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o
+└── Path: /path/to/.lego/accounts/acme-v02.api.letsencrypt.org/foo@example.com/account.json
+```
+
+### 2. Configure the web server
+
+The following examples use `EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o` as the thumbprint, replace it with yours.
+
+{{< tabs groupid="webservers" >}}
+{{% tab title="Apache" %}}
+
+Add the following to the `VirtualHost` listening on port 80 of your `httpd.conf`:
+
+```apache
+<LocationMatch "/.well-known/acme-challenge/(?<challenge>[-_a-zA-Z0-9]+)">
+    RewriteEngine On
+    RewriteRule "^([-_a-zA-Z0-9]+)$" "$1" [E=challenge:$1]
+    ErrorDocument 200 "%{ENV:MATCH_CHALLENGE}.EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o"
+    RewriteRule ^ - [L,R=200]
+</LocationMatch>
+```
+
+{{% /tab %}}
+{{% tab title="Caddy" %}}
+
+Add the following to your `Caddyfile`:
+
+```
+example.com {
+  @acme_challenge path_regexp ch ^/\.well-known/acme-challenge/([-_a-zA-Z0-9]+)$
+  respond @acme_challenge "{re.ch.1}.EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o" 200
+}
+```
+
+{{% /tab %}}
+{{% tab title="HAProxy" %}}
+
+Add the following to your configuration:
+
+```haproxy
+global
+    setenv ACCOUNT_THUMBPRINT 'EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o'
+
+frontend web
+    mode http
+    bind :80
+    http-request return status 200 content-type text/plain lf-string "%[path,field(-1,/)].${ACCOUNT_THUMBPRINT}\n" if { path_reg '^/.well-known/acme-challenge/[-_a-zA-Z0-9]+$' }
+```
+
+{{% /tab %}}
+{{% tab title="Nginx" %}}
+
+Add the following `location` to the `server` block listening on port 80 of your `nginx.conf`:
+
+```nginx
+location ~ ^/\.well-known/acme-challenge/([-_a-zA-Z0-9]+)$ {
+  default_type text/plain;
+  return 200 "$1.EbbEBSb6i06PMjEzo6mazerc8JC62aREYeex-kh78_o";
+}
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+### 3. Run lego
+
+{{< tabs groupid="usage-examples" >}}
+{{% tab title="Classic Way" %}}
+
+Execute the following command:
+
+```bash
+lego run -d 'example.com' --http --http.stateless
+```
+
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+
+{{% /tab %}}
+{{% tab title="With a Configuration File" %}}
+
+Create a `.lego.yml` file with the following content:
+
+```yaml
+challenges:
+  mychallenge:
+    http:
+      stateless: true
+
+certificates:
+  foo:
+    challenge: mychallenge
+    domains:
+      - example.com
+```
+
+And execute:
+
+```bash
+lego
+```
+
+To know the available options, read the [documentation]({{% ref "references/ref-file/#challenges" %}}).
+
+{{% /tab %}}
+{{< /tabs >}}

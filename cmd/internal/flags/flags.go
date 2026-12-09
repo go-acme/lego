@@ -380,6 +380,12 @@ func createHTTPChallengeFlags() []cli.Flag {
 			Sources:  cli.EnvVars(toEnvName(FlgHTTPS3Bucket)),
 			Usage:    "Set the S3 bucket name to use for HTTP-01 based challenges. Challenges will be written to the S3 bucket.",
 		},
+		&cli.BoolFlag{
+			Category: categoryHTTP01Challenge,
+			Name:     FlgHTTPStateless,
+			Sources:  cli.EnvVars(toEnvName(FlgHTTPStateless)),
+			Usage:    "Use the stateless mode for HTTP-01 based challenges: nothing is written or served by lego.",
+		},
 	}
 }
 

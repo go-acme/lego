@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"context"
+	"crypto"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -11,6 +13,7 @@ import (
 	"github.com/go-acme/lego/v5/cmd/internal/flags"
 	"github.com/go-acme/lego/v5/cmd/internal/storage"
 	"github.com/go-acme/lego/v5/log"
+	"github.com/go-jose/go-jose/v4"
 	"github.com/mattn/go-zglob"
 	"github.com/urfave/cli/v3"
 )
@@ -18,7 +21,8 @@ import (
 type ListAccount struct {
 	*storage.Account
 
-	Path string `json:"path,omitempty"`
+	Path       string `json:"path,omitempty"`
+	Thumbprint string `json:"thumbprint,omitempty"`
 }
 
 func createAccountsList() *cli.Command {
@@ -66,6 +70,10 @@ func listAccountsText(basePath string) error {
 		fmt.Println("├── Server:", account.Server)
 		fmt.Println("├── Key Type:", account.KeyType)
 
+		if account.Thumbprint != "" {
+			fmt.Println("├── Thumbprint:", account.Thumbprint)
+		}
+
 		if account.Registration != nil && account.Registration.Location != "" {
 			fmt.Println("├── Account URL:", account.Registration.Location)
 		}
@@ -102,11 +110,37 @@ func readAccounts(basePath string) ([]ListAccount, error) {
 			return nil, err
 		}
 
-		accounts = append(accounts, ListAccount{
+		listAccount := ListAccount{
 			Account: account,
 			Path:    filename,
-		})
+		}
+
+		listAccount.Thumbprint, err = getThumbprint(filename, account)
+		if err != nil {
+			log.Warn("Failed to get thumbprint from account", slog.String("filename", filename))
+		}
+
+		accounts = append(accounts, listAccount)
 	}
 
 	return accounts, nil
+}
+
+// getThumbprint returns the thumbprint of the account key, as used in the key authorizations.
+// https://datatracker.ietf.org/doc/html/rfc8555#section-8.1
+// https://datatracker.ietf.org/doc/html/rfc7638
+func getThumbprint(filename string, account *storage.Account) (string, error) {
+	key, err := storage.ReadPrivateKeyFile(filepath.Join(filepath.Dir(filename), account.GetID()+".key"))
+	if err != nil {
+		return "", err
+	}
+
+	jwk := &jose.JSONWebKey{Key: key.Public()}
+
+	sum, err := jwk.Thumbprint(crypto.SHA256)
+	if err != nil {
+		return "", fmt.Errorf("compute the account thumbprint: %w", err)
+	}
+
+	return base64.RawURLEncoding.EncodeToString(sum), nil
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns"
 	"github.com/go-acme/lego/v5/providers/http/memcached"
 	"github.com/go-acme/lego/v5/providers/http/s3"
+	"github.com/go-acme/lego/v5/providers/http/stateless"
 	"github.com/go-acme/lego/v5/providers/http/webroot"
 )
 
@@ -85,6 +86,9 @@ func createHTTPProvider(chlg *configuration.HTTPChallenge, networkStack challeng
 		}
 
 		return ps, nil
+
+	case chlg.Stateless:
+		return stateless.NewHTTPProvider(), nil
 
 	case chlg.Address != "":
 		host, port, err := parseAddress(chlg.Address)

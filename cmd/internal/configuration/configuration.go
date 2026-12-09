@@ -57,6 +57,7 @@ type HTTPChallenge struct {
 	Webroot        string        `yaml:"webroot,omitempty"`
 	MemcachedHosts []string      `yaml:"memcachedHosts,omitempty"`
 	S3Bucket       string        `yaml:"s3Bucket,omitempty"`
+	Stateless      bool          `yaml:"stateless,omitempty"`
 }
 
 type TLSChallenge struct {

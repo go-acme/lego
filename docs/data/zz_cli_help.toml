@@ -150,6 +150,7 @@ lego run [options]
 | `--http.memcached-host string` | `LEGO_HTTP_MEMCACHED_HOST` | Set the memcached host(s) to use for HTTP-01 based challenges. Challenges will be written to all specified hosts.  |
 | `--http.proxy-header string` | `LEGO_HTTP_PROXY_HEADER` | Validate against this HTTP header when solving HTTP-01 based challenges behind a reverse proxy. <br> (Default: "Host") |
 | `--http.s3-bucket string` | `LEGO_HTTP_S3_BUCKET` | Set the S3 bucket name to use for HTTP-01 based challenges. Challenges will be written to the S3 bucket.  |
+| `--http.stateless` | `LEGO_HTTP_STATELESS` | Use the stateless mode for HTTP-01 based challenges: nothing is written or served by lego.  |
 | `--http.webroot string` | `LEGO_HTTP_WEBROOT` | Set the webroot folder to use for HTTP-01 based challenges to write directly to the .well-known/acme-challenge file. This disables the built-in server and expects the given directory to be publicly served with access to .well-known/acme-challenge  |
 
 #### Flags related to the TLS-ALPN-01 challenge:

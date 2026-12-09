@@ -16,6 +16,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns"
 	"github.com/go-acme/lego/v5/providers/http/memcached"
 	"github.com/go-acme/lego/v5/providers/http/s3"
+	"github.com/go-acme/lego/v5/providers/http/stateless"
 	"github.com/go-acme/lego/v5/providers/http/webroot"
 	"github.com/urfave/cli/v3"
 )
@@ -86,6 +87,9 @@ func createHTTPProvider(cmd *cli.Command) (challenge.Provider, error) {
 		}
 
 		return ps, nil
+
+	case cmd.Bool(flags.FlgHTTPStateless):
+		return stateless.NewHTTPProvider(), nil
 
 	case cmd.IsSet(flags.FlgHTTPAddress):
 		host, port, err := parseAddress(cmd, flags.FlgHTTPAddress)

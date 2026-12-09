@@ -74,6 +74,7 @@ docs-themes:
 .PHONY: generate validate-doc
 
 generate:
+	cp cmd/internal/configuration/lego.jsonschema.json docs/static/lego.jsonschema.json
 	go generate ./...
 
 validate-doc: generate

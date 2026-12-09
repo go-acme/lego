@@ -38,6 +38,7 @@ func createCommands() []*cli.Command {
 		createCertificates(),
 		createAccounts(),
 		createArchives(),
+		createValidate(),
 		createDNSHelp(),
 		createMigrate(),
 	}

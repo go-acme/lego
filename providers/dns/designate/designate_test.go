@@ -10,7 +10,7 @@ import (
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/gophercloud/utils/v2/openstack/clientconfig"
 	"github.com/stretchr/testify/require"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 const (

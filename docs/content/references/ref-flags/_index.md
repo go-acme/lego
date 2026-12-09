@@ -23,6 +23,7 @@ This page lists all the available commands and flags.
 - [lego accounts list]({{% ref "references/ref-flags/#lego-accounts-list" %}})
 - [lego archives restore]({{% ref "references/ref-flags/#lego-archives-restore" %}})
 - [lego archives list]({{% ref "references/ref-flags/#lego-archives-list" %}})
+- [lego validate]({{% ref "references/ref-flags/#lego-validate" %}})
 - [lego dnshelp]({{% ref "references/ref-flags/#lego-dnshelp" %}})
 - [lego migrate]({{% ref "references/ref-flags/#lego-migrate" %}})
 
@@ -83,6 +84,12 @@ This page lists all the available commands and flags.
 ---
 
 {{% cmdhelp name="lego archives list -h" %}}
+
+{{% button href="references/ref-flags/" style="transparent" icon="angle-double-up" %}}Back on Top{{% /button %}}
+
+---
+
+{{% cmdhelp name="lego validate -h" %}}
 
 {{% button href="references/ref-flags/" style="transparent" icon="angle-double-up" %}}Back on Top{{% /button %}}
 

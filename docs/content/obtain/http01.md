@@ -25,7 +25,7 @@ Execute the following command:
 lego run -d 'example.com' --http
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}
@@ -73,7 +73,7 @@ Execute the following command:
 lego run -d 'example.com' --http --http.webroot /path/to/webroot
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}
@@ -205,7 +205,7 @@ Execute the following command:
 lego run -d 'example.com' --http --http.stateless
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}
@@ -276,7 +276,7 @@ AWS_REGION=aws-region \
 lego run -d 'example.com' --http --http.s3-bucket 'your_s3_bucket'
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}
@@ -347,7 +347,7 @@ lego run -d 'example.com' --http --http.memcached-host 'localhost:11211'
 
 The option can be repeated to write the challenge to several servers.
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}

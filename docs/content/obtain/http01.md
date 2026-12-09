@@ -70,7 +70,7 @@ You should be able to run an existing webserver on port 80 and have lego write t
 Execute the following command:
 
 ```bash
-lego run --http --http.webroot /path/to/webroot --domains example.com
+lego run -d 'example.com' --http --http.webroot /path/to/webroot
 ```
 
 To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
@@ -217,6 +217,149 @@ challenges:
   mychallenge:
     http:
       stateless: true
+
+certificates:
+  foo:
+    challenge: mychallenge
+    domains:
+      - example.com
+```
+
+And execute:
+
+```bash
+lego
+```
+
+To know the available options, read the [documentation]({{% ref "references/ref-file/#challenges" %}}).
+
+{{% /tab %}}
+{{< /tabs >}}
+
+## Using Amazon S3
+
+The S3 provider writes the challenge tokens into an [Amazon S3](https://aws.amazon.com/s3/) bucket,
+at the key `.well-known/acme-challenge/<token>`.
+
+The bucket must be publicly reachable as `/` on the domain(s) for the validation to complete
+(ex: behind a CDN or a reverse proxy that serves `/.well-known/acme-challenge/` from the bucket).
+
+### 1. Prepare the bucket
+
+- The bucket needs read permissions for everyone (public access) on the challenge objects.
+- Static website hosting is not required.
+- `AWS_REGION` must match the region where the bucket is hosted.
+
+### 2. Configure the AWS credentials
+
+The credentials and the region are managed by the AWS SDK and are detected, in order, from:
+
+1. Environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, (optional) `AWS_SESSION_TOKEN`
+2. The shared credentials file (defaults to `~/.aws/credentials`, the profile can be set with `AWS_PROFILE`)
+3. The Amazon EC2 IAM role
+
+The region is detected from `AWS_REGION`, or from the shared configuration file (defaults to `~/.aws/config`) if `AWS_SDK_LOAD_CONFIG` is set.
+
+See the [AWS SDK documentation](https://aws.github.io/aws-sdk-go-v2/docs/configuring-sdk/) for more details.
+
+### 3. Run lego
+
+{{< tabs groupid="usage-examples" >}}
+{{% tab title="Classic Way" %}}
+
+Execute the following command:
+
+```bash
+AWS_ACCESS_KEY_ID=your_key_id \
+AWS_SECRET_ACCESS_KEY=your_secret_access_key \
+AWS_REGION=aws-region \
+lego run -d 'example.com' --http --http.s3-bucket 'your_s3_bucket'
+```
+
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+
+{{% /tab %}}
+{{% tab title="With a Configuration File" %}}
+
+Create a `.lego.yml` file with the following content:
+
+```yaml
+challenges:
+  mychallenge:
+    http:
+      s3Bucket: your_s3_bucket
+
+certificates:
+  foo:
+    challenge: mychallenge
+    domains:
+      - example.com
+```
+
+And execute:
+
+```bash
+AWS_ACCESS_KEY_ID=your_key_id \
+AWS_SECRET_ACCESS_KEY=your_secret_access_key \
+AWS_REGION=aws-region \
+lego
+```
+
+To know the available options, read the [documentation]({{% ref "references/ref-file/#challenges" %}}).
+
+{{% /tab %}}
+{{< /tabs >}}
+
+## Using Memcached
+
+The Memcached provider publishes the challenge tokens into one or more [Memcached](https://memcached.org/) servers, where they can be served by the web server (ex: Nginx).
+The challenge is written to all the specified servers, which makes the validation easier when your domain is hosted on a cluster of servers.
+
+The key of each entry is the request path (`/.well-known/acme-challenge/<token>`).
+
+### 1. Configure the web server
+
+{{< tabs groupid="webservers" >}}
+{{% tab title="Nginx" %}}
+
+Add the following `location` to the `server` block listening on port 80 of your `nginx.conf`:
+
+```nginx
+location /.well-known/acme-challenge/ {
+  set $memcached_key "$uri";
+  memcached_pass 127.0.0.1:11211;
+}
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+### 2. Run lego
+
+{{< tabs groupid="usage-examples" >}}
+{{% tab title="Classic Way" %}}
+
+Execute the following command:
+
+```bash
+lego run -d 'example.com' --http --http.memcached-host 'localhost:11211'
+```
+
+The option can be repeated to write the challenge to several servers.
+
+To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+
+{{% /tab %}}
+{{% tab title="With a Configuration File" %}}
+
+Create a `.lego.yml` file with the following content:
+
+```yaml
+challenges:
+  mychallenge:
+    http:
+      memcachedHosts:
+        - localhost:11211
 
 certificates:
   foo:

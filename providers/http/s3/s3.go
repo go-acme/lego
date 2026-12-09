@@ -43,15 +43,15 @@ func NewHTTPProvider(bucket string) (*HTTPProvider, error) {
 }
 
 // Present makes the token available at `HTTP01ChallengePath(token)` by creating a file in the given s3 bucket.
-func (s *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
+func (p *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	params := &s3.PutObjectInput{
 		ACL:    "public-read",
-		Bucket: aws.String(s.bucket),
+		Bucket: aws.String(p.bucket),
 		Key:    aws.String(strings.Trim(http01.ChallengePath(token), "/")),
 		Body:   bytes.NewReader([]byte(keyAuth)),
 	}
 
-	_, err := s.client.PutObject(ctx, params)
+	_, err := p.client.PutObject(ctx, params)
 	if err != nil {
 		return fmt.Errorf("s3: failed to upload token to s3: %w", err)
 	}
@@ -60,13 +60,13 @@ func (s *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth strin
 }
 
 // CleanUp removes the file created for the challenge.
-func (s *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
+func (p *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	params := &s3.DeleteObjectInput{
-		Bucket: aws.String(s.bucket),
+		Bucket: aws.String(p.bucket),
 		Key:    aws.String(strings.Trim(http01.ChallengePath(token), "/")),
 	}
 
-	_, err := s.client.DeleteObject(ctx, params)
+	_, err := p.client.DeleteObject(ctx, params)
 	if err != nil {
 		return fmt.Errorf("s3: could not remove file in s3 bucket after HTTP challenge: %w", err)
 	}

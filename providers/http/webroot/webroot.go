@@ -26,10 +26,10 @@ func NewHTTPProvider(path string) (*HTTPProvider, error) {
 }
 
 // Present makes the token available at `HTTP01ChallengePath(token)` by creating a file in the given webroot path.
-func (w *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
+func (p *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	var err error
 
-	challengeFilePath := filepath.Join(w.path, http01.ChallengePath(token))
+	challengeFilePath := filepath.Join(p.path, http01.ChallengePath(token))
 
 	err = os.MkdirAll(filepath.Dir(challengeFilePath), 0o755)
 	if err != nil {
@@ -45,8 +45,8 @@ func (w *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth strin
 }
 
 // CleanUp removes the file created for the challenge.
-func (w *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
-	err := os.Remove(filepath.Join(w.path, http01.ChallengePath(token)))
+func (p *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
+	err := os.Remove(filepath.Join(p.path, http01.ChallengePath(token)))
 	if err != nil {
 		return fmt.Errorf("could not remove file in webroot after HTTP challenge: %w", err)
 	}

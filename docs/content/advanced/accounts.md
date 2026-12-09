@@ -25,6 +25,7 @@ noemail@example.com
 ├── Email: 
 ├── Server: https://acme-v02.api.letsencrypt.org/directory
 ├── Key Type: EC384
+├── Thumbprint: 6fXAG9VyG0IahirPEU2ZerUtItW2DHzDzD9wZaEKpqd
 └── Path: /path/to/.lego/accounts/acme-v02.api.letsencrypt.org/noemail@example.com/account.json
 
 ...

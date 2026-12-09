@@ -35,7 +35,7 @@ Execute the following command:
 lego run -d 'example.com' --dns-persist
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).
+To know the available options, read the documentation: [run]({{% ref "references/ref-flags/#lego-run" %}}) and [DNS-PERSIST-01 flags]({{% ref "references/ref-flags/#flags-related-to-the-dns-persist-01-challenge" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}

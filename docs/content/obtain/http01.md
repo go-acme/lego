@@ -70,7 +70,7 @@ You should be able to run an existing webserver on port 80 and have lego write t
 Execute the following command:
 
 ```bash
-lego run --http --http.webroot /path/to/webroot --domains example.com
+lego run -d 'example.com' --http --http.webroot /path/to/webroot
 ```
 
 To know the available options, read the [documentation]({{% ref "references/ref-flags/#llego-run" %}}).

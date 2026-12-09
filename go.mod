@@ -75,6 +75,7 @@ require (
 	github.com/pquerna/otp v1.5.0
 	github.com/regfish/regfish-dnsapi-go v0.2.0
 	github.com/sacloud/sacloud-sdk-go v0.7.0
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/scaleway/scaleway-sdk-go v1.39.0
 	github.com/selectel/domains-go v1.1.0
 	github.com/selectel/go-selvpcclient/v5 v5.0.0

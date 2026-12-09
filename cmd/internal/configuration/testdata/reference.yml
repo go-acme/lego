@@ -52,7 +52,7 @@ challenges:
   four:
     dnsPersist:
       issuerDomainName: example.com
-      persistUntil: 2020-01-01T00:00:00Z
+      persistUntil: "2020-01-01T00:00:00Z"
       propagation:
         disableAuthoritativeNameservers: true
         disableRecursiveNameservers: true
@@ -71,8 +71,8 @@ certificates:
     preferredChain: "ISRG Root X1"
     profile: "tls"
     enableCommonName: true
-    notBefore: ""
-    notAfter: ""
+    notBefore: "2020-01-01T00:00:00Z"
+    notAfter: "2020-01-01T00:00:00Z"
     noBundle: false
     mustStaple: false
     alwaysDeactivateAuthorizations: false

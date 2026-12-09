@@ -225,6 +225,12 @@ func CreateArchivesRestoreFlags() []cli.Flag {
 	}
 }
 
+func CreateValidateFlags() []cli.Flag {
+	return []cli.Flag{
+		createConfigFlag(),
+	}
+}
+
 func CreateMigrateFlags() []cli.Flag {
 	return []cli.Flag{
 		CreatePathFlag(false),

@@ -606,6 +606,40 @@ lego archives list [options]
 """
 
 [[command]]
+title   = "lego validate -h"
+content = """
+## `lego validate`
+
+> Verify and validate the configuration file.
+
+### Usage
+
+```
+lego validate [options]
+```
+
+### Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--help`, `-h` |  | show help  |
+
+#### Flags related to the configuration file:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--config string` | `LEGO_CONFIG` | Path to the configuration file.  |
+
+
+### Global Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--log.level string` | `LEGO_LOG_LEVEL` | Set the logging level. Supported values: 'debug', 'info', 'warn', 'error'. <br> (Default: "info") |
+| `--log.format string` | `LEGO_LOG_FORMAT` | Set the logging format. Supported values: 'colored', 'text', 'json'. <br> (Default: "colored") |
+"""
+
+[[command]]
 title   = "lego dnshelp -h"
 content = """
 ## `lego dnshelp`

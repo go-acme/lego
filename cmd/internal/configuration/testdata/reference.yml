@@ -33,6 +33,7 @@ challenges:
       memcachedHosts:
         - memcached:11211
       s3Bucket: 's3-bucket'
+      stateless: true
   two:
     tls:
       address: ":443"

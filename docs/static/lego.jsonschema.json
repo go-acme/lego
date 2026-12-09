@@ -108,6 +108,9 @@
         },
         "s3Bucket": {
           "type": "string"
+        },
+        "stateless": {
+          "type": "boolean"
         }
       }
     },

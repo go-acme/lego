@@ -97,6 +97,7 @@ const (
 	FlgHTTPWebroot       = "http.webroot"
 	FlgHTTPMemcachedHost = "http.memcached-host"
 	FlgHTTPS3Bucket      = "http.s3-bucket"
+	FlgHTTPStateless     = "http.stateless"
 )
 
 // Flag names related to TLS-ALPN-01 challenge.

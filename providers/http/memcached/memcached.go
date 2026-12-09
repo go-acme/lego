@@ -26,7 +26,7 @@ func NewMemcachedProvider(hosts []string) (*HTTPProvider, error) {
 }
 
 // Present makes the token available at `HTTP01ChallengePath(token)` by creating a file in the given webroot path.
-func (w *HTTPProvider) Present(_ context.Context, _, token, keyAuth string) error {
+func (p *HTTPProvider) Present(_ context.Context, _, token, keyAuth string) error {
 	challengePath := path.Join("/", http01.ChallengePath(token))
 
 	item := &memcache.Item{
@@ -37,7 +37,7 @@ func (w *HTTPProvider) Present(_ context.Context, _, token, keyAuth string) erro
 
 	var errs []error
 
-	for _, host := range w.hosts {
+	for _, host := range p.hosts {
 		mc := memcache.New(host)
 
 		err := mc.Add(item)
@@ -47,7 +47,7 @@ func (w *HTTPProvider) Present(_ context.Context, _, token, keyAuth string) erro
 		}
 	}
 
-	if len(errs) == len(w.hosts) {
+	if len(errs) == len(p.hosts) {
 		return fmt.Errorf("unable to store key in any of the memcached hosts: %w", errors.Join(errs...))
 	}
 
@@ -55,7 +55,7 @@ func (w *HTTPProvider) Present(_ context.Context, _, token, keyAuth string) erro
 }
 
 // CleanUp removes the file created for the challenge.
-func (w *HTTPProvider) CleanUp(_ context.Context, _, _, _ string) error {
+func (p *HTTPProvider) CleanUp(_ context.Context, _, _, _ string) error {
 	// Memcached will clean up itself, that's what expiration is for.
 	return nil
 }

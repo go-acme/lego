@@ -49,6 +49,6 @@ AWS_REGION must match the region where the s3 bucket is hosted.
     AWS_MAX_RETRIES = "The number of maximum returns the service will use to make an individual API request"
 
 [Links]
-  API = "https://docs.aws.amazon.com/AmazonS3/latest/userguide//Welcome.html"
+  API = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
   GoClient = "https://docs.aws.amazon.com/sdk-for-go/"
 

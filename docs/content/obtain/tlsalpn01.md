@@ -23,7 +23,7 @@ Execute the following command:
 lego run -d 'example.com' --tls
 ```
 
-To know the available options, read the [documentation]({{% ref "references/ref-flags/#lego-run" %}}).
+To know the available options, read the documentation: [run]({{% ref "references/ref-flags/#lego-run" %}}) and [TLS-ALPN-01 flags]({{% ref "references/ref-flags/#flags-related-to-the-tls-alpn-01-challenge" %}}).
 
 {{% /tab %}}
 {{% tab title="With a Configuration File" %}}

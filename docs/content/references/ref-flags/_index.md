@@ -18,6 +18,7 @@ This page lists all the available commands and flags.
 - [lego certificates revoke]({{% ref "references/ref-flags/#lego-certificates-revoke" %}})
 - [lego certificates list]({{% ref "references/ref-flags/#lego-certificates-list" %}})
 - [lego accounts register]({{% ref "references/ref-flags/#lego-accounts-register" %}})
+- [lego accounts unregister]({{% ref "references/ref-flags/#lego-accounts-unregister" %}})
 - [lego accounts recover]({{% ref "references/ref-flags/#lego-accounts-recover" %}})
 - [lego accounts keyrollover]({{% ref "references/ref-flags/#lego-accounts-keyrollover" %}})
 - [lego accounts list]({{% ref "references/ref-flags/#lego-accounts-list" %}})

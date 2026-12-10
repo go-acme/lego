@@ -6,6 +6,32 @@ Everybody thinks that the others will donate, but in the end, nobody does.
 
 So if you think that lego is worth it, please consider [donating](https://donate.ldez.dev).
 
+## v5.10.0
+
+- Release date: 2026-12-10
+- Tag: [v5.10.0](https://github.com/go-acme/lego/releases/tag/v5.10.0)
+
+### Added
+
+- **[cli]** feat: add a command to unregister an account
+- **[cli]** feat: display certificate key types
+- **[cli,config]** feat: add command validate
+- **[cli,config]** feat: add privateKey option to certificate configuration
+- **[httpprovider]** feat: add stateless challenge provider
+
+### Changed
+
+- **[dnsprovider]** pdns: allow several main nodes
+- **[lib]** experimental retry on 404
+
+### Fixed
+
+- **[cli]** fix: clean up new account files when the ACME server is unreachable
+- **[dnsprovider]** fix: don't let a failing resolver override a valid answer
+- **[dnsprovider]** gandiv5: compatibility layer when missing scope for verification endpoint
+- **[dnsprovider]** liara: update URLs
+- **[dnsprovider]** fix: restrict record cleaning
+
 ## v5.9.0
 
 - Release date: 2026-12-04
@@ -24,7 +50,7 @@ So if you think that lego is worth it, please consider [donating](https://donate
 
 ### Changed
 
-- **[cli]** feat(cli): use EC384 (P384) as default key types
+- **[cli]** feat: use EC384 (P384) as default key types
 
 ### Fixed
 

@@ -5,15 +5,18 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
+	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/e2e/internal"
 	"github.com/go-acme/lego/v5/e2e/loader"
 	"github.com/go-acme/lego/v5/lego"
 	"github.com/go-acme/lego/v5/registration"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -119,6 +122,7 @@ func TestAccount_KeyRollover(t *testing.T) {
 		"-m", testEmail1,
 		"--accept-tos",
 		"-s", caDirectory,
+		"--key-type", "EC384",
 	)
 	require.NoError(t, err)
 
@@ -137,9 +141,32 @@ func TestAccount_KeyRollover(t *testing.T) {
 		"accounts", "keyrollover",
 		"-m", testEmail1,
 		"-s", caDirectory,
-		"--key-type", "rsa2048",
+		"--key-type", "RSA2048",
 	)
 	require.NoError(t, err)
+
+	accountDir := filepath.FromSlash(".lego/accounts/localhost_14000/lego@example.com")
+
+	data, err := os.ReadFile(filepath.Join(accountDir, "account.json"))
+	require.NoError(t, err)
+
+	var account struct {
+		KeyType string `json:"keyType"`
+	}
+
+	require.NoError(t, json.Unmarshal(data, &account))
+	assert.Equal(t, string(certcrypto.RSA2048), account.KeyType)
+
+	keyData, err := os.ReadFile(filepath.Join(accountDir, "lego@example.com.key"))
+	require.NoError(t, err)
+
+	key, err := certcrypto.ParsePEMPrivateKey(keyData)
+	require.NoError(t, err)
+
+	keyType, err := certcrypto.GetPrivateKeyType(key)
+	require.NoError(t, err)
+
+	assert.Equal(t, certcrypto.RSA2048, keyType)
 }
 
 func TestRegistrar_UpdateAccount(t *testing.T) {

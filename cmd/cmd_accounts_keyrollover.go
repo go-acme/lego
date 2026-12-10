@@ -106,5 +106,5 @@ func getPrivateKey(cmd *cli.Command, keyType certcrypto.KeyType) (crypto.Signer,
 		return nil, "", fmt.Errorf("generate a new private key: %w", err)
 	}
 
-	return privateKey, "", nil
+	return privateKey, keyType, nil
 }

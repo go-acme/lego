@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"time"
 
@@ -132,8 +133,18 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("gandiv5: %w", err)
 	}
 
+	// NOTE(ldez): The `AddVerificationRecord` endpoint seems to require a specific scope `dns:domainverify`.
+	// https://github.com/go-acme/lego/issues/3472
 	_, err = d.client.AddVerificationRecord(ctx, dns01.UnFqdn(authZone), subDomain, info.Value)
 	if err != nil {
+		apiError, ok := errors.AsType[*internal.APIError](err)
+		if ok && apiError.Code == http.StatusForbidden {
+			// Fallback for compatibility.
+			log.Warn("gandiv5: API token scope 'dns:domainverify' is probably missing, fallback to the previous behavior.", log.ErrorAttr(err))
+
+			return d.addTXTRecord(ctx, domain, subDomain, info.Value)
+		}
+
 		return fmt.Errorf("gandiv5: add verification record: %w", err)
 	}
 
@@ -184,6 +195,22 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
+func (d *DNSProvider) addTXTRecord(ctx context.Context, authZone, subDomain, value string) error {
+	record, err := d.client.GetTXTRecord(ctx, dns01.UnFqdn(authZone), subDomain)
+	if err != nil {
+		return fmt.Errorf("gandiv5: get TXT record (add): %w", err)
+	}
+
+	newRecord := addTXTRecordValue(record, value, d.config.TTL)
+
+	err = d.client.OverwriteTXTRecord(ctx, dns01.UnFqdn(authZone), subDomain, newRecord)
+	if err != nil {
+		return fmt.Errorf("gandiv5: overwrite TXT record (add): %w", err)
+	}
+
+	return nil
+}
+
 func removeTXTRecordValue(record *internal.Record, value string, ttl int) *internal.Record {
 	var values []string
 
@@ -193,6 +220,16 @@ func removeTXTRecordValue(record *internal.Record, value string, ttl int) *inter
 		}
 
 		values = append(values, v)
+	}
+
+	return &internal.Record{TTL: ttl, Values: values}
+}
+
+func addTXTRecordValue(record *internal.Record, value string, ttl int) *internal.Record {
+	values := slices.Clone(record.Values)
+
+	if !slices.Contains(values, value) {
+		values = append(values, value)
 	}
 
 	return &internal.Record{TTL: ttl, Values: values}

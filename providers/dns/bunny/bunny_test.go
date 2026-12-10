@@ -1,9 +1,13 @@
 package bunny
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester"
+	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/nrdcg/bunny-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -240,4 +244,85 @@ func Test_possibleDomains(t *testing.T) {
 			assert.Equal(t, test.expected, domains)
 		})
 	}
+}
+
+func mockBuilder() *servermock.Builder[*DNSProvider] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*DNSProvider, error) {
+			client := server.Client()
+
+			var err error
+
+			// The bunny client doesn't expose its base URL, so requests are redirected to the mock server.
+			client.Transport, err = newRedirectToTestServer(server)
+			if err != nil {
+				return nil, err
+			}
+
+			config := NewDefaultConfig()
+			config.APIKey = "secret"
+			config.HTTPClient = client
+
+			return NewDNSProviderConfig(config)
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			With(bunny.AccessKeyHeaderKey, "secret"),
+	)
+}
+
+func TestDNSProvider_Present(t *testing.T) {
+	provider := mockBuilder().
+		Route("GET /dnszone",
+			servermock.ResponseFromFixture("zones.json"),
+		).
+		Route("PUT /dnszone/2/records",
+			servermock.ResponseFromFixture("add_dns_record.json").
+				WithStatusCode(http.StatusCreated),
+			servermock.CheckRequestJSONBodyFromFixture("add_dns_record-request.json"),
+		).
+		Build(t)
+
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
+	require.NoError(t, err)
+}
+
+func TestDNSProvider_CleanUp(t *testing.T) {
+	provider := mockBuilder().
+		Route("GET /dnszone",
+			servermock.ResponseFromFixture("zones.json"),
+		).
+		Route("DELETE /dnszone/2/records/3",
+			servermock.Noop().
+				WithStatusCode(http.StatusNoContent),
+		).
+		Build(t)
+
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
+	require.NoError(t, err)
+}
+
+type redirectToTestServer struct {
+	serverURL *url.URL
+	next      http.RoundTripper
+}
+
+func newRedirectToTestServer(server *httptest.Server) (*redirectToTestServer, error) {
+	serverURL, err := url.Parse(server.URL)
+	if err != nil {
+		return nil, err
+	}
+
+	return &redirectToTestServer{
+		serverURL: serverURL,
+		next:      server.Client().Transport,
+	}, nil
+}
+
+func (m *redirectToTestServer) RoundTrip(req *http.Request) (*http.Response, error) {
+	req = req.Clone(req.Context())
+	req.URL.Scheme = m.serverURL.Scheme
+	req.URL.Host = m.serverURL.Host
+
+	return m.next.RoundTrip(req)
 }

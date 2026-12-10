@@ -140,7 +140,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		apiError, ok := errors.AsType[*internal.APIError](err)
 		if ok && apiError.Code == http.StatusForbidden {
 			// Fallback for compatibility.
-			log.Warn("gandiv5: API token scope 'dns:domainverify' is probably missing, fallback to the previous behavior.", log.ErrorAttr(err))
+			log.Warn("gandiv5: The PAT scope 'dns:domainverify' is probably missing, fallback to the previous behavior.", log.ErrorAttr(err))
 
 			return d.addTXTRecord(ctx, domain, subDomain, info.Value)
 		}

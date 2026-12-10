@@ -247,6 +247,68 @@ lego accounts register [options]
 """
 
 [[command]]
+title   = "lego accounts unregister -h"
+content = """
+## `lego accounts unregister`
+
+> Deactivate/unregister an account and archive its files.
+
+### Usage
+
+```
+lego accounts unregister [options]
+```
+
+### Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--email string`, `-m string` | `LEGO_EMAIL` | Email used for registration and recovery contact.  |
+| `--help`, `-h` |  | show help  |
+| `--key-type string`, `-k string` | `LEGO_KEY_TYPE` | Key type of the account. Supported: EC256, EC384, RSA2048, RSA3072, RSA4096, RSA8192, MLDSA44, MLDSA65, MLDSA87. <br> (Default: "EC384") |
+| `--server string`, `-s string` | `LEGO_SERVER` | CA (ACME server). It can be either a URL or a shortcode.<br>	(available shortcodes: actalis, digicert, freessl, globalsign, googletrust, googletrust-staging, letsencrypt, letsencrypt-staging, litessl, peeringhub, sslcomecc, sslcomrsa, sectigo, sectigoev, sectigoov, zerossl) <br> (Default: "https://acme-v02.api.letsencrypt.org/directory") |
+
+#### Flags related to External Account Binding:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--eab` | `LEGO_EAB` | Use External Account Binding for account registration. Requires eab.kid and eab.hmac.  |
+| `--eab.hmac string` | `LEGO_EAB_HMAC` | MAC key for External Account Binding. Should be in Base64 URL Encoding without padding format.  |
+| `--eab.kid string` | `LEGO_EAB_KID` | Key identifier for External Account Binding.  |
+
+#### Flags related to advanced options:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--cert.timeout int` | `LEGO_CERT_TIMEOUT` | Set the certificate timeout value to a specific value in seconds. Only used when obtaining certificates. <br> (Default: 30) |
+| `--enable-cn` | `LEGO_ENABLE_CN` | Enable the use of the common name. (Not recommended)  |
+
+#### Flags related to the ACME client:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--http-timeout int` | `LEGO_HTTP_TIMEOUT` | Set the HTTP timeout value to a specific value in seconds. <br> (Default: 0) |
+| `--overall-request-limit int` | `LEGO_OVERALL_REQUEST_LIMIT` | ACME overall requests limit. <br> (Default: 18) |
+| `--tls-skip-verify` | `LEGO_TLS_SKIP_VERIFY` | Skip the TLS verification of the ACME server.  |
+| `--user-agent string` | `LEGO_USER_AGENT` | Add to the user-agent sent to the CA to identify an application embedding lego-cli  |
+
+#### Flags related to the storage:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--account-id string` | `LEGO_ACCOUNT_ID` | Account identifier (The email is used if the account ID is undefined).  |
+| `--path string` | `LEGO_PATH` | Directory to use for storing the data.  |
+
+
+### Global Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--log.level string` | `LEGO_LOG_LEVEL` | Set the logging level. Supported values: 'debug', 'info', 'warn', 'error'. <br> (Default: "info") |
+| `--log.format string` | `LEGO_LOG_FORMAT` | Set the logging format. Supported values: 'colored', 'text', 'json'. <br> (Default: "colored") |
+"""
+
+[[command]]
 title   = "lego accounts recover -h"
 content = """
 ## `lego accounts recover`

@@ -121,6 +121,24 @@ func TestDNSProvider_Present(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestDNSProvider_Present_compatibility(t *testing.T) {
+	provider := mockBuilder().
+		Route("POST /domains/example.com/verification/_acme-challenge.abc.def/TXT",
+			servermock.ResponseFromInternal("error_403.json").
+				WithStatusCode(http.StatusForbidden),
+		).
+		Route("GET /domains/abc.def.example.com/records/_acme-challenge.abc.def/TXT",
+			servermock.ResponseFromInternal("get_txt_record.json"),
+		).
+		Route("PUT /domains/abc.def.example.com/records/_acme-challenge.abc.def/TXT",
+			servermock.ResponseFromInternal("put_txt_record-request.json"),
+		).
+		Build(t)
+
+	err := provider.Present(t.Context(), "abc.def.example.com", "abc", "123d==")
+	require.NoError(t, err)
+}
+
 func TestDNSProvider_CleanUp_delete(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /domains/example.com/records/_acme-challenge.abc.def/TXT",

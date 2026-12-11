@@ -1,4 +1,4 @@
-package acme
+package problems
 
 import (
 	"encoding/json"
@@ -6,13 +6,14 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
-func ParseProblemDetails(req *http.Request, resp *http.Response) error {
+func ParseDetails(req *http.Request, resp *http.Response) error {
 	retryAfter := hheaders.GetRetryAfter(resp)
 
-	errorDetails := &ProblemDetails{
+	errorDetails := &acme.ProblemDetails{
 		Method:     req.Method,
 		URL:        req.URL.String(),
 		RetryAfter: retryAfter,
@@ -41,14 +42,14 @@ func ParseProblemDetails(req *http.Request, resp *http.Response) error {
 
 	// Check for errors we handle specifically
 	switch errorDetails.Type {
-	case BadNonceErrorType:
-		return &NonceError{ProblemDetails: errorDetails}
+	case acme.BadNonceErrorType:
+		return &acme.NonceError{ProblemDetails: errorDetails}
 
-	case AlreadyReplacedErrorType:
-		return &AlreadyReplacedError{ProblemDetails: errorDetails}
+	case acme.AlreadyReplacedErrorType:
+		return &acme.AlreadyReplacedError{ProblemDetails: errorDetails}
 
-	case RateLimitedErrorType:
-		return &RateLimitedError{
+	case acme.RateLimitedErrorType:
+		return &acme.RateLimitedError{
 			ProblemDetails: errorDetails,
 			RetryAfter:     retryAfter,
 		}

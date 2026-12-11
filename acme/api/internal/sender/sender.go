@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/internal/errutils"
+	"github.com/go-acme/lego/v5/internal/problems"
 )
 
 type RequestOption func(*http.Request) error
@@ -127,8 +127,7 @@ func checkError(req *http.Request, resp *http.Response) error {
 
 	defer func() { _ = resp.Body.Close() }()
 
-
-	return acme.ParseProblemDetails(req, resp)
+	return problems.ParseDetails(req, resp)
 }
 
 type httpsOnly struct {

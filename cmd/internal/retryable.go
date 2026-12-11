@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/go-acme/lego/v5/acme"
+	"github.com/go-acme/lego/v5/internal/problems"
 	"github.com/go-acme/lego/v5/log"
 	"github.com/hashicorp/go-retryablehttp"
 )
@@ -32,7 +33,7 @@ func checkRetry(ctx context.Context, resp *http.Response, err error) (bool, erro
 
 	rt, policyErr := retryablehttp.ErrorPropagatedRetryPolicy(ctx, resp, err)
 
-	errDetails := acme.ParseProblemDetails(resp.Request, resp)
+	errDetails := problems.ParseDetails(resp.Request, resp)
 
 	details, ok := errors.AsType[*acme.ProblemDetails](errDetails)
 	if !ok {

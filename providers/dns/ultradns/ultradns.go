@@ -37,7 +37,7 @@ var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 // DNSProvider implements the challenge.Provider interface.
 type DNSProvider struct {
 	config *Config
-	client *client.Client
+	record *record.Service
 }
 
 // Config is used to configure the creation of the DNSProvider.
@@ -95,7 +95,12 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, fmt.Errorf("ultradns: %w", err)
 	}
 
-	return &DNSProvider{config: config, client: uClient}, nil
+	service, err := record.Get(uClient)
+	if err != nil {
+		return nil, fmt.Errorf("ultradns: %w", err)
+	}
+
+	return &DNSProvider{config: config, record: service}, nil
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.
@@ -112,18 +117,13 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("ultradns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	recordService, err := record.Get(d.client)
-	if err != nil {
-		return fmt.Errorf("ultradns: %w", err)
-	}
-
 	rrSetKeyData := &rrset.RRSetKey{
 		Owner:      info.EffectiveFQDN,
 		Zone:       authZone,
 		RecordType: "TXT",
 	}
 
-	resp, _, _ := recordService.Read(rrSetKeyData)
+	resp, _, _ := d.record.Read(rrSetKeyData)
 
 	rrSetData := &rrset.RRSet{
 		OwnerName: info.EffectiveFQDN,
@@ -133,9 +133,9 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	}
 
 	if resp != nil && resp.StatusCode == http.StatusOK {
-		_, err = recordService.Update(rrSetKeyData, rrSetData)
+		_, err = d.record.Update(rrSetKeyData, rrSetData)
 	} else {
-		_, err = recordService.Create(rrSetKeyData, rrSetData)
+		_, err = d.record.Create(rrSetKeyData, rrSetData)
 	}
 
 	if err != nil {
@@ -154,18 +154,13 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("ultradns: could not find zone for domain %q: %w", domain, err)
 	}
 
-	recordService, err := record.Get(d.client)
-	if err != nil {
-		return fmt.Errorf("ultradns: %w", err)
-	}
-
 	rrSetKeyData := &rrset.RRSetKey{
 		Owner:      info.EffectiveFQDN,
 		Zone:       authZone,
 		RecordType: "TXT",
 	}
 
-	_, err = recordService.Delete(rrSetKeyData)
+	_, err = d.record.Delete(rrSetKeyData)
 	if err != nil {
 		return fmt.Errorf("ultradns: %w", err)
 	}

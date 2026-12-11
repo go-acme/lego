@@ -3,7 +3,6 @@ package allinkl
 import (
 	"encoding/json"
 	"encoding/xml"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -179,7 +178,7 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 	)
 }
 
-func extractKasRequest(reader io.Reader) (*internal.KasRequest, error) {
+func extractKasRequest(req *http.Request) (*internal.KasRequest, error) {
 	type ReqEnvelope struct {
 		XMLName xml.Name `xml:"Envelope"`
 		Body    struct {
@@ -189,7 +188,7 @@ func extractKasRequest(reader io.Reader) (*internal.KasRequest, error) {
 		} `xml:"Body"`
 	}
 
-	raw, err := io.ReadAll(reader)
+	raw, err := io.ReadAll(req.Body)
 	if err != nil {
 		return nil, err
 	}
@@ -211,33 +210,37 @@ func extractKasRequest(reader io.Reader) (*internal.KasRequest, error) {
 	return &kReq, nil
 }
 
+func matchAction(action string) func(*internal.KasRequest) bool {
+	return func(kReq *internal.KasRequest) bool {
+		return kReq.Action == action
+	}
+}
+
+func matchZoneHost(action, zoneHost string) func(*internal.KasRequest) bool {
+	return func(kReq *internal.KasRequest) bool {
+		if kReq.Action != action {
+			return false
+		}
+
+		params := kReq.RequestParams.(map[string]any)
+
+		return params["zone_host"] == zoneHost
+	}
+}
+
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /KasApi.php",
-			http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-				kReq, err := extractKasRequest(req.Body)
-				if err != nil {
-					http.Error(rw, err.Error(), http.StatusBadRequest)
-					return
-				}
-
-				switch kReq.Action {
-				case "get_dns_settings":
-					params := kReq.RequestParams.(map[string]any)
-
-					if params["zone_host"] == "_acme-challenge.example.com." {
-						servermock.ResponseFromInternal("get_dns_settings_not_found.xml").ServeHTTP(rw, req)
-					} else {
-						servermock.ResponseFromInternal("get_dns_settings.xml").ServeHTTP(rw, req)
-					}
-
-				case "add_dns_settings":
-					servermock.ResponseFromInternal("add_dns_settings.xml").ServeHTTP(rw, req)
-
-				default:
-					http.Error(rw, fmt.Sprintf("unknown action: %v", kReq.Action), http.StatusBadRequest)
-				}
-			}),
+			servermock.SubRoutes(extractKasRequest).
+				Route(matchZoneHost("get_dns_settings", "_acme-challenge.example.com."),
+					servermock.ResponseFromInternal("get_dns_settings_not_found.xml"),
+				).
+				Route(matchAction("get_dns_settings"),
+					servermock.ResponseFromInternal("get_dns_settings.xml"),
+				).
+				Route(matchAction("add_dns_settings"),
+					servermock.ResponseFromInternal("add_dns_settings.xml"),
+				),
 		).
 		Build(t)
 

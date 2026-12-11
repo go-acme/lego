@@ -172,8 +172,8 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /",
-			servermock.SubRoutesQuery("do").
-				Route("add",
+			servermock.SubQueryRoutes().
+				Route("do", "add",
 					servermock.ResponseFromInternal("add_success.txt"),
 					servermock.CheckQueryParameter().Strict().
 						With("do", "add").
@@ -192,8 +192,8 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /",
-			servermock.SubRoutesQuery("do").
-				Route("remove",
+			servermock.SubQueryRoutes().
+				Route("do", "remove",
 					servermock.ResponseFromInternal("remove_success.txt"),
 					servermock.CheckQueryParameter().Strict().
 						With("do", "remove").

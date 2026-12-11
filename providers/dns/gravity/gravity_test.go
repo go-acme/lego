@@ -210,11 +210,11 @@ func TestDNSProvider_Present(t *testing.T) {
 			servermock.CheckRequestJSONBodyFromInternal("login-request.json"),
 		).
 		Route("GET /api/v1/dns/",
-			servermock.SubRoutesQuery("name").
-				Route("example.com.",
+			servermock.SubQueryRoutes().
+				Route("name", "example.com.",
 					servermock.ResponseFromInternal("zones_empty.json"),
 				).
-				Route("_acme-challenge.example.com.",
+				Route("name", "_acme-challenge.example.com.",
 					servermock.ResponseFromInternal("zones.json"),
 				),
 		).

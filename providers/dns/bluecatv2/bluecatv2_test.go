@@ -3,6 +3,7 @@ package bluecatv2
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -281,11 +282,11 @@ func TestDNSProvider_Present(t *testing.T) {
 				With("filter", "name:eq('myView')"),
 		).
 		Route("GET /api/v2/zones",
-			servermock.SubRoutes(&filterMatch{}).
-				Route("example.com",
+			servermock.SubRoutes(servermock.QueryParameters).
+				Route(filterMatcher("example.com"),
 					servermock.ResponseFromInternal("zones.json"),
 				).
-				WithFallback(
+				Fallback(
 					servermock.ResponseFromInternal("error.json").
 						WithStatusCode(http.StatusNotFound),
 				),
@@ -333,11 +334,11 @@ func TestDNSProvider_Present_skipDeploy(t *testing.T) {
 				With("filter", "name:eq('myView')"),
 		).
 		Route("GET /api/v2/zones",
-			servermock.SubRoutes(&filterMatch{}).
-				Route("example.com",
+			servermock.SubRoutes(servermock.QueryParameters).
+				Route(filterMatcher("example.com"),
 					servermock.ResponseFromInternal("zones.json"),
 				).
-				WithFallback(
+				Fallback(
 					servermock.ResponseFromInternal("error.json").
 						WithStatusCode(http.StatusNotFound),
 				),
@@ -422,10 +423,10 @@ func TestDNSProvider_CleanUp_skipDeploy(t *testing.T) {
 	assert.Equal(t, map[string]int64{"abc": 12345}, provider.recordIDs)
 }
 
-type filterMatch struct{}
+func filterMatcher(value string) servermock.RouteMatcher[url.Values] {
+	return func(values url.Values) bool {
+		v := internal.Eq("absoluteName", value).String()
 
-func (m *filterMatch) Match(req *http.Request, value string) bool {
-	v := internal.Eq("absoluteName", value).String()
-
-	return strings.Contains(req.URL.Query().Get("filter"), v)
+		return strings.Contains(values.Get("filter"), v)
+	}
 }

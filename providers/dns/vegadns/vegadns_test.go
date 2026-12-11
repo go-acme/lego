@@ -63,8 +63,8 @@ func TestDNSProvider_Present(t *testing.T) {
 					servermock.ResponseFromFixture("token.json"),
 				).
 				Route("GET /1.0/domains",
-					servermock.SubRoutesQuery("search").
-						Route(testDomain,
+					servermock.SubQueryRoutes().
+						Route("search", testDomain,
 							servermock.ResponseFromFixture("domains.json"),
 						),
 				).
@@ -92,8 +92,8 @@ func TestDNSProvider_Present(t *testing.T) {
 					servermock.ResponseFromFixture("token.json"),
 				).
 				Route("GET /1.0/domains",
-					servermock.SubRoutesQuery("search").
-						Route(testDomain,
+					servermock.SubQueryRoutes().
+						Route("search", testDomain,
 							servermock.ResponseFromFixture("domains.json"),
 						),
 				).
@@ -136,8 +136,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 					servermock.ResponseFromFixture("token.json"),
 				).
 				Route("GET /1.0/domains",
-					servermock.SubRoutesQuery("search").
-						Route(testDomain,
+					servermock.SubQueryRoutes().
+						Route("search", testDomain,
 							servermock.ResponseFromFixture("domains.json"),
 						),
 				).
@@ -168,8 +168,8 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 					servermock.ResponseFromFixture("token.json"),
 				).
 				Route("GET /1.0/domains",
-					servermock.SubRoutesQuery("search").
-						Route(testDomain,
+					servermock.SubQueryRoutes().
+						Route("search", testDomain,
 							servermock.ResponseFromFixture("domains.json"),
 						),
 				).

@@ -22,16 +22,16 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_LookupParentZoneID(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /Services/REST/v1/getEntityByName",
-			servermock.SubRoutesQuery("name").
-				Route("com",
+			servermock.SubQueryRoutes().
+				Fallback(servermock.RawStringResponse(`{}`)).
+				Route("name", "com",
 					servermock.JSONEncode(EntityResponse{
 						ID:         2,
 						Name:       "com",
 						Type:       ZoneType,
 						Properties: "test",
 					}),
-				).
-				WithFallback(servermock.RawStringResponse(`{}`)),
+				),
 		).
 		Build(t)
 

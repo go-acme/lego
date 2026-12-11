@@ -9,7 +9,7 @@ import (
 	"fmt"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api/internal/sender"
+	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 // ErrNoARI is returned when the server does not advertise a renewal info endpoint.
@@ -47,7 +47,7 @@ func (c *CertificateService) GetRenewalInfo(ctx context.Context, certID string) 
 		return nil, ErrNoARI
 	}
 
-	info.RetryAfter = sender.GetRetryAfter(resp)
+	info.RetryAfter = hheaders.GetRetryAfter(resp)
 
 	return info, nil
 }

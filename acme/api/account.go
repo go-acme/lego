@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api/internal/sender"
+	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 type AccountService service
@@ -19,7 +19,7 @@ func (a *AccountService) New(ctx context.Context, req acme.Account) (acme.Extend
 
 	resp, err := a.core.post(ctx, a.core.GetDirectory().NewAccountURL, req, &account)
 
-	location := sender.GetLocation(resp)
+	location := hheaders.GetLocation(resp)
 
 	a.core.setKid(location)
 

@@ -13,12 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cenkalti/backoff/v5"
 	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/acme/api/internal/nonces"
 	"github.com/go-acme/lego/v5/acme/api/internal/secure"
 	"github.com/go-acme/lego/v5/acme/api/internal/sender"
-	"github.com/go-acme/lego/v5/internal/wait"
+	"github.com/go-acme/lego/v5/log"
 )
 
 type service struct {
@@ -149,34 +148,45 @@ func (a *Core) postAsGet(ctx context.Context, uri string, response any) (*http.R
 }
 
 func (a *Core) retrievablePost(ctx context.Context, uri string, content []byte, response any) (*http.Response, error) {
-	// during tests, allow to support ~90% of bad nonce with a minimum of attempts.
-	bo := backoff.NewExponentialBackOff()
-	bo.InitialInterval = 200 * time.Millisecond
-	bo.MaxInterval = 5 * time.Second
+	const (
+		maxTries     = 6
+		defaultDelay = 200 * time.Millisecond
+	)
 
-	operation := func() (*http.Response, error) {
+	for attempt := 1; ; attempt++ {
 		resp, err := a.signedPost(ctx, uri, content, response)
-		if err != nil {
-			// Retry if the nonce was invalidated
-			if _, ok := errors.AsType[*acme.NonceError](err); ok {
-				return resp, err
-			}
-
-			if a.notFoundRetry && resp != nil && resp.StatusCode == http.StatusNotFound {
-				return resp, err
-			}
-
-			return resp, backoff.Permanent(err)
+		if err == nil {
+			return resp, nil
 		}
 
-		return resp, nil
-	}
+		if attempt >= maxTries {
+			return resp, fmt.Errorf("giving up after %d attempt(s): %w", attempt, err)
+		}
 
-	return backoff.Retry(ctx, operation,
-		backoff.WithBackOff(bo),
-		backoff.WithMaxElapsedTime(0),
-		backoff.WithMaxTries(6),
-		backoff.WithNotify(wait.SimpleNotify("Retry.")))
+		_, isNonceError := errors.AsType[*acme.NonceError](err)
+		if !isNonceError && !a.isRetryable(resp) {
+			return resp, err
+		}
+
+		delay := defaultDelay
+
+		retryAfter := sender.GetRetryAfter(resp)
+		if retryAfter > 0 {
+			delay = retryAfter
+		}
+
+		log.Debug("Retry.", log.ErrorAttr(err), log.DurationAttr("duration", delay))
+
+		timer := time.NewTimer(delay)
+
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+
+			return resp, ctx.Err()
+		case <-timer.C:
+		}
+	}
 }
 
 func (a *Core) signedPost(ctx context.Context, uri string, content []byte, response any) (*http.Response, error) {
@@ -196,6 +206,18 @@ func (a *Core) signedPost(ctx context.Context, uri string, content []byte, respo
 	}
 
 	return resp, err
+}
+
+func (a *Core) isRetryable(resp *http.Response) bool {
+	if resp == nil {
+		return false
+	}
+
+	if a.notFoundRetry && resp.StatusCode == http.StatusNotFound {
+		return true
+	}
+
+	return resp.StatusCode == http.StatusTooManyRequests || (resp.StatusCode >= http.StatusInternalServerError && resp.StatusCode != http.StatusNotImplemented)
 }
 
 func getDirectory(ctx context.Context, do *sender.Doer, caDirURL string) (acme.Directory, error) {

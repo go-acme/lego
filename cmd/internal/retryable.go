@@ -2,9 +2,7 @@ package internal
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"os"
 
@@ -28,57 +26,21 @@ func NewRetryableClient(client *http.Client) *http.Client {
 }
 
 func checkRetry(ctx context.Context, resp *http.Response, err error) (bool, error) {
-	rt, err := retryablehttp.ErrorPropagatedRetryPolicy(ctx, resp, err)
-	if err != nil {
-		return rt, err
+	if resp.Request.Method == http.MethodPost || resp.StatusCode/100 == 2 {
+		return false, nil
 	}
 
-	if resp == nil {
-		return rt, nil
+	rt, policyErr := retryablehttp.ErrorPropagatedRetryPolicy(ctx, resp, err)
+
+	errDetails := acme.ParseProblemDetails(resp.Request, resp)
+
+	details, ok := errors.AsType[*acme.ProblemDetails](errDetails)
+	if !ok {
+		return rt, policyErr
 	}
 
-	if resp.StatusCode/100 == 2 {
-		return rt, nil
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err == nil {
-		errorDetails := &acme.ProblemDetails{
-			Method:     resp.Request.Method,
-			URL:        resp.Request.URL.String(),
-			HTTPStatus: resp.StatusCode,
-		}
-
-		err = json.Unmarshal(body, errorDetails)
-		if err != nil {
-			errorDetails.Type = "urn:lego:params:acme:error:unmarshal"
-			errorDetails.Detail = string(body)
-
-			return rt, errors.Join(errorDetails, err)
-		}
-
-		if errorDetails.HTTPStatus == 0 {
-			errorDetails.HTTPStatus = resp.StatusCode
-		}
-
-		switch errorDetails.Type {
-		case acme.BadNonceErrorType:
-			return false, &acme.NonceError{
-				ProblemDetails: errorDetails,
-			}
-
-		case acme.AlreadyReplacedErrorType:
-			if errorDetails.HTTPStatus == http.StatusConflict {
-				return false, &acme.AlreadyReplacedError{
-					ProblemDetails: errorDetails,
-				}
-			}
-
-		default:
-			log.Warnf(log.LazySprintf("retry: %v", errorDetails))
-
-			return rt, errorDetails
-		}
+	if details.Type == acme.BadNonceErrorType || details.Type == acme.AlreadyReplacedErrorType {
+		return false, nil
 	}
 
 	return rt, nil

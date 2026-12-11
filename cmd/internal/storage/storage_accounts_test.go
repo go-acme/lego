@@ -259,6 +259,102 @@ func TestAccountsStorage_Get_existingAccount_withoutRegistration(t *testing.T) {
 	assert.NotNil(t, account.GetPrivateKey())
 }
 
+func TestAccountsStorage_Exists(t *testing.T) {
+	const serverURL = "https://example.com/dir"
+
+	server, err := url.Parse(serverURL)
+	require.NoError(t, err)
+
+	testCases := []struct {
+		desc      string
+		server    string
+		email     string
+		accountID string
+		existing  string // effective account ID of the stored account
+		expected  assert.BoolAssertionFunc
+		expectErr require.ErrorAssertionFunc
+	}{
+		{
+			desc:      "existing account by ID",
+			server:    serverURL,
+			accountID: "my-id",
+			existing:  "my-id",
+			expected:  assert.True,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "existing account by email",
+			server:    serverURL,
+			email:     "account@example.com",
+			existing:  "account@example.com",
+			expected:  assert.True,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "ID takes precedence over email",
+			server:    serverURL,
+			email:     "account@example.com",
+			accountID: "my-id",
+			existing:  "my-id",
+			expected:  assert.True,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "default account ID",
+			server:    serverURL,
+			existing:  GetEffectiveAccountID("", ""),
+			expected:  assert.True,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "no account stored",
+			server:    serverURL,
+			email:     "account@example.com",
+			expected:  assert.False,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "different account stored",
+			server:    serverURL,
+			email:     "account@example.com",
+			existing:  "other@example.com",
+			expected:  assert.False,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "different server",
+			server:    "https://other.example.com/dir",
+			accountID: "my-id",
+			existing:  "my-id",
+			expected:  assert.False,
+			expectErr: require.NoError,
+		},
+		{
+			desc:      "invalid server URL",
+			server:    "://invalid",
+			accountID: "my-id",
+			existing:  "my-id",
+			expected:  assert.True,
+			expectErr: require.Error,
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			storage := NewAccountsStorage(t.TempDir())
+
+			if test.existing != "" {
+				createFakeAccountFile(t, storage, server, test.existing, &Account{ID: test.existing})
+			}
+
+			exists, err := storage.Exists(test.server, test.email, test.accountID)
+			test.expectErr(t, err)
+
+			test.expected(t, exists)
+		})
+	}
+}
+
 func createFakeAccountFile(t *testing.T, storage *AccountsStorage, server *url.URL, accountID string, existingAccount *Account) {
 	t.Helper()
 

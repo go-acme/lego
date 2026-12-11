@@ -44,6 +44,15 @@ func accountUnregister(ctx context.Context, cmd *cli.Command) error {
 
 	accountsStorage := storage.NewAccountsStorage(basePath)
 
+	exists, err := accountsStorage.Exists(cmd.String(flags.FlgServer), cmd.String(flags.FlgEmail), cmd.String(flags.FlgAccountID))
+	if err != nil {
+		return fmt.Errorf("exist account: %w", err)
+	}
+
+	if !exists {
+		return errors.New("account does not exist")
+	}
+
 	account, err := accountsStorage.Get(cmd.String(flags.FlgServer), keyType, cmd.String(flags.FlgEmail), cmd.String(flags.FlgAccountID))
 	if err != nil {
 		return fmt.Errorf("get account: %w", err)

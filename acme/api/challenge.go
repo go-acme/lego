@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api/internal/sender"
+	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 type ChallengeService service
@@ -25,8 +25,8 @@ func (c *ChallengeService) New(ctx context.Context, chlgURL string) (acme.Extend
 		return acme.ExtendedChallenge{}, err
 	}
 
-	chlng.AuthorizationURL = sender.GetLink(resp.Header, "up")
-	chlng.RetryAfter = sender.GetRetryAfter(resp)
+	chlng.AuthorizationURL = hheaders.GetLink(resp.Header, "up")
+	chlng.RetryAfter = hheaders.GetRetryAfter(resp)
 
 	return chlng, nil
 }
@@ -44,8 +44,8 @@ func (c *ChallengeService) Get(ctx context.Context, chlgURL string) (acme.Extend
 		return acme.ExtendedChallenge{}, err
 	}
 
-	chlng.AuthorizationURL = sender.GetLink(resp.Header, "up")
-	chlng.RetryAfter = sender.GetRetryAfter(resp)
+	chlng.AuthorizationURL = hheaders.GetLink(resp.Header, "up")
+	chlng.RetryAfter = hheaders.GetRetryAfter(resp)
 
 	return chlng, nil
 }

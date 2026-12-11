@@ -17,6 +17,7 @@ import (
 	"github.com/go-acme/lego/v5/acme/api/internal/nonces"
 	"github.com/go-acme/lego/v5/acme/api/internal/secure"
 	"github.com/go-acme/lego/v5/acme/api/internal/sender"
+	"github.com/go-acme/lego/v5/internal/hheaders"
 	"github.com/go-acme/lego/v5/log"
 )
 
@@ -170,7 +171,7 @@ func (a *Core) retrievablePost(ctx context.Context, uri string, content []byte, 
 
 		delay := defaultDelay
 
-		retryAfter := sender.GetRetryAfter(resp)
+		retryAfter := hheaders.GetRetryAfter(resp)
 		if retryAfter > 0 {
 			delay = retryAfter
 		}

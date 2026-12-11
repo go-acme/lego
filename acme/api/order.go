@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api/internal/sender"
+	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 // OrderOptions used to create an order (optional).
@@ -94,8 +94,8 @@ func (o *OrderService) New(ctx context.Context, domains []string, opts *OrderOpt
 
 	return acme.ExtendedOrder{
 		Order:      order,
-		Location:   sender.GetLocation(resp),
-		RetryAfter: sender.GetRetryAfter(resp),
+		Location:   hheaders.GetLocation(resp),
+		RetryAfter: hheaders.GetRetryAfter(resp),
 	}, nil
 }
 
@@ -114,7 +114,7 @@ func (o *OrderService) Get(ctx context.Context, orderURL string) (acme.ExtendedO
 
 	return acme.ExtendedOrder{
 		Order:      order,
-		RetryAfter: sender.GetRetryAfter(resp),
+		RetryAfter: hheaders.GetRetryAfter(resp),
 	}, nil
 }
 
@@ -137,6 +137,6 @@ func (o *OrderService) UpdateForCSR(ctx context.Context, orderURL string, csr []
 
 	return acme.ExtendedOrder{
 		Order:      order,
-		RetryAfter: sender.GetRetryAfter(resp),
+		RetryAfter: hheaders.GetRetryAfter(resp),
 	}, nil
 }

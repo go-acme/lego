@@ -6,6 +6,19 @@ Everybody thinks that the others will donate, but in the end, nobody does.
 
 So if you think that lego is worth it, please consider [donating](https://donate.ldez.dev).
 
+## v5.10.1
+
+- Release date: 2026-12-11
+- Tag: [v5.10.1](https://github.com/go-acme/lego/releases/tag/v5.10.1)
+
+### Fixed
+
+- **[cli]** fix(cli): unregister must not create files with non-existing account
+- **[cli]** fix(cli): update saved type key after a account keyrollover
+- **[config]** fix: missing RSA3072 inside JSONSchema
+- **[dnsprovider]** bunny: fix for scopedApiKey
+- **[lib,cli]** fix: rewrite retry system
+
 ## v5.10.0
 
 - Release date: 2026-12-10

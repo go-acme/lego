@@ -9,7 +9,6 @@ import (
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/nrdcg/bunny-go"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -132,120 +131,6 @@ func TestLiveCleanUp(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func Test_findZone(t *testing.T) {
-	testCases := []struct {
-		desc     string
-		domain   string
-		items    []*bunny.DNSZone
-		expected *bunny.DNSZone
-	}{
-		{
-			desc:   "found subdomain",
-			domain: "_acme-challenge.foo.bar.example.com",
-			items: []*bunny.DNSZone{
-				{ID: new(int64(1)), Domain: new("example.com")},
-				{ID: new(int64(2)), Domain: new("example.org")},
-				{ID: new(int64(4)), Domain: new("bar.example.org")},
-				{ID: new(int64(5)), Domain: new("bar.example.com")},
-				{ID: new(int64(6)), Domain: new("foo.example.com")},
-			},
-			expected: &bunny.DNSZone{
-				ID:     new(int64(5)),
-				Domain: new("bar.example.com"),
-			},
-		},
-		{
-			desc:   "found the longest subdomain",
-			domain: "_acme-challenge.foo.bar.example.com",
-			items: []*bunny.DNSZone{
-				{ID: new(int64(7)), Domain: new("foo.bar.example.com")},
-				{ID: new(int64(1)), Domain: new("example.com")},
-				{ID: new(int64(2)), Domain: new("example.org")},
-				{ID: new(int64(4)), Domain: new("bar.example.org")},
-				{ID: new(int64(5)), Domain: new("bar.example.com")},
-				{ID: new(int64(6)), Domain: new("foo.example.com")},
-			},
-			expected: &bunny.DNSZone{
-				ID:     new(int64(7)),
-				Domain: new("foo.bar.example.com"),
-			},
-		},
-		{
-			desc:   "found apex",
-			domain: "_acme-challenge.foo.bar.example.com",
-			items: []*bunny.DNSZone{
-				{ID: new(int64(1)), Domain: new("example.com")},
-				{ID: new(int64(2)), Domain: new("example.org")},
-				{ID: new(int64(4)), Domain: new("bar.example.org")},
-				{ID: new(int64(6)), Domain: new("foo.example.com")},
-			},
-			expected: &bunny.DNSZone{
-				ID:     new(int64(1)),
-				Domain: new("example.com"),
-			},
-		},
-		{
-			desc:   "not found",
-			domain: "_acme-challenge.foo.bar.example.com",
-			items: []*bunny.DNSZone{
-				{ID: new(int64(2)), Domain: new("example.org")},
-				{ID: new(int64(4)), Domain: new("bar.example.org")},
-				{ID: new(int64(6)), Domain: new("foo.example.com")},
-			},
-		},
-	}
-
-	for _, test := range testCases {
-		t.Run(test.desc, func(t *testing.T) {
-			t.Parallel()
-
-			zones := &bunny.DNSZones{Items: test.items}
-
-			zone := findZone(zones, test.domain)
-
-			assert.Equal(t, test.expected, zone)
-		})
-	}
-}
-
-func Test_possibleDomains(t *testing.T) {
-	testCases := []struct {
-		desc     string
-		domain   string
-		expected []string
-	}{
-		{
-			desc:     "apex",
-			domain:   "example.com",
-			expected: []string{"example.com"},
-		},
-		{
-			desc:     "CCTLD",
-			domain:   "example.co.uk",
-			expected: []string{"example.co.uk"},
-		},
-		{
-			desc:     "long domain",
-			domain:   "_acme-challenge.foo.bar.example.com",
-			expected: []string{"_acme-challenge.foo.bar.example.com", "foo.bar.example.com", "bar.example.com", "example.com"},
-		},
-		{
-			desc:   "empty",
-			domain: "",
-		},
-	}
-
-	for _, test := range testCases {
-		t.Run(test.desc, func(t *testing.T) {
-			t.Parallel()
-
-			domains := possibleDomains(test.domain)
-
-			assert.Equal(t, test.expected, domains)
-		})
-	}
-}
-
 func mockBuilder() *servermock.Builder[*DNSProvider] {
 	return servermock.NewBuilder(
 		func(server *httptest.Server) (*DNSProvider, error) {
@@ -273,10 +158,20 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
-		Route("GET /dnszone",
-			servermock.ResponseFromFixture("zones.json"),
+		Route("GET /dnszone/resolve",
+			servermock.SubRoutesQuery("domain").
+				Route("_acme-challenge.example.com",
+					servermock.ResponseFromFixture("error.json").
+						WithStatusCode(http.StatusNotFound),
+				).
+				Route("example.com",
+					servermock.ResponseFromFixture("resolve.json"),
+				),
 		).
-		Route("PUT /dnszone/2/records",
+		Route("GET /dnszone/1234",
+			servermock.ResponseFromFixture("zone.json"),
+		).
+		Route("PUT /dnszone/1234/records",
 			servermock.ResponseFromFixture("add_dns_record.json").
 				WithStatusCode(http.StatusCreated),
 			servermock.CheckRequestJSONBodyFromFixture("add_dns_record-request.json"),
@@ -289,10 +184,20 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("GET /dnszone",
-			servermock.ResponseFromFixture("zones.json"),
+		Route("GET /dnszone/resolve",
+			servermock.SubRoutesQuery("domain").
+				Route("_acme-challenge.example.com",
+					servermock.ResponseFromFixture("error.json").
+						WithStatusCode(http.StatusForbidden),
+				).
+				Route("example.com",
+					servermock.ResponseFromFixture("resolve.json"),
+				),
 		).
-		Route("DELETE /dnszone/2/records/3",
+		Route("GET /dnszone/1234",
+			servermock.ResponseFromFixture("zone.json"),
+		).
+		Route("DELETE /dnszone/1234/records/42",
 			servermock.Noop().
 				WithStatusCode(http.StatusNoContent),
 		).

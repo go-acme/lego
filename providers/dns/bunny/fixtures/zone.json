@@ -1,0 +1,20 @@
+{
+  "Id": 1234,
+  "Domain": "example.com",
+  "Records": [
+    {
+      "Id": 41,
+      "Type": 3,
+      "Ttl": 60,
+      "Value": "other",
+      "Name": "_acme-challenge"
+    },
+    {
+      "Id": 42,
+      "Type": 3,
+      "Ttl": 60,
+      "Value": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+      "Name": "_acme-challenge"
+    }
+  ]
+}

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"slices"
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
@@ -180,55 +179,30 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 }
 
 func (d *DNSProvider) findZone(ctx context.Context, authZone string) (*bunny.DNSZone, error) {
-	zones, err := d.client.DNSZone.List(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	zone := findZone(zones, authZone)
-	if zone == nil {
-		return nil, fmt.Errorf("could not find DNSZone domain=%s", authZone)
-	}
-
-	return zone, nil
-}
-
-func findZone(zones *bunny.DNSZones, domain string) *bunny.DNSZone {
-	domains := possibleDomains(domain)
-
-	var domainLength int
-
-	var zone *bunny.DNSZone
-
-	for _, item := range zones.Items {
-		if item == nil {
-			continue
-		}
-
-		curr := ptr.Deref(item.Domain)
-
-		if slices.Contains(domains, curr) && domainLength < len(curr) {
-			domainLength = len(curr)
-
-			zone = item
-		}
-	}
-
-	return zone
-}
-
-func possibleDomains(domain string) []string {
-	var domains []string
-
-	tld, _ := publicsuffix.PublicSuffix(domain)
-	for d := range dns01.DomainsSeq(domain) {
-		if tld == d {
+	tld, _ := publicsuffix.PublicSuffix(authZone)
+	for dom := range dns01.UnFqdnDomainsSeq(authZone) {
+		if tld == dom {
 			// skip the TLD
 			break
 		}
 
-		domains = append(domains, dns01.UnFqdn(d))
+		z, err := d.client.DNSZone.Resolve(ctx, dom)
+		if err != nil {
+			httpError, ok := errors.AsType[*bunny.HTTPError](err)
+			if ok && httpError.StatusCode == http.StatusNotFound || httpError.StatusCode == http.StatusForbidden {
+				continue
+			}
+
+			return nil, fmt.Errorf("resolve zone: %w", err)
+		}
+
+		zone, err := d.client.DNSZone.Get(ctx, ptr.Deref(z.ID))
+		if err != nil {
+			return nil, fmt.Errorf("get zone: %w", err)
+		}
+
+		return zone, nil
 	}
 
-	return domains
+	return nil, fmt.Errorf("could not find zone for %s", authZone)
 }

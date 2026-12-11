@@ -1,0 +1,5 @@
+{
+  "errorKey": "scopedApiKey.forbidden",
+  "message": "The scoped API key does not have permission to perform this action.",
+  "field": "ScopedApiKey"
+}

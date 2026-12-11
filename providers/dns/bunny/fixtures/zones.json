@@ -1,0 +1,32 @@
+{
+  "Items": [
+    {
+      "Id": 1,
+      "Domain": "example.org",
+      "Records": []
+    },
+    {
+      "Id": 2,
+      "Domain": "example.com",
+      "Records": [
+        {
+          "Id": 3,
+          "Type": 3,
+          "Ttl": 60,
+          "Value": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+          "Name": "_acme-challenge"
+        },
+        {
+          "Id": 4,
+          "Type": 3,
+          "Ttl": 60,
+          "Value": "other",
+          "Name": "_acme-challenge"
+        }
+      ]
+    }
+  ],
+  "CurrentPage": 1,
+  "TotalItems": 2,
+  "HasMoreItems": false
+}

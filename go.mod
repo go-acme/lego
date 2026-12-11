@@ -58,7 +58,7 @@ require (
 	github.com/mimuret/golang-iij-dpf v0.9.1
 	github.com/namedotcom/go/v4 v4.0.2
 	github.com/nrdcg/auroradns v1.2.0
-	github.com/nrdcg/bunny-go v0.1.0
+	github.com/nrdcg/bunny-go v0.2.0
 	github.com/nrdcg/desec v0.11.3
 	github.com/nrdcg/freemyip v0.3.0
 	github.com/nrdcg/goacmedns v0.2.0

@@ -27,11 +27,17 @@ func NewRetryableClient(client *http.Client) *http.Client {
 }
 
 func checkRetry(ctx context.Context, resp *http.Response, err error) (bool, error) {
-	if resp.Request.Method == http.MethodPost || resp.StatusCode/100 == 2 {
-		return false, nil
+	rt, policyErr := retryablehttp.ErrorPropagatedRetryPolicy(ctx, resp, err)
+
+	// That happens on a network error, DNS failure, connection refused, TLS error or timeout.
+	// It also happens when the context is canceled.
+	if resp == nil {
+		return rt, policyErr
 	}
 
-	rt, policyErr := retryablehttp.ErrorPropagatedRetryPolicy(ctx, resp, err)
+	if resp.StatusCode/100 == 2 || resp.Request.Method == http.MethodPost {
+		return false, nil
+	}
 
 	errDetails := problems.ParseDetails(resp.Request, resp)
 

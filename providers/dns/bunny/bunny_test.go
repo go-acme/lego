@@ -159,12 +159,12 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /dnszone/resolve",
-			servermock.SubRoutesQuery("domain").
-				Route("_acme-challenge.example.com",
+			servermock.SubQueryRoutes().
+				Route("domain", "_acme-challenge.example.com",
 					servermock.ResponseFromFixture("error.json").
 						WithStatusCode(http.StatusNotFound),
 				).
-				Route("example.com",
+				Route("domain", "example.com",
 					servermock.ResponseFromFixture("resolve.json"),
 				),
 		).
@@ -185,12 +185,12 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("GET /dnszone/resolve",
-			servermock.SubRoutesQuery("domain").
-				Route("_acme-challenge.example.com",
+			servermock.SubQueryRoutes().
+				Route("domain", "_acme-challenge.example.com",
 					servermock.ResponseFromFixture("error.json").
 						WithStatusCode(http.StatusForbidden),
 				).
-				Route("example.com",
+				Route("domain", "example.com",
 					servermock.ResponseFromFixture("resolve.json"),
 				),
 		).

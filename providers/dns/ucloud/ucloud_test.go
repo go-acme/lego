@@ -179,8 +179,8 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /",
-			servermock.SubRoutesQuery("Action").
-				Route("UdnrDomainDNSAdd",
+			servermock.SubQueryRoutes().
+				Route("Action", "UdnrDomainDNSAdd",
 					servermock.ResponseFromInternal("udnrDomainDNSAdd.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDomainDNSAdd"),
@@ -204,8 +204,8 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
 		Route("POST /",
-			servermock.SubRoutesQuery("Action").
-				Route("UdnrDomainDNSQuery",
+			servermock.SubQueryRoutes().
+				Route("Action", "UdnrDomainDNSQuery",
 					servermock.ResponseFromInternal("udnrDomainDNSQuery.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDomainDNSQuery"),
@@ -215,7 +215,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						With("PublicKey", "pubkey").
 						WithRegexp("Signature", ".+"),
 				).
-				Route("UdnrDeleteDnsRecord",
+				Route("Action", "UdnrDeleteDnsRecord",
 					servermock.ResponseFromInternal("udnrDeleteDNSRecord.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("Action", "UdnrDeleteDnsRecord"),

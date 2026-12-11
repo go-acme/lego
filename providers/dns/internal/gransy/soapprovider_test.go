@@ -46,12 +46,12 @@ func mockBuilderSOAP() *servermock.Builder[*SOAPProvider] {
 func TestSOAPProvider_Present(t *testing.T) {
 	provider := mockBuilderSOAP().
 		Route("POST /soap/cmd.php",
-			servermock.SubRoutesHeader("SOAPAction").
-				WithFallback(fallback()).
-				Route(`"http://subreg.cz/wsdl#Login"`,
+			servermock.SubHeaderRoutes().
+				Fallback(fallback()).
+				Route("SOAPAction", `"http://subreg.cz/wsdl#Login"`,
 					soapHandler("soap_login.xml", "soap_login-request.xml"),
 				).
-				Route(`"http://subreg.cz/wsdl#Add_DNS_Record"`,
+				Route("SOAPAction", `"http://subreg.cz/wsdl#Add_DNS_Record"`,
 					soapHandler("soap_add_dns_record.xml", "soap_add_dns_record-request.xml"),
 				),
 		).
@@ -66,12 +66,12 @@ func TestSOAPProvider_Present(t *testing.T) {
 func TestSOAPProvider_CleanUp(t *testing.T) {
 	provider := mockBuilderSOAP().
 		Route("POST /soap/cmd.php",
-			servermock.SubRoutesHeader("SOAPAction").
-				WithFallback(fallback()).
-				Route(`"http://subreg.cz/wsdl#Login"`,
+			servermock.SubHeaderRoutes().
+				Fallback(fallback()).
+				Route("SOAPAction", `"http://subreg.cz/wsdl#Login"`,
 					soapHandler("soap_login.xml", "soap_login-request.xml"),
 				).
-				Route(`"http://subreg.cz/wsdl#Delete_DNS_Record"`,
+				Route("SOAPAction", `"http://subreg.cz/wsdl#Delete_DNS_Record"`,
 					soapHandler("soap_delete_dns_record.xml", "soap_delete_dns_record-request.xml"),
 				),
 		).

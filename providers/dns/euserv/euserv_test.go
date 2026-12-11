@@ -217,14 +217,14 @@ func mockIdentifier(t *testing.T) *internal.Identifier {
 			return identifier, nil
 		}).
 		Route("GET /",
-			servermock.SubRoutesQuery("subaction").
-				Route("",
+			servermock.SubQueryRoutes().
+				Route("subaction", "",
 					servermock.ResponseFromInternal("session.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("login",
+				Route("subaction", "login",
 					servermock.ResponseFromInternal("login.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "login").
@@ -236,7 +236,7 @@ func mockIdentifier(t *testing.T) *internal.Identifier {
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("logout",
+				Route("subaction", "logout",
 					servermock.ResponseFromInternal("logout.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("action", "logout").
@@ -251,8 +251,8 @@ func mockIdentifier(t *testing.T) *internal.Identifier {
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder(mockIdentifier(t)).
 		Route("GET /",
-			servermock.SubRoutesQuery("subaction").
-				Route("choose_order",
+			servermock.SubQueryRoutes().
+				Route("subaction", "choose_order",
 					servermock.ResponseFromInternal("choose_order.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "choose_order").
@@ -261,7 +261,7 @@ func TestDNSProvider_Present(t *testing.T) {
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("kc2_domain_dns_get_records",
+				Route("subaction", "kc2_domain_dns_get_records",
 					servermock.ResponseFromInternal("dns_get_records.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "kc2_domain_dns_get_records").
@@ -270,7 +270,7 @@ func TestDNSProvider_Present(t *testing.T) {
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("kc2_domain_dns_set",
+				Route("subaction", "kc2_domain_dns_set",
 					servermock.ResponseFromInternal("dns_set.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "kc2_domain_dns_set").
@@ -293,8 +293,8 @@ func TestDNSProvider_Present(t *testing.T) {
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder(mockIdentifier(t)).
 		Route("GET /",
-			servermock.SubRoutesQuery("subaction").
-				Route("choose_order",
+			servermock.SubQueryRoutes().
+				Route("subaction", "choose_order",
 					servermock.ResponseFromInternal("choose_order.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "choose_order").
@@ -303,7 +303,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("kc2_domain_dns_get_records",
+				Route("subaction", "kc2_domain_dns_get_records",
 					servermock.ResponseFromInternal("dns_get_records_existing.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "kc2_domain_dns_get_records").
@@ -313,7 +313,7 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 						With("lang_id", "2").
 						With("method", "json"),
 				).
-				Route("kc2_domain_dns_remove",
+				Route("subaction", "kc2_domain_dns_remove",
 					servermock.ResponseFromInternal("dns_remove.json"),
 					servermock.CheckQueryParameter().Strict().
 						With("subaction", "kc2_domain_dns_remove").

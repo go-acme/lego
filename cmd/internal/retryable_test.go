@@ -105,7 +105,6 @@ func Test_checkRetry(t *testing.T) {
 			}
 
 			retry, err := checkRetry(t.Context(), resp, test.err)
-
 			require.NoError(t, err)
 
 			test.expected(t, retry)

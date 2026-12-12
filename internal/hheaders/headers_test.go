@@ -73,9 +73,19 @@ func Test_parseRetryAfter(t *testing.T) {
 			expected: 123 * time.Second,
 		},
 		{
+			desc:     "delay-seconds negative",
+			value:    "-123",
+			expected: time.Duration(0),
+		},
+		{
 			desc:     "HTTP-date",
 			value:    time.Now().Add(3 * time.Second).Format(time.RFC1123),
 			expected: 3 * time.Second,
+		},
+		{
+			desc:     "HTTP-date negative",
+			value:    time.Now().Add(-3 * time.Second).Format(time.RFC1123),
+			expected: time.Duration(0),
 		},
 	}
 

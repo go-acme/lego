@@ -74,6 +74,10 @@ func parseRetryAfter(value string) (time.Duration, error) {
 	}
 
 	if seconds, err := strconv.ParseInt(value, 10, 64); err == nil {
+		if seconds < 0 {
+			return 0, nil
+		}
+
 		return time.Duration(seconds) * time.Second, nil
 	}
 

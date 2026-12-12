@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"iter"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -52,19 +53,23 @@ func listAccounts(_ context.Context, cmd *cli.Command) error {
 }
 
 func listAccountsText(basePath string) error {
-	all, err := readAccounts(basePath)
+	matches, err := findAccountFiles(basePath)
 	if err != nil {
 		return err
 	}
 
-	if len(all) == 0 {
+	if len(matches) == 0 {
 		fmt.Println("No accounts were found.")
 		return nil
 	}
 
 	accountsByServer := make(map[string][]ListAccount)
 
-	for _, account := range all {
+	for account, err := range readAccountsSeq(matches) {
+		if err != nil {
+			return err
+		}
+
 		accountsByServer[account.Server] = append(accountsByServer[account.Server], account)
 	}
 
@@ -117,44 +122,63 @@ func printTree(indent string, details []string) {
 }
 
 func listAccountsJSON(basePath string) error {
-	accounts, err := readAccounts(basePath)
+	matches, err := findAccountFiles(basePath)
 	if err != nil {
 		return err
+	}
+
+	var accounts []ListAccount
+
+	for account, err := range readAccountsSeq(matches) {
+		if err != nil {
+			return err
+		}
+
+		accounts = append(accounts, account)
 	}
 
 	return json.NewEncoder(os.Stdout).Encode(accounts)
 }
 
-func readAccounts(basePath string) ([]ListAccount, error) {
+func findAccountFiles(basePath string) ([]string, error) {
 	accountsStorage := storage.NewAccountsStorage(basePath)
 
 	matches, err := zglob.Glob(filepath.Join(accountsStorage.GetRootPath(), "**", "account.json"))
-	if err != nil {
-		return nil, err
+	if err == nil {
+		return matches, nil
 	}
 
-	var accounts []ListAccount
-
-	for _, filename := range matches {
-		account, err := storage.ReadJSONFile[storage.Account](filename)
-		if err != nil {
-			return nil, err
-		}
-
-		listAccount := ListAccount{
-			Account: account,
-			Path:    filename,
-		}
-
-		listAccount.Thumbprint, err = getThumbprint(filename, account)
-		if err != nil {
-			log.Warn("Failed to get thumbprint from account", slog.String("filename", filename))
-		}
-
-		accounts = append(accounts, listAccount)
+	if os.IsNotExist(err) {
+		return nil, nil
 	}
 
-	return accounts, nil
+	return nil, err
+}
+
+func readAccountsSeq(matches []string) iter.Seq2[ListAccount, error] {
+	return func(yield func(ListAccount, error) bool) {
+		for _, filename := range matches {
+			account, err := storage.ReadJSONFile[storage.Account](filename)
+			if err != nil {
+				yield(ListAccount{}, err)
+				return
+			}
+
+			listAccount := ListAccount{
+				Account: account,
+				Path:    filename,
+			}
+
+			listAccount.Thumbprint, err = getThumbprint(filename, account)
+			if err != nil {
+				log.Warn("Failed to get thumbprint from account", slog.String("filename", filename))
+			}
+
+			if !yield(listAccount, nil) {
+				return
+			}
+		}
+	}
 }
 
 // getThumbprint returns the thumbprint of the account key, as used in the key authorizations.

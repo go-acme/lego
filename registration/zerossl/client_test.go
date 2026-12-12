@@ -30,8 +30,8 @@ func TestClient_GenerateEAB(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /acme/eab-credentials",
 			servermock.ResponseFromFixture("success.json"),
-			servermock.CheckQueryParameter().Strict().
-				With("access_key", "secret"),
+			servermock.CheckHeader().
+				With("Authorization", "ApiKey secret"),
 		).
 		Build(t)
 

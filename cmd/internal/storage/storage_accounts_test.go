@@ -355,6 +355,93 @@ func TestAccountsStorage_Exists(t *testing.T) {
 	}
 }
 
+func TestAccountsStorage_FindByID(t *testing.T) {
+	type stored struct {
+		server string
+		id     string
+	}
+
+	testCases := []struct {
+		desc            string
+		email           string
+		accountID       string
+		stored          []stored
+		expectedServers []string
+	}{
+		{
+			desc:      "by ID, multiple servers",
+			accountID: "my-id",
+			stored: []stored{
+				{server: "https://one.example.com/dir", id: "my-id"},
+				{server: "https://two.example.com/dir", id: "my-id"},
+				{server: "https://one.example.com/dir", id: "other-id"},
+			},
+			expectedServers: []string{"https://one.example.com/dir", "https://two.example.com/dir"},
+		},
+		{
+			desc:  "by email",
+			email: "account@example.com",
+			stored: []stored{
+				{server: "https://one.example.com/dir", id: "account@example.com"},
+				{server: "https://one.example.com/dir", id: "other@example.com"},
+			},
+			expectedServers: []string{"https://one.example.com/dir"},
+		},
+		{
+			desc:      "ID takes precedence over email",
+			email:     "account@example.com",
+			accountID: "my-id",
+			stored: []stored{
+				{server: "https://one.example.com/dir", id: "account@example.com"},
+				{server: "https://one.example.com/dir", id: "my-id"},
+			},
+			expectedServers: []string{"https://one.example.com/dir"},
+		},
+		{
+			desc:      "no match",
+			accountID: "my-id",
+			stored: []stored{
+				{server: "https://one.example.com/dir", id: "other-id"},
+			},
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			storage := NewAccountsStorage(t.TempDir())
+
+			for _, s := range test.stored {
+				server, err := url.Parse(s.server)
+				require.NoError(t, err)
+
+				createFakeAccountFile(t, storage, server, s.id, &Account{
+					ID:      s.id,
+					Email:   "account@example.com",
+					KeyType: certcrypto.EC256,
+					Server:  s.server,
+					Registration: &acme.ExtendedAccount{
+						Account: acme.Account{Status: "valid"},
+					},
+				})
+			}
+
+			accounts, err := storage.FindByID(test.email, test.accountID)
+			require.NoError(t, err)
+
+			var servers []string
+
+			for _, account := range accounts {
+				servers = append(servers, account.Server)
+
+				assert.Equal(t, GetEffectiveAccountID(test.email, test.accountID), account.GetID())
+				assert.NotNil(t, account.GetPrivateKey())
+			}
+
+			assert.ElementsMatch(t, test.expectedServers, servers)
+		})
+	}
+}
+
 func createFakeAccountFile(t *testing.T, storage *AccountsStorage, server *url.URL, accountID string, existingAccount *Account) {
 	t.Helper()
 

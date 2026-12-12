@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/log"
+	"github.com/mattn/go-zglob"
 )
 
 const RootPathWarningMessage = `!!!! HEADS UP !!!!
@@ -192,6 +193,39 @@ func (s *AccountsStorage) Exists(server, email, accountID string) (bool, error) 
 	effectiveAccountID := GetEffectiveAccountID(email, accountID)
 
 	return s.existsAccountFile(serverURL, effectiveAccountID), nil
+}
+
+// FindByID find accounts by ID without considering the server.
+func (s *AccountsStorage) FindByID(email, accountID string) ([]*Account, error) {
+	effectiveAccountID := GetEffectiveAccountID(email, accountID)
+
+	matches, err := zglob.Glob(filepath.Join(s.GetRootPath(), "**", effectiveAccountID, "account.json"))
+	if err != nil {
+		return nil, err
+	}
+
+	var accounts []*Account
+
+	for _, filename := range matches {
+		rawAccount, err := ReadJSONFile[Account](filename)
+		if err != nil {
+			return nil, err
+		}
+
+		serverURL, err := url.Parse(rawAccount.Server)
+		if err != nil {
+			return nil, fmt.Errorf("invalid server URL %q: %w", rawAccount.Server, err)
+		}
+
+		account, err := s.getAccount(serverURL, rawAccount.GetKeyType(), rawAccount.GetID())
+		if err != nil {
+			return nil, err
+		}
+
+		accounts = append(accounts, account)
+	}
+
+	return accounts, nil
 }
 
 // createAccount creates a new account.

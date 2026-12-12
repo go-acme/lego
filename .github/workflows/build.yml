@@ -14,8 +14,8 @@ permissions: {}
 
 jobs:
 
-  cross:
-    name: Go Matrix
+  binary:
+    name: Binary Build
     runs-on: ${{ matrix.os }}
     env:
       CGO_ENABLED: 0

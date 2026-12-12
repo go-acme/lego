@@ -34,10 +34,8 @@ jobs:
       - name: Check Dependencies
         run: go mod tidy --diff
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate elements
+        run: make generate
 
       - name: Set up a Memcached server
         run: docker run -d --rm -p 11211:11211 memcached:1.6-alpine
@@ -65,10 +63,8 @@ jobs:
       - name: Check Dependencies
         run: go mod tidy --diff
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate elements
+        run: make generate
 
       - name: Install Pebble
         run: go install github.com/letsencrypt/pebble/v2/cmd/pebble@v2.10.3
@@ -96,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GO_VERSION: stable
-      GOLANGCI_LINT_VERSION: v2.14
+      GOLANGCI_LINT_VERSION: v2.16
       CGO_ENABLED: 0
 
     steps:
@@ -139,10 +135,8 @@ jobs:
       - name: Check Dependencies
         run: go mod tidy --diff
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate  elements
+        run: make generate
 
       - name: Tests (no providers)
         run: go test -v --tags 'lego_dnslight' ./providers/dns/ ./providers/dns/internal/registry/

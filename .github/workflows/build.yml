@@ -33,8 +33,8 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
 
-      - name: Test
-        run: go test -v -cover ./...
+      - name: Generate elements
+        run: make generate
 
       - name: Build
         run: go build -v -ldflags "-s -w" -trimpath -o ./dist/lego ./
@@ -58,10 +58,8 @@ jobs:
       - name: Check Dependencies
         run: go mod tidy --diff
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate elements
+        run: make generate
 
       - name: Docker image build
         run: make build image

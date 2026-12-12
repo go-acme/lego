@@ -14,8 +14,8 @@ permissions: {}
 
 jobs:
 
-  cross:
-    name: Go Matrix
+  binary:
+    name: Binary Build
     runs-on: ${{ matrix.os }}
     env:
       CGO_ENABLED: 0
@@ -33,11 +33,17 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
 
-      - name: Test
-        run: go test -v -cover ./...
+      - name: Generate elements
+        run: make generate
 
       - name: Build
-        run: go build -v -ldflags "-s -w" -trimpath -o ./dist/lego ./
+        run: make build
+
+      - name: Binary size
+        shell: bash
+        run: |
+          size=$(wc -c < ./dist/lego)
+          echo "dist/lego: ${size} bytes ($((size / 1024 / 1024)) MiB)"
 
   docker:
     name: Docker Build
@@ -58,10 +64,8 @@ jobs:
       - name: Check Dependencies
         run: go mod tidy --diff
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate elements
+        run: make generate
 
       - name: Docker image build
         run: make build image

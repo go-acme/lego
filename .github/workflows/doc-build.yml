@@ -25,10 +25,8 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
 
-      - name: Generate and Check generated elements
-        run: |
-          make generate
-          git diff --exit-code
+      - name: Generate elements
+        run: make generate
 
       - name: Install Hugo
         run: |

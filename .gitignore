@@ -17,3 +17,6 @@ builds/
 /modupwiz_bump.log
 /bump.md
 /bump.sh
+
+# Generated JSONSchema
+/docs/static/lego.jsonschema.json

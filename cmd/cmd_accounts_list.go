@@ -52,37 +52,68 @@ func listAccounts(_ context.Context, cmd *cli.Command) error {
 }
 
 func listAccountsText(basePath string) error {
-	accounts, err := readAccounts(basePath)
+	all, err := readAccounts(basePath)
 	if err != nil {
 		return err
 	}
 
-	if len(accounts) == 0 {
+	if len(all) == 0 {
 		fmt.Println("No accounts were found.")
 		return nil
 	}
 
-	fmt.Println("Found the following accounts:")
+	accountsByServer := make(map[string][]ListAccount)
 
-	for _, account := range accounts {
-		fmt.Println(account.GetID())
-		fmt.Println("├── Email:", account.Email)
-		fmt.Println("├── Server:", account.Server)
-		fmt.Println("├── Key Type:", account.KeyType)
+	for _, account := range all {
+		accountsByServer[account.Server] = append(accountsByServer[account.Server], account)
+	}
 
-		if account.Thumbprint != "" {
-			fmt.Println("├── Thumbprint:", account.Thumbprint)
+	for server, accounts := range accountsByServer {
+		fmt.Println("Server:", server)
+
+		for i, account := range accounts {
+			branch, indent := "├── ", "│   "
+			if i == len(accounts)-1 {
+				branch, indent = "└── ", "    "
+			}
+
+			fmt.Println(branch + account.GetID())
+
+			details := []string{
+				"Email: " + account.Email,
+				"Key Type: " + string(account.KeyType),
+			}
+
+			if account.Thumbprint != "" {
+				details = append(details, "Thumbprint: "+account.Thumbprint)
+			}
+
+			if account.Registration != nil && account.Registration.Location != "" {
+				details = append(details, "Account URL: "+account.Registration.Location)
+			}
+
+			details = append(details, "Path: "+account.Path)
+
+			printTree(indent, details)
 		}
-
-		if account.Registration != nil && account.Registration.Location != "" {
-			fmt.Println("├── Account URL:", account.Registration.Location)
-		}
-
-		fmt.Println("└── Path:", account.Path)
-		fmt.Println()
 	}
 
 	return nil
+}
+
+func printTree(indent string, details []string) {
+	for j, detail := range details {
+		prefix := "├── "
+		if j == len(details)-1 {
+			prefix = "└── "
+		}
+
+		fmt.Println(indent + prefix + detail)
+
+		if j == len(details)-1 {
+			fmt.Println(indent)
+		}
+	}
 }
 
 func listAccountsJSON(basePath string) error {

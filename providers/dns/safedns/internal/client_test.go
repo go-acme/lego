@@ -22,7 +22,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 			return client, nil
 		},
 		servermock.CheckHeader().
-			WithJSONHeaders(),
+			WithJSONHeaders().
+			WithAuthorization("secret"),
 	)
 }
 

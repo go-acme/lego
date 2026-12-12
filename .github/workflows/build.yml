@@ -37,7 +37,13 @@ jobs:
         run: make generate
 
       - name: Build
-        run: go build -v -ldflags "-s -w" -trimpath -o ./dist/lego ./
+        run: make build
+
+      - name: Binary size
+        shell: bash
+        run: |
+          size=$(wc -c < ./dist/lego)
+          echo "dist/lego: ${size} bytes ($((size / 1024 / 1024)) MiB)"
 
   docker:
     name: Docker Build

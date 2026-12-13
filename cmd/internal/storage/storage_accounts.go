@@ -217,7 +217,7 @@ func (s *AccountsStorage) FindByID(email, accountID string) ([]*Account, error) 
 			return nil, fmt.Errorf("invalid server URL %q: %w", rawAccount.Server, err)
 		}
 
-		account, err := s.getAccount(serverURL, rawAccount.GetKeyType(), rawAccount.GetID())
+		account, err := s.getAccountUnsafe(serverURL, rawAccount.GetID())
 		if err != nil {
 			return nil, err
 		}
@@ -298,6 +298,31 @@ func (s *AccountsStorage) getAccount(server *url.URL, keyType certcrypto.KeyType
 
 	// The registration is missing, but there is an existing private key, so the account needs recovery.
 	account.NeedsRecovery = true
+
+	return account, nil
+}
+
+// getAccountUnsafe gets the account from a file.
+// It neither saves the account file nor generate a key.
+func (s *AccountsStorage) getAccountUnsafe(server *url.URL, effectiveAccountID string) (*Account, error) {
+	accountFilePath := s.getAccountFilePath(server, effectiveAccountID)
+
+	account, err := ReadJSONFile[Account](accountFilePath)
+	if err != nil {
+		return nil, fmt.Errorf("could not read the account file %q: %w", accountFilePath, err)
+	}
+
+	account.key, err = s.readPrivateKey(server, effectiveAccountID)
+	if err != nil {
+		return nil, err
+	}
+
+	getKeyType, err := certcrypto.GetKeyType(account.key)
+	if err != nil {
+		return nil, err
+	}
+
+	fixIntegrity(account, server.String(), getKeyType)
 
 	return account, nil
 }

@@ -414,14 +414,18 @@ func TestAccountsStorage_FindByID(t *testing.T) {
 				server, err := url.Parse(s.server)
 				require.NoError(t, err)
 
+				privateKey, err := certcrypto.GeneratePrivateKey(certcrypto.EC384)
+				require.NoError(t, err)
+
 				createFakeAccountFile(t, storage, server, s.id, &Account{
 					ID:      s.id,
 					Email:   "account@example.com",
-					KeyType: certcrypto.EC256,
-					Server:  s.server,
+					KeyType: certcrypto.EC384,
+					Server:  server.String(),
 					Registration: &acme.ExtendedAccount{
 						Account: acme.Account{Status: "valid"},
 					},
+					key: privateKey,
 				})
 			}
 
@@ -457,4 +461,9 @@ func createFakeAccountFile(t *testing.T, storage *AccountsStorage, server *url.U
 
 	err = json.NewEncoder(file).Encode(existingAccount)
 	require.NoError(t, err)
+
+	if existingAccount.key != nil {
+		err = savePrivateKey(storage.getAccountKeyPath(server, accountID), existingAccount.key)
+		require.NoError(t, err)
+	}
 }

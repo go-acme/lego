@@ -39,15 +39,12 @@ func NewClient() *Client {
 func (c *Client) GenerateEAB(ctx context.Context, accessKey string) (*APIResponse, error) {
 	endpoint := c.baseURL.JoinPath("acme", "eab-credentials")
 
-	query := endpoint.Query()
-	query.Set("access_key", accessKey)
-
-	endpoint.RawQuery = query.Encode()
-
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), nil)
 	if err != nil {
 		return nil, fmt.Errorf("unable to create request: %w", err)
 	}
+
+	req.Header.Set("Authorization", "ApiKey "+accessKey)
 
 	return c.do(req)
 }

@@ -73,6 +73,8 @@ func listAccountsText(basePath string) error {
 		accountsByServer[account.Server] = append(accountsByServer[account.Server], account)
 	}
 
+	fmt.Println("Found the following accounts:")
+
 	for server, accounts := range accountsByServer {
 		fmt.Println("Server:", server)
 

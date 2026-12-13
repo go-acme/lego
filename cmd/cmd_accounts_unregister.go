@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 
-	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/cmd/internal/flags"
 	"github.com/go-acme/lego/v5/cmd/internal/prompt"
 	"github.com/go-acme/lego/v5/cmd/internal/storage"
@@ -35,27 +36,13 @@ func accountUnregister(ctx context.Context, cmd *cli.Command) error {
 		return nil
 	}
 
-	keyType, err := certcrypto.ToKeyType(cmd.String(flags.FlgKeyType))
-	if err != nil {
-		return err
-	}
-
 	basePath := cmd.String(flags.FlgPath)
 
 	accountsStorage := storage.NewAccountsStorage(basePath)
 
-	exists, err := accountsStorage.Exists(cmd.String(flags.FlgServer), cmd.String(flags.FlgEmail), cmd.String(flags.FlgAccountID))
+	account, err := findAccountByID(accountsStorage, cmd)
 	if err != nil {
-		return fmt.Errorf("exist account: %w", err)
-	}
-
-	if !exists {
-		return errors.New("account does not exist")
-	}
-
-	account, err := accountsStorage.Get(cmd.String(flags.FlgServer), keyType, cmd.String(flags.FlgEmail), cmd.String(flags.FlgAccountID))
-	if err != nil {
-		return fmt.Errorf("get account: %w", err)
+		return err
 	}
 
 	if account.Registration == nil {
@@ -80,4 +67,43 @@ func accountUnregister(ctx context.Context, cmd *cli.Command) error {
 	}
 
 	return nil
+}
+
+func findAccountByID(accountsStorage *storage.AccountsStorage, cmd *cli.Command) (*storage.Account, error) {
+	findings, err := accountsStorage.FindByID(cmd.String(flags.FlgEmail), cmd.String(flags.FlgAccountID))
+	if err != nil {
+		return nil, fmt.Errorf("find account: %w", err)
+	}
+
+	switch len(findings) {
+	case 0:
+		return nil, errors.New("account not found")
+
+	case 1:
+		return findings[0], nil
+
+	default:
+		idx := slices.IndexFunc(findings, func(account *storage.Account) bool {
+			return strings.EqualFold(account.Server, cmd.String(flags.FlgServer))
+		})
+
+		if idx == -1 {
+			return nil, errors.New("account not found")
+		}
+
+		if !cmd.IsSet(flags.FlgServer) {
+			log.Warn("Multiple accounts corresponding to the account ID were found on different servers.")
+
+			for _, finding := range findings {
+				log.Warn("account",
+					slog.String("id", finding.GetID()),
+					slog.String("server", finding.Server),
+				)
+			}
+
+			return nil, errors.New("multiple accounts matching account ID: an explicit server is required")
+		}
+
+		return findings[idx], nil
+	}
 }

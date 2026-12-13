@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/log"
+	"github.com/mattn/go-zglob"
 )
 
 const RootPathWarningMessage = `!!!! HEADS UP !!!!
@@ -194,6 +195,39 @@ func (s *AccountsStorage) Exists(server, email, accountID string) (bool, error) 
 	return s.existsAccountFile(serverURL, effectiveAccountID), nil
 }
 
+// FindByID find accounts by ID without considering the server.
+func (s *AccountsStorage) FindByID(email, accountID string) ([]*Account, error) {
+	effectiveAccountID := GetEffectiveAccountID(email, accountID)
+
+	matches, err := zglob.Glob(filepath.Join(s.GetRootPath(), "**", effectiveAccountID, "account.json"))
+	if err != nil {
+		return nil, err
+	}
+
+	var accounts []*Account
+
+	for _, filename := range matches {
+		rawAccount, err := ReadJSONFile[Account](filename)
+		if err != nil {
+			return nil, err
+		}
+
+		serverURL, err := url.Parse(rawAccount.Server)
+		if err != nil {
+			return nil, fmt.Errorf("invalid server URL %q: %w", rawAccount.Server, err)
+		}
+
+		account, err := s.getAccountUnsafe(serverURL, rawAccount.GetID())
+		if err != nil {
+			return nil, err
+		}
+
+		accounts = append(accounts, account)
+	}
+
+	return accounts, nil
+}
+
 // createAccount creates a new account.
 func (s *AccountsStorage) createAccount(server *url.URL, keyType certcrypto.KeyType, email, accountID string) (*Account, error) {
 	effectiveAccountID := GetEffectiveAccountID(email, accountID)
@@ -264,6 +298,31 @@ func (s *AccountsStorage) getAccount(server *url.URL, keyType certcrypto.KeyType
 
 	// The registration is missing, but there is an existing private key, so the account needs recovery.
 	account.NeedsRecovery = true
+
+	return account, nil
+}
+
+// getAccountUnsafe gets the account from a file.
+// It neither saves the account file nor generate a key.
+func (s *AccountsStorage) getAccountUnsafe(server *url.URL, effectiveAccountID string) (*Account, error) {
+	accountFilePath := s.getAccountFilePath(server, effectiveAccountID)
+
+	account, err := ReadJSONFile[Account](accountFilePath)
+	if err != nil {
+		return nil, fmt.Errorf("could not read the account file %q: %w", accountFilePath, err)
+	}
+
+	account.key, err = s.readPrivateKey(server, effectiveAccountID)
+	if err != nil {
+		return nil, err
+	}
+
+	getKeyType, err := certcrypto.GetKeyType(account.key)
+	if err != nil {
+		return nil, err
+	}
+
+	fixIntegrity(account, server.String(), getKeyType)
 
 	return account, nil
 }

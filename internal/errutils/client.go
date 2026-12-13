@@ -2,9 +2,11 @@ package errutils
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 )
@@ -19,6 +21,11 @@ type HTTPDoError struct {
 
 // NewHTTPDoError creates a new HTTPDoError.
 func NewHTTPDoError(req *http.Request, err error) *HTTPDoError {
+	uErr, ok := errors.AsType[*url.Error](err)
+	if ok {
+		return &HTTPDoError{req: req, err: uErr.Err}
+	}
+
 	return &HTTPDoError{req: req, err: err}
 }
 

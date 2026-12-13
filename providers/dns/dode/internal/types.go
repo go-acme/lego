@@ -1,6 +1,7 @@
 package internal
 
 type apiResponse struct {
-	Domain  string
-	Success bool
+	Domain  string `json:"domain"`
+	Success bool   `json:"success"`
+	Error   string `json:"error"`
 }

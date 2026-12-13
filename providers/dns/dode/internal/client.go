@@ -78,7 +78,7 @@ func (c *Client) UpdateTxtRecord(ctx context.Context, fqdn, txt string, clearRec
 
 	body := string(raw)
 	if !response.Success {
-		return fmt.Errorf("request to change TXT record for do.de returned the following error result (%s); used url [%s]", body, endpoint)
+		return fmt.Errorf("request to change TXT record for do.de returned the following error result (%s)", body)
 	}
 
 	return nil

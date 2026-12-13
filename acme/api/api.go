@@ -150,8 +150,8 @@ func (a *Core) postAsGet(ctx context.Context, uri string, response any) (*http.R
 
 func (a *Core) retrievablePost(ctx context.Context, uri string, content []byte, response any) (*http.Response, error) {
 	const (
-		maxTries     = 6
-		defaultDelay = 200 * time.Millisecond
+		maxTries     = 20
+		defaultDelay = 250 * time.Millisecond
 	)
 
 	for attempt := 1; ; attempt++ {

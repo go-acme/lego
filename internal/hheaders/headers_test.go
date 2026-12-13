@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_getLink(t *testing.T) {
+func Test_GetLink(t *testing.T) {
 	testCases := []struct {
 		desc     string
 		header   http.Header

@@ -10,9 +10,9 @@ import (
 	"github.com/go-acme/lego/v5/log"
 )
 
-// GetLink get a rel into the `Link` header.
+// GetLink get the first link for a relation into the `Link` header.
 func GetLink(header http.Header, rel string) string {
-	links := GetLinks(header, rel)
+	links := GetLinksByRelation(header, rel)
 	if len(links) < 1 {
 		return ""
 	}
@@ -20,8 +20,8 @@ func GetLink(header http.Header, rel string) string {
 	return links[0]
 }
 
-// GetLinks get all rels into the `Link` header.
-func GetLinks(header http.Header, rel string) []string {
+// GetLinksByRelation get all links for a relation into the `Link` header.
+func GetLinksByRelation(header http.Header, rel string) []string {
 	linkExpr := regexp.MustCompile(`<(.+?)>(?:;[^;]+)*?;\s*rel="(.+?)"`)
 
 	var links []string

@@ -40,7 +40,7 @@ func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle 
 
 	// URLs of "alternate" link relation
 	// - https://www.rfc-editor.org/info/rfc8555/#section-7.4.2
-	alts := hheaders.GetLinks(headers, "alternate")
+	alts := hheaders.GetLinksByRelation(headers, "alternate")
 
 	for _, alt := range alts {
 		altCert, _, err := c.get(ctx, alt, bundle)

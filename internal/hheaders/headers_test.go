@@ -56,6 +56,58 @@ func Test_GetLink(t *testing.T) {
 	}
 }
 
+func Test_GetLinks(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		header   http.Header
+		expected map[string][]string
+	}{
+		{
+			desc: "single line",
+			header: http.Header{
+				"Link": []string{`<https://example.org/next>; rel="next", <https://example.org/up?query>; rel="up"`},
+			},
+			expected: map[string][]string{
+				"next": {"https://example.org/next"},
+				"up":   {"https://example.org/up?query"},
+			},
+		},
+		{
+			desc: "several lines and repeated relation",
+			header: http.Header{
+				"Link": []string{
+					`<https://example.org/alt1>; rel="alternate"`,
+					`<https://example.org/alt2>; title="x"; rel="alternate"`,
+					`<https://example.org/up>; rel="up"`,
+				},
+			},
+			expected: map[string][]string{
+				"alternate": {"https://example.org/alt1", "https://example.org/alt2"},
+				"up":        {"https://example.org/up"},
+			},
+		},
+		{
+			desc:     "no link",
+			header:   http.Header{},
+			expected: map[string][]string{},
+		},
+		{
+			desc:     "no header",
+			expected: map[string][]string{},
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			t.Parallel()
+
+			links := GetLinks(test.header)
+
+			assert.Equal(t, test.expected, links)
+		})
+	}
+}
+
 func Test_parseRetryAfter(t *testing.T) {
 	testCases := []struct {
 		desc     string

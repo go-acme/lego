@@ -22,9 +22,14 @@ func GetLink(header http.Header, rel string) string {
 
 // GetLinksByRelation get all links for a relation into the `Link` header.
 func GetLinksByRelation(header http.Header, rel string) []string {
+	return GetLinks(header)[rel]
+}
+
+// GetLinks get all the links of the `Link` header, grouped by relation.
+func GetLinks(header http.Header) map[string][]string {
 	linkExpr := regexp.MustCompile(`<(.+?)>(?:;[^;]+)*?;\s*rel="(.+?)"`)
 
-	var links []string
+	links := make(map[string][]string)
 
 	for _, link := range header["Link"] {
 		for _, m := range linkExpr.FindAllStringSubmatch(link, -1) {
@@ -32,9 +37,7 @@ func GetLinksByRelation(header http.Header, rel string) []string {
 				continue
 			}
 
-			if m[2] == rel {
-				links = append(links, m[1])
-			}
+			links[m[2]] = append(links[m[2]], m[1])
 		}
 	}
 

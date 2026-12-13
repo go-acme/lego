@@ -28,6 +28,17 @@ func (c *CertificateService) Get(ctx context.Context, certURL string, bundle boo
 	return cert, nil
 }
 
+// GetWithLinks Returns the certificate and the issuer certificate, and all the links grouped by relation.
+// 'bundle' is only applied if the issuer is provided by the 'up' link.
+func (c *CertificateService) GetWithLinks(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, map[string][]string, error) {
+	cert, headers, err := c.get(ctx, certURL, bundle)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return cert, hheaders.GetLinks(headers), nil
+}
+
 // GetAll the certificates and the alternate certificates.
 // bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle bool) (map[string]*acme.RawCertificate, error) {

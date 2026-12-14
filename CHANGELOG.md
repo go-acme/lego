@@ -6,6 +6,19 @@ Everybody thinks that the others will donate, but in the end, nobody does.
 
 So if you think that lego is worth it, please consider [donating](https://donate.ldez.dev).
 
+## v5.10.3
+
+- Release date: 2026-12-14
+- Tag: [v5.10.3](https://github.com/go-acme/lego/releases/tag/v5.10.3)
+
+### Fixed
+
+- **[lib]** fix: improve retrievablePost
+- **[cli]** fix: detect multiple accounts with the same ID when unregister an account.
+- **[cli]** fix: authentication with Access Key via Header for zerossl
+- **[dnsprovider]** fix: improve error messages
+- **[httpprovider]** fix(webroot): use os.OpenRoot for file operations
+
 ## v5.10.2
 
 - Release date: 2026-12-11

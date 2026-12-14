@@ -2,7 +2,7 @@
 
 package main
 
-const defaultVersion = "v5.10.2+dev-detach"
+const defaultVersion = "v5.10.3+dev-release"
 
 var version = ""
 

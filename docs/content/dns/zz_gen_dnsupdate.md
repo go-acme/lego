@@ -6,7 +6,7 @@ slug: dnsupdate
 dnsprovider:
   since:    "v0.3.0"
   code:     "dnsupdate"
-  url:      "https://www.rfc-editor.org/rfc/rfc2136.html"
+  url:      "https://www.rfc-editor.org/info/rfc2136/"
 ---
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [DNS Update (RFC2136)](https://www.rfc-editor.org/rfc/rfc2136.html).
+Configuration for [DNS Update (RFC2136)](https://www.rfc-editor.org/info/rfc2136/).
 
 
 <!--more-->
@@ -131,7 +131,7 @@ lego run --dns dnsupdate -d '*.example.com' -d example.com
 
 ## More information
 
-- [API documentation](https://www.rfc-editor.org/rfc/rfc2136.html)
+- [API documentation](https://www.rfc-editor.org/info/rfc2136/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/dnsupdate/dnsupdate.toml -->

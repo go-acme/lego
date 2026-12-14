@@ -11,7 +11,7 @@ import (
 )
 
 // GetLink get the first link for a relation into the `Link` header.
-func GetLink(header http.Header, rel string) string {
+func GetLink[H ~map[string][]string](header H, rel string) string {
 	links := GetLinksByRelation(header, rel)
 	if len(links) < 1 {
 		return ""
@@ -21,12 +21,12 @@ func GetLink(header http.Header, rel string) string {
 }
 
 // GetLinksByRelation get all links for a relation into the `Link` header.
-func GetLinksByRelation(header http.Header, rel string) []string {
+func GetLinksByRelation[H ~map[string][]string](header H, rel string) []string {
 	return GetLinks(header)[rel]
 }
 
 // GetLinks get all the links of the `Link` header, grouped by relation.
-func GetLinks(header http.Header) map[string][]string {
+func GetLinks[H ~map[string][]string](header H) map[string][]string {
 	linkExpr := regexp.MustCompile(`<(.+?)>(?:;[^;]+)*?;\s*rel="(.+?)"`)
 
 	links := make(map[string][]string)

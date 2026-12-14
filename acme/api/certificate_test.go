@@ -167,7 +167,7 @@ func TestCertificateService_Get(t *testing.T) {
 	}
 }
 
-func TestCertificateService_GetWithLinks(t *testing.T) {
+func TestCertificateService_GetWithHeader(t *testing.T) {
 	server := tester.MockACMEServer().
 		Route("POST /certificate",
 			linkHandler(certResponseMock, func(base string) []string {
@@ -181,7 +181,7 @@ func TestCertificateService_GetWithLinks(t *testing.T) {
 
 	core := mockCore(t, server)
 
-	cert, links, err := core.Certificates.GetWithLinks(t.Context(), server.URL+"/certificate", true)
+	cert, header, err := core.Certificates.GetWithHeader(t.Context(), server.URL+"/certificate", true)
 	require.NoError(t, err)
 
 	assert.Equal(t, certResponseMock, string(cert.Cert))
@@ -189,7 +189,7 @@ func TestCertificateService_GetWithLinks(t *testing.T) {
 	assert.Equal(t, map[string][]string{
 		"index":     {server.URL + "/dir"},
 		"alternate": {server.URL + "/alt1", server.URL + "/alt2"},
-	}, links)
+	}, header.GetLinks())
 }
 
 func TestCertificateService_GetAll(t *testing.T) {

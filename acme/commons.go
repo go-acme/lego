@@ -4,7 +4,10 @@ package acme
 
 import (
 	"encoding/json"
+	"net/http"
 	"time"
+
+	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 // ACME status values of Account, Order, Authorization and Challenge objects.
@@ -371,6 +374,24 @@ type RevokeCertMessage struct {
 type RawCertificate struct {
 	Cert   []byte
 	Issuer []byte
+}
+
+// ExtendedHeader an http.Header extended with methods for the `Link` header.
+type ExtendedHeader http.Header
+
+// GetLink get the first link for a relation into the `Link` header.
+func (h ExtendedHeader) GetLink(rel string) string {
+	return hheaders.GetLink(h, rel)
+}
+
+// GetLinksByRelation get all links for a relation into the `Link` header.
+func (h ExtendedHeader) GetLinksByRelation(rel string) []string {
+	return hheaders.GetLinksByRelation(h, rel)
+}
+
+// GetLinks get all the links of the `Link` header, grouped by relation.
+func (h ExtendedHeader) GetLinks() map[string][]string {
+	return hheaders.GetLinks(h)
 }
 
 type ExtendedRenewalInfo struct {

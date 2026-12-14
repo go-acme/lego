@@ -2213,6 +2213,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/hetzner`)
 
+	case "hk365":
+		// generated from: providers/dns/hk365/hk365.toml
+		ew.writeln(`Configuration for 365.hk.`)
+		ew.writeln(`Code:	'hk365'`)
+		ew.writeln(`Since:	'v5.11.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "HK365_PASSWORD":	API password`)
+		ew.writeln(`	- "HK365_USERNAME":	Username`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "HK365_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "HK365_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 10)`)
+		ew.writeln(`	- "HK365_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 120)`)
+		ew.writeln(`	- "HK365_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 60)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/hk365`)
+
 	case "hostingde":
 		// generated from: providers/dns/hostingde/hostingde.toml
 		ew.writeln(`Configuration for Hosting.de.`)

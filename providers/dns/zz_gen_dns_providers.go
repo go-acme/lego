@@ -110,6 +110,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/gravity"
 	"github.com/go-acme/lego/v5/providers/dns/gyro"
 	"github.com/go-acme/lego/v5/providers/dns/hetzner"
+	"github.com/go-acme/lego/v5/providers/dns/hk365"
 	"github.com/go-acme/lego/v5/providers/dns/hostingde"
 	"github.com/go-acme/lego/v5/providers/dns/hostinger"
 	"github.com/go-acme/lego/v5/providers/dns/hostingnl"
@@ -469,6 +470,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return gyro.NewDNSProvider()
 	case "hetzner":
 		return hetzner.NewDNSProvider()
+	case "hk365":
+		return hk365.NewDNSProvider()
 	case "hostingde":
 		return hostingde.NewDNSProvider()
 	case "hostinger":
@@ -879,6 +882,7 @@ func GetProviderCodes() []string {
 		"gravity",
 		"gyro",
 		"hetzner",
+		"hk365",
 		"hostingde",
 		"hostinger",
 		"hostingnl",

@@ -72,8 +72,20 @@ func (m *Archiver) restore(archivePath string) error {
 
 	baseDir := filepath.Join(m.basePath, reader.Comment)
 
+	err = os.MkdirAll(baseDir, 0o700)
+	if err != nil {
+		return fmt.Errorf("create directory %q: %w", baseDir, err)
+	}
+
+	root, err := os.OpenRoot(baseDir)
+	if err != nil {
+		return fmt.Errorf("open root %q: %w", baseDir, err)
+	}
+
+	defer func() { _ = root.Close() }()
+
 	for _, file := range reader.File {
-		err = extractZipFile(baseDir, file)
+		err = extractZipFile(root, file)
 		if err != nil {
 			return fmt.Errorf("extract file %q: %w", file.Name, err)
 		}

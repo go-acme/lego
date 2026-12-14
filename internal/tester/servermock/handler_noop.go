@@ -2,7 +2,6 @@ package servermock
 
 import (
 	"net/http"
-	"slices"
 )
 
 // NoopHandler is a simple HTTP handler that responds without processing requests.
@@ -29,15 +28,19 @@ func (h *NoopHandler) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 }
 
 func (h *NoopHandler) WithStatusCode(status int) *NoopHandler {
-	if h.statusCode >= http.StatusContinue {
+	if status >= http.StatusContinue {
 		h.statusCode = status
 	}
 
 	return h
 }
 
-func (h *NoopHandler) WithHeader(name, value string, values ...string) *NoopHandler {
-	for _, v := range slices.Concat([]string{value}, values) {
+func (h *NoopHandler) WithHeader(name, value string, parameters ...string) *NoopHandler {
+	if value != "" {
+		h.headers.Set(name, value)
+	}
+
+	for _, v := range parameters {
 		h.headers.Add(name, v)
 	}
 

@@ -2,7 +2,6 @@ package servermock
 
 import (
 	"net/http"
-	"slices"
 )
 
 // RawResponseHandler is a custom HTTP handler that serves raw response data.
@@ -45,15 +44,19 @@ func (h *RawResponseHandler) ServeHTTP(rw http.ResponseWriter, _ *http.Request) 
 }
 
 func (h *RawResponseHandler) WithStatusCode(status int) *RawResponseHandler {
-	if h.statusCode >= http.StatusContinue {
+	if status >= http.StatusContinue {
 		h.statusCode = status
 	}
 
 	return h
 }
 
-func (h *RawResponseHandler) WithHeader(name, value string, values ...string) *RawResponseHandler {
-	for _, v := range slices.Concat([]string{value}, values) {
+func (h *RawResponseHandler) WithHeader(name, value string, parameters ...string) *RawResponseHandler {
+	if value != "" {
+		h.headers.Set(name, value)
+	}
+
+	for _, v := range parameters {
 		h.headers.Add(name, v)
 	}
 

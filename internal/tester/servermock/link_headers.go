@@ -7,17 +7,6 @@ import (
 	"slices"
 )
 
-const (
-	authorizationHeader = "Authorization"
-	contentTypeHeader   = "Content-Type"
-	acceptHeader        = "Accept"
-)
-
-const (
-	applicationJSONMimeType = "application/json"
-	applicationFormMimeType = "application/x-www-form-urlencoded"
-)
-
 type basicAuth struct {
 	username, password string
 }

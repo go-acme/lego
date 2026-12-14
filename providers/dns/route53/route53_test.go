@@ -165,18 +165,15 @@ func TestDNSProvider_Present(t *testing.T) {
 		},
 	).
 		Route("GET /2013-04-01/hostedzonesbyname",
-			servermock.ResponseFromFixture("listHostedZonesByNameResponse.xml").
-				WithHeader("Content-Type", "application/xml"),
+			servermock.ResponseFromFixture("listHostedZonesByNameResponse.xml"),
 			servermock.CheckQueryParameter().Strict().
 				With("dnsname", "example.com"),
 		).
 		Route("POST /2013-04-01/hostedzone/ABCDEFG/rrset",
-			servermock.ResponseFromFixture("changeResourceRecordSetsResponse.xml").
-				WithHeader("Content-Type", "application/xml"),
+			servermock.ResponseFromFixture("changeResourceRecordSetsResponse.xml"),
 		).
 		Route("GET /2013-04-01/change/123456",
-			servermock.ResponseFromFixture("getChangeResponse.xml").
-				WithHeader("Content-Type", "application/xml"),
+			servermock.ResponseFromFixture("getChangeResponse.xml"),
 		).
 		Route("GET /2013-04-01/hostedzone/ABCDEFG/rrset",
 			servermock.Noop().

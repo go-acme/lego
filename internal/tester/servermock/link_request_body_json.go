@@ -51,6 +51,8 @@ func (l *RequestBodyJSONLink) Bind(next http.Handler) http.Handler {
 			return
 		}
 
+		req.Body = io.NopCloser(req.Body)
+
 		body, err := io.ReadAll(req.Body)
 		if err != nil {
 			http.Error(rw, err.Error(), http.StatusInternalServerError)

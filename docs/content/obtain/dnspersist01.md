@@ -19,8 +19,8 @@ This challenge could be less secure than [DNS-01]({{% ref "obtain/dns01" %}}) du
 
 This is especially true if your DNS provider does not offer any way to limit the access controls to the specific persistent record required by the DNS-PERSIST-01 challenge.
 
-- [7. Security Considerations](https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-01.html#section-7)
-- [9.5. DNS Provider Considerations](https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-01.html#section-9.5)
+- [7. Security Considerations](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-7)
+- [9.5. DNS Provider Considerations](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-9.5)
 
 The security of this challenge relies primarily on protecting your account's private key.
 

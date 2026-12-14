@@ -1,6 +1,6 @@
 Name = "DNS Update (RFC2136)"
 Description = ''''''
-URL = "https://www.rfc-editor.org/rfc/rfc2136.html"
+URL = "https://www.rfc-editor.org/info/rfc2136/"
 Code = "dnsupdate"
 Aliases = ["rfc2136"]
 Since = "v0.3.0"
@@ -94,5 +94,5 @@ lego run --dns dnsupdate -d '*.example.com' -d example.com
     DNSUPDATE_SEQUENCE_INTERVAL = "Time between sequential requests in seconds (Default: 60)"
 
 [Links]
-  API = "https://www.rfc-editor.org/rfc/rfc2136.html"
-  GSS-TSIG = "https://www.rfc-editor.org/rfc/rfc3645.html"
+  API = "https://www.rfc-editor.org/info/rfc2136/"
+  GSS-TSIG = "https://www.rfc-editor.org/info/rfc3645/"

@@ -39,7 +39,7 @@ func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle 
 	certs := map[string]*acme.RawCertificate{certURL: cert}
 
 	// URLs of "alternate" link relation
-	// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4.2
+	// - https://www.rfc-editor.org/info/rfc8555/#section-7.4.2
 	alts := hheaders.GetLinks(headers, "alternate")
 
 	for _, alt := range alts {

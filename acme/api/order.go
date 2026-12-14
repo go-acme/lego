@@ -24,7 +24,7 @@ type OrderOptions struct {
 
 	// A string uniquely identifying a previously-issued certificate which this
 	// order is intended to replace.
-	// - https://www.rfc-editor.org/rfc/rfc9773.html#section-5
+	// - https://www.rfc-editor.org/info/rfc9773/#section-5
 	ReplacesCertID string
 }
 
@@ -63,7 +63,7 @@ func (o *OrderService) New(ctx context.Context, domains []string, opts *OrderOpt
 
 		// If the Server rejects the request because the identified certificate has already been marked as replaced,
 		// it MUST return an HTTP 409 (Conflict) with a problem document of type "alreadyReplaced" (see Section 7.4).
-		// https://www.rfc-editor.org/rfc/rfc9773.html#section-5
+		// https://www.rfc-editor.org/info/rfc9773/#section-5
 		orderReq.Replaces = ""
 
 		resp, err = o.core.post(ctx, o.core.GetDirectory().NewOrderURL, orderReq, &order)
@@ -76,7 +76,7 @@ func (o *OrderService) New(ctx context.Context, domains []string, opts *OrderOpt
 	// and it MUST NOT issue a certificate with contents other than those requested.
 	// If the server requires the request to be modified in a certain way,
 	// it should indicate the required changes using an appropriate error type and description.
-	// https://www.rfc-editor.org/rfc/rfc8555#section-7.4
+	// https://www.rfc-editor.org/info/rfc8555/#section-7.4
 	//
 	// Some ACME servers don't return an error,
 	// and/or change the order identifiers in the response,

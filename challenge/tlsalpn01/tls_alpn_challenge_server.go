@@ -82,7 +82,7 @@ func (s *ProviderServer) Present(ctx context.Context, domain, token, keyAuth str
 
 	// We must set that the `acme-tls/1` application level protocol is supported
 	// so that the protocol negotiation can succeed. Reference:
-	// https://www.rfc-editor.org/rfc/rfc8737.html#section-6.2
+	// https://www.rfc-editor.org/info/rfc8737/#section-6.2
 	tlsConf.NextProtos = []string{ACMETLS1Protocol}
 
 	// Create the listener with the created tls.Config.

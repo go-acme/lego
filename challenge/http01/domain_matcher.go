@@ -27,7 +27,7 @@ import (
 // RFC7239 has standardized the different forwarding headers into a single header named Forwarded.
 // The header value has a different format, so you should use forwardedMatcher
 // when the http01.ProviderServer operates behind a RFC7239 compatible proxy.
-// https://www.rfc-editor.org/rfc/rfc7239.html
+// https://www.rfc-editor.org/info/rfc7239/
 //
 // Note: RFC7239 also reminds us, "that an HTTP list [...] may be split over multiple header fields" (section 7.1),
 // meaning that
@@ -75,7 +75,7 @@ func (m arbitraryMatcher) matches(r *http.Request, domain string) bool {
 }
 
 // forwardedMatcher checks whether the Forwarded header contains a "host" element starting with a domain name.
-// See https://www.rfc-editor.org/rfc/rfc7239.html for details.
+// See https://www.rfc-editor.org/info/rfc7239/ for details.
 type forwardedMatcher struct{}
 
 func (m *forwardedMatcher) name() string {
@@ -138,8 +138,8 @@ func parseForwardedHeader(s string) (elements []map[string]string, err error) {
 
 		case r == '=' && key != "": // '=' inside a value
 			// This is case is ambiguous because this is not a valid value for at least `for`, and `by`.
-			// https://datatracker.ietf.org/doc/html/rfc7239#section-5
-			// https://datatracker.ietf.org/doc/html/rfc7239#section-6
+			// https://www.rfc-editor.org/info/rfc7239/#section-5
+			// https://www.rfc-editor.org/info/rfc7239/#section-6
 			continue
 
 		case r == '=': // end of token

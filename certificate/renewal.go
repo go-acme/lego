@@ -26,7 +26,7 @@ type RenewalInfo struct {
 // It returns a pointer to a time.Time value indicating when the renewal should be attempted or nil if deferred until the next normal wake time.
 // This method implements the RECOMMENDED algorithm described in RFC 9773.
 //
-// - (4.1-11. Getting Renewal Information) https://www.rfc-editor.org/rfc/rfc9773.html
+// - (4.1-11. Getting Renewal Information) https://www.rfc-editor.org/info/rfc9773/
 func (r *RenewalInfo) ShouldRenewAt(now time.Time, willingToSleep time.Duration) *time.Time {
 	// Explicitly convert all times to UTC.
 	now = now.UTC()
@@ -86,7 +86,7 @@ type RenewOptions struct {
 // Note: this endpoint is part of a draft specification, not all ACME servers will implement it.
 // This method will return api.ErrNoARI if the server does not advertise a renewal info endpoint.
 //
-// https://www.rfc-editor.org/rfc/rfc9773.html
+// https://www.rfc-editor.org/info/rfc9773/
 func (c *Certifier) GetRenewalInfo(ctx context.Context, cert *x509.Certificate) (*RenewalInfo, error) {
 	certID, err := api.MakeARICertID(cert)
 	if err != nil {

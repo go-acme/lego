@@ -7,11 +7,11 @@ import (
 
 // PunycodeDomains converts domains to their Punycode encoded versions.
 //
-// https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.4
+// https://www.rfc-editor.org/info/rfc8555/#section-7.1.4
 // The domain name MUST be encoded in the form in which it would appear in a certificate.
 // That is, it MUST be encoded according to the rules in Section 7 of [RFC5280].
 //
-// https://www.rfc-editor.org/rfc/rfc5280.html#section-7
+// https://www.rfc-editor.org/info/rfc5280/#section-7
 func PunycodeDomains(domains []string) []string {
 	var punycodedDomains []string
 

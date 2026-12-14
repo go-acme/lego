@@ -146,7 +146,7 @@ func newHTTPSOnly(client *http.Client) *httpsOnly {
 // Each ACME function is accomplished by the client sending a sequence of HTTPS requests to the server [RFC2818],
 // carrying JSON messages [RFC8259].
 // Use of HTTPS is REQUIRED.
-// https://datatracker.ietf.org/doc/html/rfc8555#section-6.1
+// https://www.rfc-editor.org/info/rfc8555/#section-6.1
 func (r *httpsOnly) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.URL.Scheme != "https" {
 		return nil, fmt.Errorf("HTTPS is required: %s", req.URL)

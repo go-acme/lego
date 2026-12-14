@@ -1,5 +1,5 @@
 // Package acme contains all objects related the ACME endpoints.
-// https://www.rfc-editor.org/rfc/rfc8555.html
+// https://www.rfc-editor.org/info/rfc8555/
 package acme
 
 import (
@@ -8,7 +8,7 @@ import (
 )
 
 // ACME status values of Account, Order, Authorization and Challenge objects.
-// See https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.6 for details.
+// See https://www.rfc-editor.org/info/rfc8555/#section-7.1.6 for details.
 const (
 	StatusDeactivated = "deactivated"
 	StatusExpired     = "expired"
@@ -22,7 +22,7 @@ const (
 )
 
 // CRL reason codes as defined in RFC 5280.
-// https://datatracker.ietf.org/doc/html/rfc5280#section-5.3.1
+// https://www.rfc-editor.org/info/rfc5280/#section-5.3.1
 const (
 	CRLReasonUnspecified          uint = 0
 	CRLReasonKeyCompromise        uint = 1
@@ -37,8 +37,8 @@ const (
 )
 
 // Directory the ACME directory object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.1
-// - https://www.rfc-editor.org/rfc/rfc9773.html
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.1
+// - https://www.rfc-editor.org/info/rfc9773/
 type Directory struct {
 	NewNonceURL   string `json:"newNonce"`
 	NewAccountURL string `json:"newAccount"`
@@ -51,7 +51,7 @@ type Directory struct {
 }
 
 // Meta the ACME meta object (related to Directory).
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.1
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.1
 type Meta struct {
 	// termsOfService (optional, string):
 	// A URL identifying the current terms of service.
@@ -90,8 +90,8 @@ type ExtendedAccount struct {
 }
 
 // Account the ACME account Object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.2
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.3
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.2
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.3
 type Account struct {
 	// status (required, string):
 	// The status of this account.
@@ -140,12 +140,12 @@ type ExtendedOrder struct {
 	// "processing": The certificate is being issued.  Send a POST-as-GET
 	// request after the time given in the Retry-After header field of
 	// the response, if any.
-	// https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4.0
+	// https://www.rfc-editor.org/info/rfc8555/#section-7.4.0
 	RetryAfter time.Duration `json:"-"`
 }
 
 // Order the ACME order Object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.3
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.3
 type Order struct {
 	// status (required, string):
 	// The status of this order.
@@ -205,7 +205,7 @@ type Order struct {
 	// replaces (optional, string):
 	// replaces (string, optional): A string uniquely identifying a
 	// previously-issued certificate which this order is intended to replace.
-	// - https://www.rfc-editor.org/rfc/rfc9773.html#section-5
+	// - https://www.rfc-editor.org/info/rfc9773/#section-5
 	Replaces string `json:"replaces,omitempty"`
 }
 
@@ -218,7 +218,7 @@ func (r *Order) Err() error {
 }
 
 // Authorization the ACME authorization object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.4
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.4
 type Authorization struct {
 	// status (required, string):
 	// The status of this authorization.
@@ -262,8 +262,8 @@ type ExtendedChallenge struct {
 }
 
 // Challenge the ACME challenge object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.1.5
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-8
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.1.5
+// - https://www.rfc-editor.org/info/rfc8555/#section-8
 type Challenge struct {
 	// type (required, string):
 	// The type of challenge encoded in the object.
@@ -296,21 +296,21 @@ type Challenge struct {
 	// It MUST NOT contain any characters outside the base64url alphabet,
 	// and MUST NOT include base64 padding characters ("=").
 	// See [RFC4086] for additional information on randomness requirements.
-	// https://www.rfc-editor.org/rfc/rfc8555.html#section-8.3
-	// https://www.rfc-editor.org/rfc/rfc8555.html#section-8.4
+	// https://www.rfc-editor.org/info/rfc8555/#section-8.3
+	// https://www.rfc-editor.org/info/rfc8555/#section-8.4
 	Token string `json:"token"`
 
 	// accounturi (required for dns-persist-01, string):
 	// A URI identifying the ACME account requesting validation.
-	// https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-01.html#section-3.1
+	// https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-3.1
 	AccountURI string `json:"accounturi,omitempty"`
 
 	// issuer-domain-names (required for dns-persist-01, []string):
 	// A list of one or more Issuer Domain Names.
-	// https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-01.html#section-3.1
+	// https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-3.1
 	IssuerDomainNames []string `json:"issuer-domain-names,omitempty"`
 
-	// https://www.rfc-editor.org/rfc/rfc8555.html#section-8.1
+	// https://www.rfc-editor.org/info/rfc8555/#section-8.1
 	KeyAuthorization string `json:"keyAuthorization"`
 }
 
@@ -323,14 +323,14 @@ func (c *Challenge) Err() error {
 }
 
 // Identifier the ACME identifier object.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-9.7.7
+// - https://www.rfc-editor.org/info/rfc8555/#section-9.7.7
 type Identifier struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 }
 
 // CSRMessage Certificate Signing Request.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.4
 type CSRMessage struct {
 	// csr (required, string):
 	// A CSR encoding the parameters for the certificate being requested [RFC2986].
@@ -340,8 +340,8 @@ type CSRMessage struct {
 }
 
 // RevokeCertMessage a certificate revocation message.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.6
-// - https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.6
+// - https://www.rfc-editor.org/info/rfc5280/#section-5.3.1
 type RevokeCertMessage struct {
 	// certificate (required, string):
 	// The certificate to be revoked, in the base64url-encoded version of the DER format.
@@ -369,12 +369,12 @@ type ExtendedRenewalInfo struct {
 	// RetryAfter header indicating the polling interval that the ACME server recommends.
 	// Conforming clients SHOULD query the renewalInfo URL again after the RetryAfter period has passed,
 	// as the server may provide a different suggestedWindow.
-	// https://www.rfc-editor.org/rfc/rfc9773.html#section-4.2
+	// https://www.rfc-editor.org/info/rfc9773/#section-4.2
 	RetryAfter time.Duration `json:"-"`
 }
 
 // RenewalInfo is the response to GET requests made the renewalInfo endpoint.
-// - (4.2. RenewalInfo Objects) https://www.rfc-editor.org/rfc/rfc9773.html#section-4.2
+// - (4.2. RenewalInfo Objects) https://www.rfc-editor.org/info/rfc9773/#section-4.2
 type RenewalInfo struct {
 	// SuggestedWindow contains two fields, start and end,
 	// whose values are timestamps which bound the window of time in which the CA recommends renewing the certificate.
@@ -393,7 +393,7 @@ type Window struct {
 }
 
 // KeyChange is the response to POST requests made the keyChange endpoint.
-// - https://www.rfc-editor.org/rfc/rfc8555.html#section-7.3.5
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.3.5
 type KeyChange struct {
 	Account string          `json:"account"`
 	OldKey  json.RawMessage `json:"oldKey"`

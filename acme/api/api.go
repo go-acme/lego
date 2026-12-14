@@ -143,7 +143,7 @@ func (a *Core) post(ctx context.Context, uri string, reqBody, response any) (*ht
 }
 
 // postAsGet performs an HTTP POST ("POST-as-GET") request.
-// https://www.rfc-editor.org/rfc/rfc8555.html#section-6.3
+// https://www.rfc-editor.org/info/rfc8555/#section-6.3
 func (a *Core) postAsGet(ctx context.Context, uri string, response any) (*http.Response, error) {
 	return a.retrievablePost(ctx, uri, []byte{}, response)
 }

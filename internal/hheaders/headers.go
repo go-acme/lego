@@ -66,7 +66,7 @@ func GetRetryAfter(resp *http.Response) time.Duration {
 
 // parseRetryAfter parses the Retry-After header value according to RFC 7231.
 // The header can be either delay-seconds (numeric) or HTTP-date (RFC 1123 format).
-// https://datatracker.ietf.org/doc/html/rfc7231#section-7.1.3
+// https://www.rfc-editor.org/info/rfc7231/#section-7.1.3
 // Returns the duration until the retry time.
 func parseRetryAfter(value string) (time.Duration, error) {
 	if value == "" {

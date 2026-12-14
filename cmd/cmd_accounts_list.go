@@ -184,8 +184,8 @@ func readAccountsSeq(matches []string) iter.Seq2[ListAccount, error] {
 }
 
 // getThumbprint returns the thumbprint of the account key, as used in the key authorizations.
-// https://datatracker.ietf.org/doc/html/rfc8555#section-8.1
-// https://datatracker.ietf.org/doc/html/rfc7638
+// https://www.rfc-editor.org/info/rfc8555/#section-8.1
+// https://www.rfc-editor.org/info/rfc7638/
 func getThumbprint(filename string, account *storage.Account) (string, error) {
 	key, err := storage.ReadPrivateKeyFile(filepath.Join(filepath.Dir(filename), account.GetID()+".key"))
 	if err != nil {

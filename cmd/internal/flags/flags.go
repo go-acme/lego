@@ -125,7 +125,7 @@ func CreateRevokeFlags() []cli.Flag {
 			Name:    FlgReason,
 			Sources: cli.EnvVars(toEnvName(FlgReason)),
 			Usage: "Identifies the reason for the certificate revocation." +
-				" See https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1." +
+				" See https://www.rfc-editor.org/info/rfc5280/#section-5.3.1." +
 				"\n\tValid values are:" +
 				" 0 (unspecified), 1 (keyCompromise), 2 (cACompromise), 3 (affiliationChanged)," +
 				" 4 (superseded), 5 (cessationOfOperation), 6 (certificateHold), 8 (removeFromCRL)," +

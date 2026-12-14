@@ -129,7 +129,7 @@ func (s *ProviderServer) GetAddress() string {
 //
 // The exact behavior depends on the value of proxyHeaderName:
 // - "" (the empty string) and "Host" will restore the default and only check the Host header
-// - "Forwarded" will look for a Forwarded header, and inspect it according to https://www.rfc-editor.org/rfc/rfc7239.html
+// - "Forwarded" will look for a Forwarded header, and inspect it according to https://www.rfc-editor.org/info/rfc7239/
 // - any other value will check the header value with the same name.
 func getMatcher(proxyHeaderName string) domainMatcher {
 	switch h := textproto.CanonicalMIMEHeaderKey(proxyHeaderName); h {

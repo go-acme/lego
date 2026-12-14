@@ -73,7 +73,7 @@ type Resource struct {
 // If `Bundle` is true, the `[]byte` contains both the issuer certificate and your issued certificate as a bundle.
 //
 // If `AlwaysDeactivateAuthorizations` is true, the authorizations are also relinquished if the obtain request was successful.
-// See https://datatracker.ietf.org/doc/html/rfc8555#section-7.5.2.
+// See https://www.rfc-editor.org/info/rfc8555/#section-7.5.2.
 type ObtainRequest struct {
 	Domains        []string
 	MustStaple     bool
@@ -97,7 +97,7 @@ type ObtainRequest struct {
 
 	// A string uniquely identifying a previously-issued certificate which this
 	// order is intended to replace.
-	// - https://www.rfc-editor.org/rfc/rfc9773.html#section-5
+	// - https://www.rfc-editor.org/info/rfc9773/#section-5
 	ReplacesCertID string
 }
 
@@ -114,7 +114,7 @@ func (r ObtainRequest) EffectiveKeyType() (certcrypto.KeyType, error) {
 // If `Bundle` is true, the `[]byte` contains both the issuer certificate and your issued certificate as a bundle.
 //
 // If `AlwaysDeactivateAuthorizations` is true, the authorizations are also relinquished if the obtain request was successful.
-// See https://datatracker.ietf.org/doc/html/rfc8555#section-7.5.2.
+// See https://www.rfc-editor.org/info/rfc8555/#section-7.5.2.
 type ObtainForCSRRequest struct {
 	CSR *x509.CertificateRequest
 
@@ -135,7 +135,7 @@ type ObtainForCSRRequest struct {
 
 	// A string uniquely identifying a previously-issued certificate which this
 	// order is intended to replace.
-	// - https://www.rfc-editor.org/rfc/rfc9773.html#section-5
+	// - https://www.rfc-editor.org/info/rfc9773/#section-5
 	ReplacesCertID string
 }
 
@@ -353,7 +353,7 @@ func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acm
 	}
 
 	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
-	// https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4
+	// https://www.rfc-editor.org/info/rfc8555/#section-7.4
 	// says:
 	//   Clients SHOULD NOT make any assumptions about the sort order of
 	//   "identifiers" or "authorizations" elements in the returned order

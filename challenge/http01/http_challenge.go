@@ -99,7 +99,7 @@ func (c *Challenge) Solve(ctx context.Context, authz acme.Authorization) error {
 // ^[A-Za-z0-9_-]+$
 // It MUST NOT contain any characters outside the base64url alphabet
 // and MUST NOT include base64 padding characters ("=")
-// https://www.rfc-editor.org/rfc/rfc8555.html#section-8.3
+// https://www.rfc-editor.org/info/rfc8555/#section-8.3
 func isBase64url(s string) bool {
 	for _, c := range s {
 		isUpper := c >= 'A' && c <= 'Z'

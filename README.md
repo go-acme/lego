@@ -5,7 +5,7 @@
 
 # Lego
 
-[ACME](https://www.rfc-editor.org/rfc/rfc8555.html) client and library for Let's Encrypt and other ACME CAs written in Go.
+[ACME](https://www.rfc-editor.org/info/rfc8555/) client and library for Let's Encrypt and other ACME CAs written in Go.
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/go-acme/lego/v5.svg)](https://pkg.go.dev/github.com/go-acme/lego/v5)
 [![Build Status](https://github.com/go-acme/lego/actions/workflows/build.yml/badge.svg)](https://github.com//go-acme/lego/actions)
@@ -19,10 +19,10 @@ So if you think that lego is worth it, please consider [donating](https://donate
 
 ## Features
 
-- ACME v2 [RFC 8555](https://www.rfc-editor.org/rfc/rfc8555.html)
-  - Support [RFC 8737](https://www.rfc-editor.org/rfc/rfc8737.html): TLS Application‑Layer Protocol Negotiation (ALPN) Challenge Extension
-  - Support [RFC 8738](https://www.rfc-editor.org/rfc/rfc8738.html): certificates for IP addresses
-  - Support [RFC 9773](https://www.rfc-editor.org/rfc/rfc9773.html): Renewal Information (ARI) Extension
+- ACME v2 [RFC 8555](https://www.rfc-editor.org/info/rfc8555/)
+  - Support [RFC 8737](https://www.rfc-editor.org/info/rfc8737/): TLS Application‑Layer Protocol Negotiation (ALPN) Challenge Extension
+  - Support [RFC 8738](https://www.rfc-editor.org/info/rfc8738/): certificates for IP addresses
+  - Support [RFC 9773](https://www.rfc-editor.org/info/rfc9773/): Renewal Information (ARI) Extension
   - Support [draft-ietf-acme-profiles-03](https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/): Profiles Extension
   - Support [draft-ietf-acme-dns-persist-01](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/): Challenge for Persistent DNS TXT Record Validation
 - Comes with more than [200 DNS providers](https://go-acme.github.io/lego/dns)

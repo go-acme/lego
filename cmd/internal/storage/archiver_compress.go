@@ -82,14 +82,14 @@ func addFileToZip(f io.Writer, file string) error {
 	return nil
 }
 
-func extractZipFile(dst string, file *zip.File) error {
-	outputPath := filepath.Join(dst, file.Name)
+func extractZipFile(root *os.Root, file *zip.File) error {
+	outputPath := filepath.FromSlash(file.Name)
 
 	if file.FileInfo().IsDir() {
-		return os.MkdirAll(outputPath, 0o700)
+		return root.MkdirAll(outputPath, 0o700)
 	}
 
-	err := os.MkdirAll(filepath.Dir(outputPath), 0o700)
+	err := root.MkdirAll(filepath.Dir(outputPath), 0o700)
 	if err != nil {
 		return err
 	}
@@ -101,7 +101,7 @@ func extractZipFile(dst string, file *zip.File) error {
 
 	defer func() { _ = data.Close() }()
 
-	output, err := os.Create(outputPath)
+	output, err := root.OpenFile(outputPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, filePerm)
 	if err != nil {
 		return err
 	}

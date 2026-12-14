@@ -42,7 +42,7 @@ func (c *CertificateService) GetWithLinks(ctx context.Context, certURL string, b
 // GetAll the certificates and the alternate certificates.
 // bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle bool) (map[string]*acme.RawCertificate, error) {
-	cert, headers, err := c.get(ctx, certURL, bundle)
+	cert, links, err := c.GetWithLinks(ctx, certURL, bundle)
 	if err != nil {
 		return nil, err
 	}
@@ -51,9 +51,7 @@ func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle 
 
 	// URLs of "alternate" link relation
 	// - https://www.rfc-editor.org/info/rfc8555/#section-7.4.2
-	alts := hheaders.GetLinksByRelation(headers, "alternate")
-
-	for _, alt := range alts {
+	for _, alt := range links["alternate"] {
 		altCert, _, err := c.get(ctx, alt, bundle)
 		if err != nil {
 			return nil, err

@@ -67,6 +67,7 @@ type Meta struct {
 	// Each string MUST represent the same sequence of ASCII code points
 	// that the server will expect to see as the "Issuer Domain Name" in a CAA issue or issuewild property tag.
 	// This allows clients to determine the correct issuer domain name to use when configuring CAA records.
+	// https://www.rfc-editor.org/info/rfc6844/
 	CaaIdentities []string `json:"caaIdentities"`
 
 	// externalAccountRequired (optional, boolean):
@@ -154,8 +155,9 @@ type Order struct {
 
 	// expires (optional, string):
 	// The timestamp after which the server will consider this order invalid,
-	// encoded in the format specified in RFC 3339 [RFC3339].
+	// encoded in the format specified in [RFC3339].
 	// This field is REQUIRED for objects with "pending" or "valid" in the status field.
+	// https://www.rfc-editor.org/info/rfc3339/
 	Expires string `json:"expires,omitempty"`
 
 	// identifiers (required, array of object):
@@ -171,16 +173,19 @@ type Order struct {
 	// notBefore (optional, string):
 	// The requested value of the notBefore field in the certificate,
 	// in the date format defined in [RFC3339].
+	// https://www.rfc-editor.org/info/rfc3339/
 	NotBefore string `json:"notBefore,omitempty"`
 
 	// notAfter (optional, string):
 	// The requested value of the notAfter field in the certificate,
 	// in the date format defined in [RFC3339].
+	// https://www.rfc-editor.org/info/rfc3339/
 	NotAfter string `json:"notAfter,omitempty"`
 
 	// error (optional, object):
 	// The error that occurred while processing the order, if any.
 	// This field is structured as a problem document [RFC7807].
+	// https://www.rfc-editor.org/info/rfc7807/
 	Error *ProblemDetails `json:"error,omitempty"`
 
 	// authorizations (required, array of string):
@@ -205,7 +210,7 @@ type Order struct {
 	// replaces (optional, string):
 	// replaces (string, optional): A string uniquely identifying a
 	// previously-issued certificate which this order is intended to replace.
-	// - https://www.rfc-editor.org/info/rfc9773/#section-5
+	// https://www.rfc-editor.org/info/rfc9773/#section-5
 	Replaces string `json:"replaces,omitempty"`
 }
 
@@ -227,8 +232,9 @@ type Authorization struct {
 
 	// expires (optional, string):
 	// The timestamp after which the server will consider this authorization invalid,
-	// encoded in the format specified in RFC 3339 [RFC3339].
+	// encoded in the format specified in [RFC3339].
 	// This field is REQUIRED for objects with "valid" in the "status" field.
+	// https://www.rfc-editor.org/info/rfc3339/
 	Expires time.Time `json:"expires,omitzero"`
 
 	// identifier (required, object):
@@ -279,8 +285,9 @@ type Challenge struct {
 
 	// validated (optional, string):
 	// The time at which the server validated this challenge,
-	// encoded in the format specified in RFC 3339 [RFC3339].
+	// encoded in the format specified in [RFC3339].
 	// This field is REQUIRED if the "status" field is "valid".
+	// https://www.rfc-editor.org/info/rfc3339/
 	Validated time.Time `json:"validated,omitzero"`
 
 	// error (optional, object):
@@ -288,6 +295,7 @@ type Challenge struct {
 	// structured as a problem document [RFC7807].
 	// Multiple errors can be indicated by using subproblems Section 6.7.1.
 	// A challenge object with an error MUST have status equal to "invalid".
+	// https://www.rfc-editor.org/info/rfc7807/
 	Error *ProblemDetails `json:"error,omitempty"`
 
 	// token (required for dns-01, http-01, tlsalpn-01, string):
@@ -298,6 +306,7 @@ type Challenge struct {
 	// See [RFC4086] for additional information on randomness requirements.
 	// https://www.rfc-editor.org/info/rfc8555/#section-8.3
 	// https://www.rfc-editor.org/info/rfc8555/#section-8.4
+	// https://www.rfc-editor.org/info/rfc4086/
 	Token string `json:"token"`
 
 	// accounturi (required for dns-persist-01, string):
@@ -336,6 +345,7 @@ type CSRMessage struct {
 	// A CSR encoding the parameters for the certificate being requested [RFC2986].
 	// The CSR is sent in the base64url-encoded version of the DER format.
 	// (Note: Because this field uses base64url, and does not include headers, it is different from PEM.).
+	// https://www.rfc-editor.org/info/rfc2986/
 	Csr string `json:"csr"`
 }
 

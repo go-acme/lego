@@ -147,6 +147,8 @@ func newHTTPSOnly(client *http.Client) *httpsOnly {
 // carrying JSON messages [RFC8259].
 // Use of HTTPS is REQUIRED.
 // https://www.rfc-editor.org/info/rfc8555/#section-6.1
+// https://www.rfc-editor.org/info/rfc8259/
+// https://www.rfc-editor.org/info/rfc2818/
 func (r *httpsOnly) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.URL.Scheme != "https" {
 		return nil, fmt.Errorf("HTTPS is required: %s", req.URL)

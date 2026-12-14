@@ -12,6 +12,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	authorizationHeader = "Authorization"
+	contentTypeHeader   = "Content-Type"
+	acceptHeader        = "Accept"
+)
+
+const (
+	applicationJSONMimeType = "application/json"
+	applicationXMLMimeType  = "application/xml"
+	applicationFormMimeType = "application/x-www-form-urlencoded"
+)
+
 // ClientBuilder defines a function type for creating a client of type T based on a httptest.Server instance.
 type ClientBuilder[T any] func(server *httptest.Server) (T, error)
 

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
 )
 
 // ResponseFromFileHandler handles HTTP responses using the content of a file.
@@ -46,9 +45,7 @@ func (h *ResponseFromFileHandler) ServeHTTP(rw http.ResponseWriter, _ *http.Requ
 		return
 	}
 
-	if filepath.Ext(h.filename) == ".json" {
-		rw.Header().Set(contentTypeHeader, applicationJSONMimeType)
-	}
+	h.setContentType(rw)
 
 	file, err := os.Open(h.filename)
 	if err != nil {
@@ -68,17 +65,39 @@ func (h *ResponseFromFileHandler) ServeHTTP(rw http.ResponseWriter, _ *http.Requ
 }
 
 func (h *ResponseFromFileHandler) WithStatusCode(status int) *ResponseFromFileHandler {
-	if h.statusCode >= http.StatusContinue {
+	if status >= http.StatusContinue {
 		h.statusCode = status
 	}
 
 	return h
 }
 
-func (h *ResponseFromFileHandler) WithHeader(name, value string, values ...string) *ResponseFromFileHandler {
-	for _, v := range slices.Concat([]string{value}, values) {
+func (h *ResponseFromFileHandler) WithHeader(name, value string, parameters ...string) *ResponseFromFileHandler {
+	if value != "" {
+		h.headers.Set(name, value)
+	}
+
+	for _, v := range parameters {
 		h.headers.Add(name, v)
 	}
 
 	return h
+}
+
+func (h *ResponseFromFileHandler) setContentType(rw http.ResponseWriter) {
+	if h.headers.Get(contentTypeHeader) != "" {
+		return
+	}
+
+	switch filepath.Ext(h.filename) {
+	case ".json":
+		rw.Header().Set(contentTypeHeader, applicationJSONMimeType)
+	case ".xml":
+		rw.Header().Set(contentTypeHeader, applicationXMLMimeType)
+	default:
+		accept := h.headers.Get(acceptHeader)
+		if accept != "" {
+			rw.Header().Set(contentTypeHeader, accept)
+		}
+	}
 }

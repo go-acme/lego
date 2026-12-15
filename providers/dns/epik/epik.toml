@@ -11,7 +11,7 @@ lego run --dns epik -d '*.example.com' -d example.com
 
 [Configuration]
   [Configuration.Credentials]
-    EPIK_SIGNATURE = "Epik API signature (https://registrar.epik.com/account/api-settings/)"
+    EPIK_SIGNATURE = "Epik API Key (https://registrar.epik.com/account/api-settings/)"
   [Configuration.Additional]
     EPIK_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
     EPIK_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"

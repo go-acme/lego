@@ -21,7 +21,8 @@ func mockBuilder() *servermock.Builder[*Client] {
 			return client, nil
 		},
 		servermock.CheckHeader().
-			WithJSONHeaders(),
+			WithJSONHeaders().
+			WithAuthorization("Bearer secret"),
 	)
 }
 
@@ -29,8 +30,6 @@ func TestClient_GetDNSRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /domains/example.com/records",
 			servermock.ResponseFromFixture("getDnsRecord.json"),
-			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret"),
 		).
 		Build(t)
 
@@ -93,8 +92,6 @@ func TestClient_GetDNSRecords_error(t *testing.T) {
 		Route("GET /domains/example.com/records",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
-			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret"),
 		).
 		Build(t)
 
@@ -106,8 +103,6 @@ func TestClient_CreateHostRecord(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /domains/example.com/records",
 			servermock.ResponseFromFixture("createHostRecord.json"),
-			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret"),
 		).
 		Build(t)
 
@@ -135,8 +130,6 @@ func TestClient_CreateHostRecord_error(t *testing.T) {
 		Route("POST /domains/example.com/records",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
-			servermock.CheckQueryParameter().Strict().
-				With("SIGNATURE", "secret"),
 		).
 		Build(t)
 
@@ -157,8 +150,7 @@ func TestClient_RemoveHostRecord(t *testing.T) {
 		Route("DELETE /domains/example.com/records",
 			servermock.ResponseFromFixture("removeHostRecord.json"),
 			servermock.CheckQueryParameter().Strict().
-				With("ID", "abc123").
-				With("SIGNATURE", "secret"),
+				With("ID", "abc123"),
 		).
 		Build(t)
 

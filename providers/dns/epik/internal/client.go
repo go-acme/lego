@@ -18,18 +18,18 @@ const defaultBaseURL = "https://usersapiv2.epik.com/v2"
 
 // Client the Epik API client.
 type Client struct {
-	signature string
+	apiKey string
 
 	baseURL    *url.URL
 	HTTPClient *http.Client
 }
 
 // NewClient Creates a new Client.
-func NewClient(signature string) *Client {
+func NewClient(apiKey string) *Client {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
 	return &Client{
-		signature:  signature,
+		apiKey:     apiKey,
 		baseURL:    baseURL,
 		HTTPClient: &http.Client{Timeout: 5 * time.Second},
 	}
@@ -38,7 +38,7 @@ func NewClient(signature string) *Client {
 // GetDNSRecords gets DNS records for a domain.
 // https://docs.userapi.epik.com/v2/#/DNS%20Host%20Records/getDnsRecord
 func (c *Client) GetDNSRecords(ctx context.Context, domain string) ([]Record, error) {
-	endpoint := c.createEndpoint(domain, url.Values{})
+	endpoint := c.baseURL.JoinPath("domains", domain, "records")
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -58,7 +58,7 @@ func (c *Client) GetDNSRecords(ctx context.Context, domain string) ([]Record, er
 // CreateHostRecord creates a record for a domain.
 // https://docs.userapi.epik.com/v2/#/DNS%20Host%20Records/createHostRecord
 func (c *Client) CreateHostRecord(ctx context.Context, domain string, record RecordRequest) (*Data, error) {
-	endpoint := c.createEndpoint(domain, url.Values{})
+	endpoint := c.baseURL.JoinPath("domains", domain, "records")
 
 	payload := CreateHostRecords{Payload: record}
 
@@ -80,10 +80,12 @@ func (c *Client) CreateHostRecord(ctx context.Context, domain string, record Rec
 // RemoveHostRecord removes a record for a domain.
 // https://docs.userapi.epik.com/v2/#/DNS%20Host%20Records/removeHostRecord
 func (c *Client) RemoveHostRecord(ctx context.Context, domain, recordID string) (*Data, error) {
+	endpoint := c.baseURL.JoinPath("domains", domain, "records")
+
 	params := url.Values{}
 	params.Set("ID", recordID)
 
-	endpoint := c.createEndpoint(domain, params)
+	endpoint.RawQuery = params.Encode()
 
 	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
 	if err != nil {
@@ -102,6 +104,8 @@ func (c *Client) RemoveHostRecord(ctx context.Context, domain, recordID string) 
 
 func (c *Client) do(req *http.Request, result any) error {
 	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
@@ -129,15 +133,6 @@ func (c *Client) do(req *http.Request, result any) error {
 	}
 
 	return nil
-}
-
-func (c *Client) createEndpoint(domain string, params url.Values) *url.URL {
-	endpoint := c.baseURL.JoinPath("domains", domain, "records")
-
-	params.Set("SIGNATURE", c.signature)
-	endpoint.RawQuery = params.Encode()
-
-	return endpoint
 }
 
 func newJSONRequest(ctx context.Context, method string, endpoint *url.URL, payload any) (*http.Request, error) {

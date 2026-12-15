@@ -13,8 +13,10 @@ dnsprovider:
 <!-- providers/dns/checkdomain/checkdomain.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
+From the Checkdomain support: the API is no longer available.
 
-Configuration for [Checkdomain](https://checkdomain.de/).
+https://github.com/go-acme/lego/discussions/2780
+
 
 
 <!--more-->
@@ -61,7 +63,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://developer.checkdomain.de/reference/)
+- [API documentation](https://web.archive.org/web/20220330060314/https://developer.checkdomain.de/reference/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/checkdomain/checkdomain.toml -->

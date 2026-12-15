@@ -1703,7 +1703,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 
 		ew.writeln(`Credentials:`)
-		ew.writeln(`	- "EPIK_SIGNATURE":	Epik API signature (https://registrar.epik.com/account/api-settings/)`)
+		ew.writeln(`	- "EPIK_SIGNATURE":	Epik API Key (https://registrar.epik.com/account/api-settings/)`)
 		ew.writeln()
 
 		ew.writeln(`Additional Configuration:`)

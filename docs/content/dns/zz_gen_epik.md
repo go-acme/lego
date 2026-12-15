@@ -37,7 +37,7 @@ lego run --dns epik -d '*.example.com' -d example.com
 
 | Environment Variable Name | Description |
 |-----------------------|-------------|
-| `EPIK_SIGNATURE` | Epik API signature (https://registrar.epik.com/account/api-settings/) |
+| `EPIK_SIGNATURE` | Epik API Key (https://registrar.epik.com/account/api-settings/) |
 
 The environment variable names can be suffixed by `_FILE` to reference a file instead of a value.
 More information [here]({{% ref "dns#configuration-and-credentials" %}}).

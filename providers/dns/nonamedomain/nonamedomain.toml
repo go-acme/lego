@@ -1,0 +1,27 @@
+Name = "Noname Domain"
+Description = ''''''
+URL = "https://www.nonamedomain.hu/"
+Code = "nonamedomain"
+Since = "v5.11.0"
+
+Example = '''
+NONAMEDOMAIN_USERNAME="xxx" \
+NONAMEDOMAIN_PASSWORD="yyy" \
+lego run --dns nonamedomain -d '*.example.com' -d example.com
+'''
+
+Additional = '''
+## Description
+
+The user must have the `ACCOUNT_DNS` permission to manage the DNS zones.
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    NONAMEDOMAIN_USERNAME = "API username"
+    NONAMEDOMAIN_PASSWORD = "API password"
+  [Configuration.Additional]
+    NONAMEDOMAIN_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 30)"
+    NONAMEDOMAIN_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 600)"
+    NONAMEDOMAIN_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 300)"
+    NONAMEDOMAIN_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"

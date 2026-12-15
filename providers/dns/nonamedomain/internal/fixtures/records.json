@@ -1,0 +1,28 @@
+{
+  "ts": 1797342540,
+  "result": {
+    "records": [
+      {
+        "host": "www",
+        "type": "A",
+        "ttl": 3600,
+        "ip": "192.0.2.1",
+        "hash": "0123456789abcdefghijklmnopqrstuvwxyz"
+      },
+      {
+        "host": "_acme-challenge",
+        "type": "TXT",
+        "ttl": 300,
+        "text": "other-value",
+        "hash": "zyxwvutsrqponmlkjihgfedcba9876543210"
+      },
+      {
+        "host": "_acme-challenge",
+        "type": "TXT",
+        "ttl": 300,
+        "text": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+        "hash": "abcdefghijklmnopqrstuvwxyz0123456789"
+      }
+    ]
+  }
+}

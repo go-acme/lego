@@ -3,7 +3,6 @@ package bunny
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"testing"
 
 	"github.com/go-acme/lego/v5/internal/tester"
@@ -134,19 +133,9 @@ func TestLiveCleanUp(t *testing.T) {
 func mockBuilder() *servermock.Builder[*DNSProvider] {
 	return servermock.NewBuilder(
 		func(server *httptest.Server) (*DNSProvider, error) {
-			client := server.Client()
-
-			var err error
-
-			// The bunny client doesn't expose its base URL, so requests are redirected to the mock server.
-			client.Transport, err = newRedirectToTestServer(server)
-			if err != nil {
-				return nil, err
-			}
-
 			config := NewDefaultConfig()
 			config.APIKey = "secret"
-			config.HTTPClient = client
+			config.HTTPClient = servermock.RedirectedClient(server)
 
 			return NewDNSProviderConfig(config)
 		},
@@ -205,29 +194,4 @@ func TestDNSProvider_CleanUp(t *testing.T) {
 
 	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
 	require.NoError(t, err)
-}
-
-type redirectToTestServer struct {
-	serverURL *url.URL
-	next      http.RoundTripper
-}
-
-func newRedirectToTestServer(server *httptest.Server) (*redirectToTestServer, error) {
-	serverURL, err := url.Parse(server.URL)
-	if err != nil {
-		return nil, err
-	}
-
-	return &redirectToTestServer{
-		serverURL: serverURL,
-		next:      server.Client().Transport,
-	}, nil
-}
-
-func (m *redirectToTestServer) RoundTrip(req *http.Request) (*http.Response, error) {
-	req = req.Clone(req.Context())
-	req.URL.Scheme = m.serverURL.Scheme
-	req.URL.Host = m.serverURL.Host
-
-	return m.next.RoundTrip(req)
 }

@@ -38,8 +38,7 @@ func NewTokenTransport(apiKey, secretKey string) (*TokenTransport, error) {
 
 // RoundTrip executes a single HTTP transaction.
 func (t *TokenTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	enrichedReq := &http.Request{}
-	*enrichedReq = *req
+	enrichedReq := req.Clone(req.Context())
 
 	enrichedReq.Header = make(http.Header, len(req.Header))
 	for k, s := range req.Header {

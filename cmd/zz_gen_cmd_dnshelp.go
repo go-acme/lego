@@ -3611,6 +3611,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/nodion`)
 
+	case "nonamedomain":
+		// generated from: providers/dns/nonamedomain/nonamedomain.toml
+		ew.writeln(`Configuration for Noname Domain.`)
+		ew.writeln(`Code:	'nonamedomain'`)
+		ew.writeln(`Since:	'v5.11.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "NONAMEDOMAIN_PASSWORD":	API password`)
+		ew.writeln(`	- "NONAMEDOMAIN_USERNAME":	API username`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "NONAMEDOMAIN_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "NONAMEDOMAIN_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 30)`)
+		ew.writeln(`	- "NONAMEDOMAIN_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 600)`)
+		ew.writeln(`	- "NONAMEDOMAIN_TTL":	The TTL of the TXT record used for the DNS challenge in seconds (Default: 300)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/nonamedomain`)
+
 	case "nordname":
 		// generated from: providers/dns/nordname/nordname.toml
 		ew.writeln(`Configuration for NordName.`)

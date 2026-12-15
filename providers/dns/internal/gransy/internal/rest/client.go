@@ -98,7 +98,7 @@ func (c *Client) CreateRecord(ctx context.Context, domain string, record Record)
 		return "", err
 	}
 
-	return result.RecordID, nil
+	return result.RecordID.String(), nil
 }
 
 // UpdateRecord updates a DNS record.

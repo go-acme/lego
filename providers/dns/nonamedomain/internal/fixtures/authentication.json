@@ -1,0 +1,13 @@
+{
+  "ts": 1797342540,
+  "result": {
+    "token": "secret-token",
+    "expires_at": "2026-12-16 12:00:00",
+    "u_id": "12345",
+    "u_name": "user",
+    "u_primary_email": "user@example.com",
+    "s_grants": [
+      "ACCOUNT_DNS"
+    ]
+  }
+}

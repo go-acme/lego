@@ -1,6 +1,9 @@
 package rest
 
-import "fmt"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 type APIError struct {
 	Message string `json:"error"`
@@ -39,6 +42,9 @@ type Record struct {
 
 // CreateRecordResponse the response of a record creation.
 type CreateRecordResponse struct {
-	Domain   string `json:"domain"`
-	RecordID string `json:"record_id"`
+	Domain string `json:"domain"`
+
+	// NOTE(ldez): the API says it is a string, the reality seems to be an integer.
+	// But we cannot be sure if this behavior is consistent or not.
+	RecordID json.Number `json:"record_id"`
 }

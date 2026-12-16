@@ -29,6 +29,8 @@ Please keep them focused on one thing and do not include unrelated commits.
 All pull requests that alter the behavior of the program,
 add new behavior or somehow alter code in a non-trivial way should **always** include tests.
 
+All the generated files must always be grouped into a dedicated commit.
+
 **IMPORTANT**: By submitting a patch, you agree to allow the project owners to license your work under the terms of the [MIT License](LICENSE).
 
 ### How to create a pull request

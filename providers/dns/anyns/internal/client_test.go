@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
@@ -43,6 +44,23 @@ func TestClient_AddChallengeRecord(t *testing.T) {
 
 	err := client.AddChallengeRecord(t.Context(), payload)
 	require.NoError(t, err)
+}
+
+func TestClient_AddChallengeRecord_error(t *testing.T) {
+	client := mockBuilder().
+		Route("POST /dns/acme/present",
+			servermock.ResponseFromFixture("error.json").
+				WithStatusCode(http.StatusUnauthorized),
+		).
+		Build(t)
+
+	payload := Payload{
+		FQDN:  "_acme-challenge.example.com.",
+		Value: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+	}
+
+	err := client.AddChallengeRecord(t.Context(), payload)
+	require.EqualError(t, err, "unauthorized: reason")
 }
 
 func TestClient_RemoveChallengeRecord(t *testing.T) {

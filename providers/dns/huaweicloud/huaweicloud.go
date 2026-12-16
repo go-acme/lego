@@ -30,6 +30,7 @@ const (
 
 	EnvAccessKeyID     = envNamespace + "ACCESS_KEY_ID"
 	EnvSecretAccessKey = envNamespace + "SECRET_ACCESS_KEY"
+	EnvSecurityToken   = envNamespace + "SECURITY_TOKEN"
 	EnvRegion          = envNamespace + "REGION"
 
 	EnvTTL                = envNamespace + "TTL"
@@ -44,6 +45,7 @@ var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 type Config struct {
 	AccessKeyID     string
 	SecretAccessKey string
+	SecurityToken   string
 	Region          string
 
 	PropagationTimeout time.Duration
@@ -72,8 +74,7 @@ type DNSProvider struct {
 }
 
 // NewDNSProvider returns a DNSProvider instance configured for Huawei Cloud.
-// Credentials must be passed in the environment variables:
-// HUAWEICLOUD_ACCESS_KEY_ID, HUAWEICLOUD_SECRET_ACCESS_KEY, and HUAWEICLOUD_REGION.
+// Credentials must be passed in the environment variables.
 func NewDNSProvider() (*DNSProvider, error) {
 	values, err := env.Get(EnvAccessKeyID, EnvSecretAccessKey, EnvRegion)
 	if err != nil {
@@ -83,6 +84,7 @@ func NewDNSProvider() (*DNSProvider, error) {
 	config := NewDefaultConfig()
 	config.AccessKeyID = values[EnvAccessKeyID]
 	config.SecretAccessKey = values[EnvSecretAccessKey]
+	config.SecurityToken = env.GetOrFile(EnvSecurityToken)
 	config.Region = values[EnvRegion]
 
 	return NewDNSProviderConfig(config)
@@ -98,10 +100,15 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("huaweicloud: credentials missing")
 	}
 
-	auth, err := hwauthbasic.NewCredentialsBuilder().
+	builder := hwauthbasic.NewCredentialsBuilder().
 		WithAk(config.AccessKeyID).
-		WithSk(config.SecretAccessKey).
-		SafeBuild()
+		WithSk(config.SecretAccessKey)
+
+	if config.SecurityToken != "" {
+		builder = builder.WithSecurityToken(config.SecurityToken)
+	}
+
+	auth, err := builder.SafeBuild()
 	if err != nil {
 		return nil, fmt.Errorf("huaweicloud: credential build: %w", err)
 	}

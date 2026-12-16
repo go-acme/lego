@@ -1,0 +1,22 @@
+Name = "AnyNS"
+Description = ''''''
+URL = "https://anyns.io"
+Code = "anyns"
+Since = "v5.11.0"
+
+Example = '''
+ANYNS_TOKEN="xxx" \
+lego run --dns anyns -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    ANYNS_TOKEN = "API token"
+  [Configuration.Additional]
+    ANYNS_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
+    ANYNS_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
+    ANYNS_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
+    ANYNS_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://anyns.io/docs/api"

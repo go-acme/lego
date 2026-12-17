@@ -70,14 +70,30 @@ func (m *Archiver) restore(archivePath string) error {
 
 	defer func() { _ = reader.Close() }()
 
+	if !filepath.IsLocal(reader.Comment) {
+		return fmt.Errorf("invalid archive base directory %q", reader.Comment)
+	}
+
+	err = os.MkdirAll(m.basePath, 0o700)
+	if err != nil {
+		return fmt.Errorf("create directory %q: %w", m.basePath, err)
+	}
+
+	baseRoot, err := os.OpenRoot(m.basePath)
+	if err != nil {
+		return fmt.Errorf("open root %q: %w", m.basePath, err)
+	}
+
+	defer func() { _ = baseRoot.Close() }()
+
 	baseDir := filepath.Join(m.basePath, reader.Comment)
 
-	err = os.MkdirAll(baseDir, 0o700)
+	err = baseRoot.MkdirAll(reader.Comment, 0o700)
 	if err != nil {
 		return fmt.Errorf("create directory %q: %w", baseDir, err)
 	}
 
-	root, err := os.OpenRoot(baseDir)
+	root, err := baseRoot.OpenRoot(reader.Comment)
 	if err != nil {
 		return fmt.Errorf("open root %q: %w", baseDir, err)
 	}

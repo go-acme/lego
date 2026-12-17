@@ -10,9 +10,9 @@ import (
 	"github.com/go-acme/lego/v5/log"
 )
 
-// GetLink get a rel into the `Link` header.
-func GetLink(header http.Header, rel string) string {
-	links := GetLinks(header, rel)
+// GetLink get the first link for a relation into the `Link` header.
+func GetLink[H ~map[string][]string](header H, rel string) string {
+	links := GetLinksByRelation(header, rel)
 	if len(links) < 1 {
 		return ""
 	}
@@ -20,11 +20,16 @@ func GetLink(header http.Header, rel string) string {
 	return links[0]
 }
 
-// GetLinks get all rels into the `Link` header.
-func GetLinks(header http.Header, rel string) []string {
+// GetLinksByRelation get all links for a relation into the `Link` header.
+func GetLinksByRelation[H ~map[string][]string](header H, rel string) []string {
+	return GetLinks(header)[rel]
+}
+
+// GetLinks get all the links of the `Link` header, grouped by relation.
+func GetLinks[H ~map[string][]string](header H) map[string][]string {
 	linkExpr := regexp.MustCompile(`<(.+?)>(?:;[^;]+)*?;\s*rel="(.+?)"`)
 
-	var links []string
+	links := make(map[string][]string)
 
 	for _, link := range header["Link"] {
 		for _, m := range linkExpr.FindAllStringSubmatch(link, -1) {
@@ -32,9 +37,7 @@ func GetLinks(header http.Header, rel string) []string {
 				continue
 			}
 
-			if m[2] == rel {
-				links = append(links, m[1])
-			}
+			links[m[2]] = append(links[m[2]], m[1])
 		}
 	}
 

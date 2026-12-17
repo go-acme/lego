@@ -9,7 +9,6 @@ import (
 	"net/http"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
 // maxBodySize is the maximum size of body that we will read.
@@ -28,10 +27,21 @@ func (c *CertificateService) Get(ctx context.Context, certURL string, bundle boo
 	return cert, nil
 }
 
+// GetWithHeader Returns the certificate and the issuer certificate, and the HTTP headers.
+// 'bundle' is only applied if the issuer is provided by the 'up' link.
+func (c *CertificateService) GetWithHeader(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, acme.ExtendedHeader, error) {
+	cert, headers, err := c.get(ctx, certURL, bundle)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return cert, acme.ExtendedHeader(headers), nil
+}
+
 // GetAll the certificates and the alternate certificates.
 // bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle bool) (map[string]*acme.RawCertificate, error) {
-	cert, headers, err := c.get(ctx, certURL, bundle)
+	cert, header, err := c.GetWithHeader(ctx, certURL, bundle)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +50,7 @@ func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle 
 
 	// URLs of "alternate" link relation
 	// - https://www.rfc-editor.org/info/rfc8555/#section-7.4.2
-	alts := hheaders.GetLinks(headers, "alternate")
+	alts := header.GetLinksByRelation("alternate")
 
 	for _, alt := range alts {
 		altCert, _, err := c.get(ctx, alt, bundle)

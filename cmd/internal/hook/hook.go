@@ -7,22 +7,19 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"strings"
 	"time"
 )
 
 // Launch executes a command.
-func Launch(ctx context.Context, hook string, timeout time.Duration, meta map[string]string) error {
-	if hook == "" {
+func Launch(ctx context.Context, command string, args []string, timeout time.Duration, meta map[string]string) error {
+	if command == "" {
 		return nil
 	}
 
 	ctxCmd, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	parts := strings.Fields(hook)
-
-	cmd := exec.CommandContext(ctxCmd, parts[0], parts[1:]...)
+	cmd := exec.CommandContext(ctxCmd, command, args...)
 
 	cmd.Env = append(os.Environ(), metaToEnv(meta)...)
 

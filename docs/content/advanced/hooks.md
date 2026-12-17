@@ -40,8 +40,17 @@ Define the following section in your `.lego.yaml` file:
 ```yaml
 hooks:
   pre:
-    command: './my-pre-hook.sh'
+    command:
+      run: './my-pre-hook.sh'
+      arguments:
+        - 'argument 1'
+        - 'argument 2'
 ```
+
+{{% notice style="info" title="Deprecation Notice" %}}
+Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
+the string is split on spaces, so arguments containing spaces are not supported.
+{{% /notice %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -67,8 +76,17 @@ Define the following section in your `.lego.yaml` file:
 ```yaml
 hooks:
   deploy:
-    command: './my-deploy-hook.sh'
+    command:
+      run: './my-deploy-hook.sh'
+      arguments:
+        - 'argument 1'
+        - 'argument 2'
 ```
+
+{{% notice style="info" title="Deprecation Notice" %}}
+Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
+the string is split on spaces, so arguments containing spaces are not supported.
+{{% /notice %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -94,8 +112,17 @@ Define the following section in your `.lego.yaml` file:
 ```yaml
 hooks:
   post:
-    command: './my-post-hook.sh'
+    command:
+      run: './my-post-hook.sh'
+      arguments:
+        - 'argument 1'
+        - 'argument 2'
 ```
+
+{{% notice style="info" title="Deprecation Notice" %}}
+Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
+the string is split on spaces, so arguments containing spaces are not supported.
+{{% /notice %}}
 
 {{% /tab %}}
 {{< /tabs >}}

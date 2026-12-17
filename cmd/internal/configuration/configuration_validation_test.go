@@ -336,3 +336,16 @@ func Test_validateAccounts(t *testing.T) {
 		})
 	}
 }
+
+func Test_validateHooks(t *testing.T) {
+	cfg := &Configuration{
+		Hooks: &Hooks{
+			Deploy: &Hook{Cmd: &Command{Arguments: []string{"foo"}}},
+			Pre:    &Hook{Cmd: &Command{Run: "echo", legacy: true}},
+		},
+	}
+
+	err := validateHooks(cfg)
+
+	require.EqualError(t, err, "hook deploy: 'run' is required when arguments are defined")
+}

@@ -215,10 +215,10 @@ func withHooks(hooks *configuration.Hooks) hook.Option {
 	}
 }
 
-func addHook(h *configuration.Hook, optFn func(cmd string, timeout time.Duration) hook.Option) hook.Option {
-	if h == nil {
+func addHook(h *configuration.Hook, optFn func(cmd string, args []string, timeout time.Duration) hook.Option) hook.Option {
+	if h == nil || h.Cmd.IsEmpty() {
 		return hook.Noop
 	}
 
-	return optFn(h.Cmd, h.Timeout)
+	return optFn(h.Cmd.Run, h.Cmd.Arguments, h.Timeout)
 }

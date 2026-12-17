@@ -108,9 +108,9 @@ func newSaveOptions(cmd *cli.Command) *storage.SaveOptions {
 func newHookManager(cmd *cli.Command, certsStorage *storage.CertificatesStorage, account *storage.Account) *hook.Manager {
 	return hook.NewManager(
 		certsStorage,
-		hook.WithPre(cmd.String(flags.FlgPreHook), cmd.Duration(flags.FlgPreHookTimeout)),
-		hook.WithDeploy(cmd.String(flags.FlgDeployHook), cmd.Duration(flags.FlgDeployHookTimeout)),
-		hook.WithPost(cmd.String(flags.FlgPostHook), cmd.Duration(flags.FlgPostHookTimeout)),
+		hookOption(hook.WithPre, cmd.String(flags.FlgPreHook), cmd.Duration(flags.FlgPreHookTimeout)),
+		hookOption(hook.WithDeploy, cmd.String(flags.FlgDeployHook), cmd.Duration(flags.FlgDeployHookTimeout)),
+		hookOption(hook.WithPost, cmd.String(flags.FlgPostHook), cmd.Duration(flags.FlgPostHookTimeout)),
 		hook.WithAccountMetadata(account),
 	)
 }
@@ -165,4 +165,13 @@ func getConfigurationPath(cmd *cli.Command) (string, error) {
 	}
 
 	return configuration.FindDefaultConfigurationFile()
+}
+
+func hookOption(optFn func(string, []string, time.Duration) hook.Option, cmdline string, timeout time.Duration) hook.Option {
+	parts := strings.Fields(cmdline)
+	if len(parts) == 0 {
+		return optFn("", nil, timeout)
+	}
+
+	return optFn(parts[0], parts[1:], timeout)
 }

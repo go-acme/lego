@@ -12,7 +12,7 @@ type Option func(m *Manager)
 func Noop(m *Manager) {}
 
 // WithPre sets the pre-hook.
-func WithPre(cmd string, timeout time.Duration) Option {
+func WithPre(cmd string, args []string, timeout time.Duration) Option {
 	return func(m *Manager) {
 		if cmd == "" {
 			return
@@ -20,13 +20,14 @@ func WithPre(cmd string, timeout time.Duration) Option {
 
 		m.pre = &Action{
 			Cmd:     cmd,
+			Args:    args,
 			Timeout: timeout,
 		}
 	}
 }
 
 // WithDeploy sets the deploy-hook.
-func WithDeploy(cmd string, timeout time.Duration) Option {
+func WithDeploy(cmd string, args []string, timeout time.Duration) Option {
 	return func(m *Manager) {
 		if cmd == "" {
 			return
@@ -34,13 +35,14 @@ func WithDeploy(cmd string, timeout time.Duration) Option {
 
 		m.deploy = &Action{
 			Cmd:     cmd,
+			Args:    args,
 			Timeout: timeout,
 		}
 	}
 }
 
 // WithPost sets the post-hook.
-func WithPost(cmd string, timeout time.Duration) Option {
+func WithPost(cmd string, args []string, timeout time.Duration) Option {
 	return func(m *Manager) {
 		if cmd == "" {
 			return
@@ -48,6 +50,7 @@ func WithPost(cmd string, timeout time.Duration) Option {
 
 		m.post = &Action{
 			Cmd:     cmd,
+			Args:    args,
 			Timeout: timeout,
 		}
 	}

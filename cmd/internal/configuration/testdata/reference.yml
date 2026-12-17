@@ -89,13 +89,25 @@ certificates:
 
 hooks:
   pre:
-    command: "./my-pre-hook.sh"
+    command:
+      run: "./my-pre-hook.sh"
+      arguments:
+        - "argument 1"
+        - "argument 2"
     timeout: 3s
   deploy:
-    command: "./my-deploy-hook.sh"
+    command:
+      run: "./my-deploy-hook.sh"
+      arguments:
+        - "argument 1"
+        - "argument 2"
     timeout: 3s
   post:
-    command: "./my-post-hook.sh"
+    command:
+      run: "./my-post-hook.sh"
+      arguments:
+        - "argument 1"
+        - "argument 2"
     timeout: 3s
 
 log:

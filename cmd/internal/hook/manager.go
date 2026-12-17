@@ -15,6 +15,7 @@ import (
 // Action represents a hook action.
 type Action struct {
 	Cmd     string
+	Args    []string
 	Timeout time.Duration
 }
 
@@ -92,7 +93,7 @@ func (h *Manager) Deploy(ctx context.Context, certRes *certificate.Resource, opt
 	addCertificateMetadata(h.metadata, certRes.ID, certRes.Domains, certRes.KeyType)
 	addCertificatePathsMetadata(h.metadata, certRes, h.certsStorage, options)
 
-	err := Launch(ctx, h.deploy.Cmd, h.deploy.Timeout, h.metadata)
+	err := Launch(ctx, h.deploy.Cmd, h.deploy.Args, h.deploy.Timeout, h.metadata)
 	if err != nil {
 		log.Error("Deploy hook.", log.ErrorAttr(err))
 
@@ -109,7 +110,7 @@ func (h *Manager) Post(ctx context.Context) error {
 		return nil
 	}
 
-	err := Launch(ctx, h.post.Cmd, h.post.Timeout, h.metadata)
+	err := Launch(ctx, h.post.Cmd, h.post.Args, h.post.Timeout, h.metadata)
 	if err != nil {
 		log.Error("Post hook.", log.ErrorAttr(err))
 
@@ -122,7 +123,7 @@ func (h *Manager) Post(ctx context.Context) error {
 func (h *Manager) preLaunch(ctx context.Context, certID string, domains []string, keyType certcrypto.KeyType) error {
 	addCertificateMetadata(h.metadata, certID, domains, keyType)
 
-	err := Launch(ctx, h.pre.Cmd, h.pre.Timeout, h.metadata)
+	err := Launch(ctx, h.pre.Cmd, h.pre.Args, h.pre.Timeout, h.metadata)
 	if err != nil {
 		log.Error("Pre hook.", log.ErrorAttr(err))
 

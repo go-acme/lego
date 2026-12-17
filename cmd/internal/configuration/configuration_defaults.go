@@ -219,7 +219,7 @@ func applyDefaultHooks(cfg *Configuration) {
 }
 
 func applyDefaultHook(h *Hook) {
-	if h == nil || h.Cmd == "" {
+	if h == nil || h.Cmd.IsEmpty() {
 		return
 	}
 

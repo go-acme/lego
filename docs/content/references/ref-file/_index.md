@@ -486,7 +486,18 @@ hooks:
     # The command to execute.
     #
     # Required.
-    command: "./my-pre-hook.sh"
+    command:
+      # The executable.
+      #
+      # Required.
+      run: "./my-pre-hook.sh"
+
+      # The arguments of the command.
+      #
+      # Optional.
+      arguments:
+        - "argument 1"
+        - "argument 2"
     
     # The timeout of the command.
     #
@@ -501,7 +512,18 @@ hooks:
     # The command to execute.
     #
     # Required.
-    command: "./my-deploy-hook.sh"
+    command:
+      # The executable.
+      #
+      # Required.
+      run: "./my-deploy-hook.sh"
+
+      # The arguments of the command.
+      #
+      # Optional.
+      arguments:
+        - "argument 1"
+        - "argument 2"
 
     # The timeout of the command.
     #
@@ -516,7 +538,18 @@ hooks:
     # The command to execute.
     #
     # Required.
-    command: "./my-post-hook.sh"
+    command:
+      # The executable.
+      #
+      # Required.
+      run: "./my-post-hook.sh"
+
+      # The arguments of the command.
+      #
+      # Optional.
+      arguments:
+        - "argument 1"
+        - "argument 2"
 
     # The timeout of the command.
     #

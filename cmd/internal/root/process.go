@@ -65,11 +65,7 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 		)
 
 		for _, chlgNode := range accountNode.Children {
-			// Clone the hook manager for each certificate because:
-			// each certificate is different, so the metadata is different, except for the account information.
-			hookManager := hm.Clone()
-
-			err := processChallenges(ctx, lazyClient, chlgNode, store, hookManager, networkStack)
+			err := processChallenges(ctx, lazyClient, chlgNode, store, hm, networkStack)
 			if err != nil {
 				return err
 			}
@@ -79,7 +75,7 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 	return nil
 }
 
-func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *configuration.ChallengeNode, store *storage.Storage, hookManager *hook.Manager, networkStack challenge.NetworkStack) error {
+func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *configuration.ChallengeNode, store *storage.Storage, hm *hook.Manager, networkStack challenge.NetworkStack) error {
 	if chlgNode.DNS != nil {
 		cleanUp, err := dotenv.Load(chlgNode.DNS.EnvFile)
 
@@ -107,6 +103,10 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 	})
 
 	for _, cert := range chlgNode.Certificates {
+		// Clone the hook manager for each certificate because:
+		// each certificate is different, so the metadata is different, except for the account information.
+		hookManager := hm.Clone()
+
 		resource, err := store.Certificate.ReadResource(cert.ID)
 		if err != nil {
 			_, ok := errors.AsType[*fs.PathError](err)

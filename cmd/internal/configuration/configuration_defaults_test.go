@@ -511,12 +511,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "pre-hook without timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Pre: &Hook{Cmd: "echo"},
+					Pre: &Hook{Cmd: &Command{Run: "echo"}},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Pre: &Hook{Cmd: "echo", Timeout: 2 * time.Minute},
+					Pre: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 2 * time.Minute},
 				},
 			},
 		},
@@ -524,12 +524,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "deploy-hook without timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Deploy: &Hook{Cmd: "echo"},
+					Deploy: &Hook{Cmd: &Command{Run: "echo"}},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Deploy: &Hook{Cmd: "echo", Timeout: 2 * time.Minute},
+					Deploy: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 2 * time.Minute},
 				},
 			},
 		},
@@ -537,12 +537,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "post-hook without timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Post: &Hook{Cmd: "echo"},
+					Post: &Hook{Cmd: &Command{Run: "echo"}},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Post: &Hook{Cmd: "echo", Timeout: 2 * time.Minute},
+					Post: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 2 * time.Minute},
 				},
 			},
 		},
@@ -550,12 +550,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "pre-hook with timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Pre: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Pre: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Pre: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Pre: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 		},
@@ -563,12 +563,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "deploy-hook without timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Deploy: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Deploy: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Deploy: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Deploy: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 		},
@@ -576,12 +576,12 @@ func Test_applyDefaultHooks(t *testing.T) {
 			desc: "post-hook without timeout",
 			cfg: &Configuration{
 				Hooks: &Hooks{
-					Post: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Post: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 			expected: &Configuration{
 				Hooks: &Hooks{
-					Post: &Hook{Cmd: "echo", Timeout: 1 * time.Minute},
+					Post: &Hook{Cmd: &Command{Run: "echo"}, Timeout: 1 * time.Minute},
 				},
 			},
 		},

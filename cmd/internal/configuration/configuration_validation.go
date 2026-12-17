@@ -24,6 +24,7 @@ func Validate(cfg *Configuration) error {
 		validateCertificates,
 		validateServers,
 		validateAccounts,
+		validateHooks,
 	}
 
 	for _, validator := range validators {
@@ -211,6 +212,31 @@ func validateLog(cfg *Configuration) error {
 
 	if !slices.Contains(formats, cfg.Log.Format) {
 		return fmt.Errorf("invalid log format '%s'", cfg.Log.Format)
+	}
+
+	return nil
+}
+
+func validateHooks(cfg *Configuration) error {
+	if cfg.Hooks == nil {
+		return nil
+	}
+
+	hooks := map[string]*Hook{"pre": cfg.Hooks.Pre, "deploy": cfg.Hooks.Deploy, "post": cfg.Hooks.Post}
+
+	for name, h := range hooks {
+		if h == nil || h.Cmd == nil {
+			continue
+		}
+
+		if h.Cmd.legacy {
+			log.Warn("Defining the hook command as a string is deprecated, use an object with 'run' and 'arguments'.",
+				slog.String("hook", name))
+		}
+
+		if h.Cmd.Run == "" && len(h.Cmd.Arguments) > 0 {
+			return fmt.Errorf("hook %s: 'run' is required when arguments are defined", name)
+		}
 	}
 
 	return nil

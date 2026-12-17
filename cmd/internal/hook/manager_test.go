@@ -25,9 +25,9 @@ func Test_Manager(t *testing.T) {
 		{
 			desc: "all hooks",
 			options: []Option{
-				WithPre("echo Pre Hook", 1*time.Second),
-				WithDeploy("echo Deploy Hook", 1*time.Second),
-				WithPost("echo Post Hook", 1*time.Second),
+				WithPre("echo", []string{"Pre", "Hook"}, 1*time.Second),
+				WithDeploy("echo", []string{"Deploy", "Hook"}, 1*time.Second),
+				WithPost("echo", []string{"Post", "Hook"}, 1*time.Second),
 			},
 			metadataPre: map[string]*regexp.Regexp{
 				"LEGO_HOOK_CERT_DOMAINS":        regexp.MustCompile(`example\.com,example\.org`),
@@ -47,7 +47,7 @@ func Test_Manager(t *testing.T) {
 		{
 			desc: "pre-hook only",
 			options: []Option{
-				WithPre("echo Pre Hook", 1*time.Second),
+				WithPre("echo", []string{"Pre", "Hook"}, 1*time.Second),
 			},
 			metadataPre: map[string]*regexp.Regexp{
 				"LEGO_HOOK_CERT_DOMAINS":        regexp.MustCompile(`example\.com,example\.org`),
@@ -59,7 +59,7 @@ func Test_Manager(t *testing.T) {
 		{
 			desc: "deploy-hook only",
 			options: []Option{
-				WithDeploy("echo Deploy Hook", 1*time.Second),
+				WithDeploy("echo", []string{"Deploy", "Hook"}, 1*time.Second),
 			},
 			metadataDeploy: map[string]*regexp.Regexp{
 				"LEGO_HOOK_CERT_DOMAINS":        regexp.MustCompile(`example\.net`),
@@ -73,7 +73,7 @@ func Test_Manager(t *testing.T) {
 		{
 			desc: "post-hook only",
 			options: []Option{
-				WithPost("echo Post Hook", 1*time.Second),
+				WithPost("echo", []string{"Post", "Hook"}, 1*time.Second),
 			},
 		},
 		{
@@ -82,9 +82,9 @@ func Test_Manager(t *testing.T) {
 		{
 			desc: "all hooks (metadata)",
 			options: []Option{
-				WithPre("echo Pre Hook", 1*time.Second),
-				WithDeploy("echo Deploy Hook", 1*time.Second),
-				WithPost("echo Post Hook", 1*time.Second),
+				WithPre("echo", []string{"Pre", "Hook"}, 1*time.Second),
+				WithDeploy("echo", []string{"Deploy", "Hook"}, 1*time.Second),
+				WithPost("echo", []string{"Post", "Hook"}, 1*time.Second),
 				WithAccountMetadata(&storage.Account{ID: "foo@example.com", Email: "bar@example.com"}),
 			},
 			metadataPre: map[string]*regexp.Regexp{
@@ -181,9 +181,9 @@ func Test_Manager_errors(t *testing.T) {
 		{
 			desc: "pre-hook error",
 			options: []Option{
-				WithPre("thisappdoesnotexistpre", 1*time.Second),
-				WithDeploy("echo Deploy Hook", 1*time.Second),
-				WithPost("echo Post Hook", 1*time.Second),
+				WithPre("thisappdoesnotexistpre", nil, 1*time.Second),
+				WithDeploy("echo", []string{"Deploy", "Hook"}, 1*time.Second),
+				WithPost("echo", []string{"Post", "Hook"}, 1*time.Second),
 			},
 			requirePre:    require.Error,
 			requireDeploy: require.NoError,
@@ -192,9 +192,9 @@ func Test_Manager_errors(t *testing.T) {
 		{
 			desc: "deploy-hook error",
 			options: []Option{
-				WithPre("echo Pre Hook", 1*time.Second),
-				WithDeploy("thiscommanddoesnotexistdeploy", 1*time.Second),
-				WithPost("echo Post Hook", 1*time.Second),
+				WithPre("echo", []string{"Pre", "Hook"}, 1*time.Second),
+				WithDeploy("thiscommanddoesnotexistdeploy", nil, 1*time.Second),
+				WithPost("echo", []string{"Post", "Hook"}, 1*time.Second),
 			},
 			requirePre:    require.NoError,
 			requireDeploy: require.Error,
@@ -203,9 +203,9 @@ func Test_Manager_errors(t *testing.T) {
 		{
 			desc: "post-hook error",
 			options: []Option{
-				WithPre("echo Pre Hook", 1*time.Second),
-				WithDeploy("echo Deploy Hook", 1*time.Second),
-				WithPost("thiscommanddoesnotexistpost", 1*time.Second),
+				WithPre("echo", []string{"Pre", "Hook"}, 1*time.Second),
+				WithDeploy("echo", []string{"Deploy", "Hook"}, 1*time.Second),
+				WithPost("thiscommanddoesnotexistpost", nil, 1*time.Second),
 			},
 			requirePre:    require.NoError,
 			requireDeploy: require.NoError,

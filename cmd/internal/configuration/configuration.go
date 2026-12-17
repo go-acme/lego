@@ -146,7 +146,7 @@ type Hooks struct {
 }
 
 type Hook struct {
-	Cmd     string        `yaml:"command,omitempty"`
+	Cmd     *Command      `yaml:"command,omitempty"`
 	Timeout time.Duration `yaml:"timeout,omitempty"`
 }
 

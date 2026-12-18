@@ -142,7 +142,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 			// Fallback for compatibility.
 			log.Warn("gandiv5: The PAT scope 'dns:domainverify' is probably missing, fallback to the previous behavior.", log.ErrorAttr(err))
 
-			return d.addTXTRecord(ctx, domain, subDomain, info.Value)
+			return d.addTXTRecord(ctx, dns01.UnFqdn(authZone), subDomain, info.Value)
 		}
 
 		return fmt.Errorf("gandiv5: add verification record: %w", err)

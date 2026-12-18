@@ -87,12 +87,13 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("vercel: credentials missing")
 	}
 
-	client := internal.NewClient(
-		clientdebug.Wrap(
-			internal.OAuthStaticAccessToken(config.HTTPClient, config.AuthToken),
-		),
-		config.TeamID,
-	)
+	client := internal.NewClient(config.AuthToken, config.TeamID)
+
+	if config.HTTPClient != nil {
+		client.HTTPClient = config.HTTPClient
+	}
+
+	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{
 		config:    config,

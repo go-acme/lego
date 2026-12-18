@@ -14,7 +14,6 @@ import (
 
 	"github.com/go-acme/lego/v5/internal/errutils"
 	"github.com/go-acme/lego/v5/internal/useragent"
-	"golang.org/x/oauth2"
 )
 
 const DefaultBaseURL = "https://api.infomaniak.com"
@@ -23,28 +22,30 @@ const statusSuccess = "success"
 
 // Client the Infomaniak API client.
 type Client struct {
-	baseURL    *url.URL
-	httpClient *http.Client
+	token string
+
+	BaseURL    *url.URL
+	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(hc *http.Client, apiEndpoint string) (*Client, error) {
+func NewClient(apiEndpoint, token string) (*Client, error) {
 	baseURL, err := url.Parse(apiEndpoint)
 	if err != nil {
 		return nil, err
 	}
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	return &Client{baseURL: baseURL, httpClient: hc}, nil
+	return &Client{
+		token:      token,
+		BaseURL:    baseURL,
+		HTTPClient: &http.Client{Timeout: 5 * time.Second},
+	}, nil
 }
 
 // CreateRecord creates a new DNS record.
 // https://developer.infomaniak.com/docs/api/post/2/zones/%7Bzone%7D/records
 func (c *Client) CreateRecord(ctx context.Context, zone string, payload RecordRequest) (*Record, error) {
-	endpoint := c.baseURL.JoinPath("2", "zones", zone, "records")
+	endpoint := c.BaseURL.JoinPath("2", "zones", zone, "records")
 
 	query := endpoint.Query()
 	query.Set("with", "idn")
@@ -72,7 +73,7 @@ func (c *Client) CreateRecord(ctx context.Context, zone string, payload RecordRe
 // DeleteRecord deletes a DNS record.
 // https://developer.infomaniak.com/docs/api/delete/2/zones/%7Bzone%7D/records/%7Brecord%7D
 func (c *Client) DeleteRecord(ctx context.Context, zone string, recordID int) error {
-	endpoint := c.baseURL.JoinPath("2", "zones", zone, "records", strconv.Itoa(recordID))
+	endpoint := c.BaseURL.JoinPath("2", "zones", zone, "records", strconv.Itoa(recordID))
 
 	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
 	if err != nil {
@@ -96,7 +97,7 @@ func (c *Client) DeleteRecord(ctx context.Context, zone string, recordID int) er
 // ZoneExists checks if a zone exists.
 // https://developer.infomaniak.com/docs/api/get/2/zones/%7Bzone%7D/exists
 func (c *Client) ZoneExists(ctx context.Context, zone string) (bool, error) {
-	endpoint := c.baseURL.JoinPath("2", "zones", zone, "exists")
+	endpoint := c.BaseURL.JoinPath("2", "zones", zone, "exists")
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -125,7 +126,9 @@ func (c *Client) ZoneExists(ctx context.Context, zone string) (bool, error) {
 func (c *Client) do(req *http.Request, result any) error {
 	useragent.SetHeader(req.Header)
 
-	resp, err := c.httpClient.Do(req)
+	req.Header.Set("Authorization", "Bearer "+c.token)
+
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
 	}
@@ -188,17 +191,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return fmt.Errorf("%s: %w", response.Result, response.Error)
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

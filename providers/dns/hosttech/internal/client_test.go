@@ -16,8 +16,9 @@ const testAPIKey = "secret"
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](
 		func(server *httptest.Server) (*Client, error) {
-			client := NewClient(OAuthStaticAccessToken(server.Client(), testAPIKey))
-			client.baseURL, _ = url.Parse(server.URL)
+			client := NewClient(testAPIKey)
+			client.BaseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
 
 			return client, nil
 		},
@@ -43,12 +44,12 @@ func TestClient_GetZones(t *testing.T) {
 	expected := []Zone{
 		{
 			ID:          10,
-			Name:        "user1.ch",
-			Email:       "test@hosttech.ch",
+			Name:        "example.com",
+			Email:       "test@example.com",
 			TTL:         10800,
-			Nameserver:  "ns1.hosttech.ch",
+			Nameserver:  "ns1.example.com",
 			Dnssec:      false,
-			DnssecEmail: "test@hosttech.ch",
+			DnssecEmail: "test@example.com",
 		},
 	}
 
@@ -79,12 +80,12 @@ func TestClient_GetZone(t *testing.T) {
 
 	expected := &Zone{
 		ID:          10,
-		Name:        "user1.ch",
-		Email:       "test@hosttech.ch",
+		Name:        "example.com",
+		Email:       "test@example.com",
 		TTL:         10800,
-		Nameserver:  "ns1.hosttech.ch",
+		Nameserver:  "ns1.example.com",
 		Dnssec:      false,
-		DnssecEmail: "test@hosttech.ch",
+		DnssecEmail: "test@example.com",
 	}
 
 	assert.Equal(t, expected, zone)
@@ -205,15 +206,15 @@ func TestClient_AddRecord(t *testing.T) {
 		Route("POST /user/v1/zones/123/records",
 			servermock.ResponseFromFixture("record.json").
 				WithStatusCode(http.StatusCreated),
+			servermock.CheckRequestJSONBodyFromFixture("record-request.json"),
 		).
 		Build(t)
 
 	record := Record{
-		Type:    "TXT",
-		Name:    "lego",
-		Text:    "content",
-		TTL:     3600,
-		Comment: "example",
+		Type: "TXT",
+		Name: "_acme-challenge",
+		Text: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		TTL:  3600,
 	}
 
 	newRecord, err := client.AddRecord(t.Context(), "123", record)
@@ -222,8 +223,8 @@ func TestClient_AddRecord(t *testing.T) {
 	expected := &Record{
 		ID:      10,
 		Type:    "TXT",
-		Name:    "lego",
-		Text:    "content",
+		Name:    "_acme-challenge",
+		Text:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		TTL:     3600,
 		Comment: "example",
 	}
@@ -241,8 +242,8 @@ func TestClient_AddRecord_error(t *testing.T) {
 
 	record := Record{
 		Type:    "TXT",
-		Name:    "lego",
-		Text:    "content",
+		Name:    "_acme-challenge",
+		Text:    "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
 		TTL:     3600,
 		Comment: "example",
 	}

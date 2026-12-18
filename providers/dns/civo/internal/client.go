@@ -21,7 +21,6 @@ import (
 
 	"github.com/go-acme/lego/v5/internal/errutils"
 	"github.com/go-acme/lego/v5/internal/useragent"
-	"golang.org/x/oauth2"
 )
 
 const defaultBaseURL = "https://api.civo.com/v2"
@@ -29,23 +28,21 @@ const defaultBaseURL = "https://api.civo.com/v2"
 // Client the Civo API client.
 type Client struct {
 	region string
+	token  string
 
 	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(hc *http.Client, region string) (*Client, error) {
+func NewClient(token, region string) (*Client, error) {
 	baseURL, _ := url.Parse(defaultBaseURL)
-
-	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
-	}
 
 	return &Client{
 		region:     region,
+		token:      token,
 		BaseURL:    baseURL,
-		HTTPClient: hc,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
 
@@ -123,6 +120,10 @@ func (c *Client) DeleteDNSRecord(ctx context.Context, record Record) error {
 }
 
 func (c *Client) do(req *http.Request, result any) error {
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.token)
+
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
@@ -195,19 +196,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return errAPI
-}
-
-// OAuthStaticAccessToken Authorization header.
-// https://www.civo.com/api#authentication
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

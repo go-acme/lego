@@ -12,31 +12,29 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/errutils"
-	"golang.org/x/oauth2"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
 const defaultBaseURL = "https://api.vercel.com"
 
 // Client Vercel client.
 type Client struct {
-	teamID string
+	apiToken string
+	teamID   string
 
 	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
 // NewClient creates a Client.
-func NewClient(hc *http.Client, teamID string) *Client {
+func NewClient(apiToken, teamID string) *Client {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
-	}
-
 	return &Client{
+		apiToken:   apiToken,
 		teamID:     teamID,
 		BaseURL:    baseURL,
-		HTTPClient: hc,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 
@@ -74,6 +72,10 @@ func (c *Client) DeleteRecord(ctx context.Context, zone, recordID string) error 
 }
 
 func (c *Client) do(req *http.Request, result any) error {
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.apiToken)
+
 	if c.teamID != "" {
 		query := req.URL.Query()
 		query.Add("teamId", c.teamID)
@@ -143,17 +145,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return fmt.Errorf("[status code: %d] %w", resp.StatusCode, response.Error)
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

@@ -15,12 +15,13 @@ import (
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder(
 		func(server *httptest.Server) (*Client, error) {
-			client, err := NewClient(OAuthStaticAccessToken(server.Client(), "secret"))
+			client, err := NewClient("secret")
 			if err != nil {
 				return nil, err
 			}
 
 			client.BaseURL, _ = url.Parse(server.URL)
+			client.HTTPClient = server.Client()
 
 			return client, nil
 		},

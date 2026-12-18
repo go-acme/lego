@@ -13,7 +13,7 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/errutils"
-	"golang.org/x/oauth2"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
 // DefaultBaseURL default API endpoint.
@@ -21,19 +21,21 @@ const DefaultBaseURL = "https://api.digitalocean.com"
 
 // Client the Digital Ocean API client.
 type Client struct {
+	token string
+
 	BaseURL    *url.URL
-	httpClient *http.Client
+	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(hc *http.Client) *Client {
+func NewClient(token string) *Client {
 	baseURL, _ := url.Parse(DefaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 5 * time.Second}
+	return &Client{
+		token:      token,
+		BaseURL:    baseURL,
+		HTTPClient: &http.Client{Timeout: 5 * time.Second},
 	}
-
-	return &Client{BaseURL: baseURL, httpClient: hc}
 }
 
 func (c *Client) AddTxtRecord(ctx context.Context, zone string, record Record) (*TxtRecordResponse, error) {
@@ -66,7 +68,11 @@ func (c *Client) RemoveTxtRecord(ctx context.Context, zone string, recordID int)
 }
 
 func (c *Client) do(req *http.Request, result any) error {
-	resp, err := c.httpClient.Do(req)
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.token)
+
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
 	}
@@ -128,17 +134,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return fmt.Errorf("[status code %d] %w", resp.StatusCode, errAPI)
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

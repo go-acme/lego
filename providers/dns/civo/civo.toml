@@ -20,3 +20,4 @@ lego run --dns civo -d '*.example.com' -d example.com
 
 [Links]
     API = "https://www.civo.com/api/dns"
+    Auth = "https://www.civo.com/api#authentication"

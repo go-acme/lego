@@ -14,7 +14,7 @@ import (
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](
 		func(server *httptest.Server) (*Client, error) {
-			client, err := NewClient(OAuthStaticAccessToken(server.Client(), "secret"), "LON1")
+			client, err := NewClient("secret", "LON1")
 			if err != nil {
 				return nil, err
 			}

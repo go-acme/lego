@@ -89,11 +89,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("digitalocean: credentials missing")
 	}
 
-	client := internal.NewClient(
-		clientdebug.Wrap(
-			internal.OAuthStaticAccessToken(config.HTTPClient, config.AuthToken),
-		),
-	)
+	client := internal.NewClient(config.AuthToken)
 
 	if config.BaseURL != "" {
 		var err error
@@ -103,6 +99,12 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 			return nil, fmt.Errorf("digitalocean: %w", err)
 		}
 	}
+
+	if config.HTTPClient != nil {
+		client.HTTPClient = config.HTTPClient
+	}
+
+	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{
 		config:    config,

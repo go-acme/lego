@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"strconv"
@@ -19,6 +20,12 @@ import (
 	"github.com/go-acme/lego/v5/acme/api/internal/sender"
 	"github.com/go-acme/lego/v5/internal/hheaders"
 	"github.com/go-acme/lego/v5/log"
+)
+
+const (
+	maxTries     = 20
+	defaultDelay = 250 * time.Millisecond
+	interval     = 50 * time.Millisecond
 )
 
 type service struct {
@@ -149,11 +156,6 @@ func (a *Core) postAsGet(ctx context.Context, uri string, response any) (*http.R
 }
 
 func (a *Core) retrievablePost(ctx context.Context, uri string, content []byte, response any) (*http.Response, error) {
-	const (
-		maxTries     = 20
-		defaultDelay = 250 * time.Millisecond
-	)
-
 	for attempt := 1; ; attempt++ {
 		resp, err := a.signedPost(ctx, uri, content, response)
 		if err == nil {
@@ -169,12 +171,7 @@ func (a *Core) retrievablePost(ctx context.Context, uri string, content []byte, 
 			return resp, err
 		}
 
-		delay := defaultDelay
-
-		retryAfter := hheaders.GetRetryAfter(resp)
-		if retryAfter > 0 {
-			delay = retryAfter
-		}
+		delay := getDelay(resp, attempt)
 
 		log.Debug("Retry.", log.ErrorAttr(err), log.DurationAttr("duration", delay))
 
@@ -238,4 +235,13 @@ func getDirectory(ctx context.Context, do *sender.Doer, caDirURL string) (acme.D
 	}
 
 	return dir, nil
+}
+
+func getDelay(resp *http.Response, attempt int) time.Duration {
+	retryAfter := hheaders.GetRetryAfter(resp)
+	if retryAfter > 0 {
+		return retryAfter
+	}
+
+	return time.Duration(int64(rand.Float64()*float64(interval)*float64(attempt)) + int64(defaultDelay))
 }

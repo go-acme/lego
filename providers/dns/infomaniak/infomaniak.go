@@ -92,15 +92,16 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("infomaniak: missing access token")
 	}
 
-	client, err := internal.NewClient(
-		clientdebug.Wrap(
-			internal.OAuthStaticAccessToken(config.HTTPClient, config.AccessToken),
-		),
-		config.APIEndpoint,
-	)
+	client, err := internal.NewClient(config.APIEndpoint, config.AccessToken)
 	if err != nil {
 		return nil, fmt.Errorf("infomaniak: new client: %w", err)
 	}
+
+	if config.HTTPClient != nil {
+		client.HTTPClient = config.HTTPClient
+	}
+
+	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{
 		config:    config,

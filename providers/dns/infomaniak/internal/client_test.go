@@ -13,7 +13,14 @@ import (
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](
 		func(server *httptest.Server) (*Client, error) {
-			return NewClient(OAuthStaticAccessToken(server.Client(), "secret"), server.URL)
+			client, err := NewClient(server.URL, "secret")
+			if err != nil {
+				return nil, err
+			}
+
+			client.HTTPClient = server.Client()
+
+			return client, nil
 		},
 		servermock.CheckHeader().
 			WithJSONHeaders().

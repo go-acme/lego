@@ -127,10 +127,10 @@ func TestDNSProvider_Present_compatibility(t *testing.T) {
 			servermock.ResponseFromInternal("error_403.json").
 				WithStatusCode(http.StatusForbidden),
 		).
-		Route("GET /domains/abc.def.example.com/records/_acme-challenge.abc.def/TXT",
+		Route("GET /domains/example.com/records/_acme-challenge.abc.def/TXT",
 			servermock.ResponseFromInternal("get_txt_record.json"),
 		).
-		Route("PUT /domains/abc.def.example.com/records/_acme-challenge.abc.def/TXT",
+		Route("PUT /domains/example.com/records/_acme-challenge.abc.def/TXT",
 			servermock.ResponseFromInternal("put_txt_record-request.json"),
 		).
 		Build(t)

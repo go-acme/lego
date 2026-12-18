@@ -81,14 +81,16 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("hetzner: credentials missing")
 	}
 
-	client, err := internal.NewClient(
-		clientdebug.Wrap(
-			internal.OAuthStaticAccessToken(config.HTTPClient, config.APIToken),
-		),
-	)
+	client, err := internal.NewClient(config.APIToken)
 	if err != nil {
 		return nil, fmt.Errorf("hetzner: %w", err)
 	}
+
+	if config.HTTPClient != nil {
+		client.HTTPClient = config.HTTPClient
+	}
+
+	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{
 		config: config,

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/internal/errutils"
-	"golang.org/x/oauth2"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
 const defaultBaseURL = "https://api.hetzner.cloud/v1"
@@ -25,21 +25,20 @@ const (
 
 // Client the Hetzner API client.
 type Client struct {
+	apiToken string
+
 	BaseURL    *url.URL
-	httpClient *http.Client
+	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(hc *http.Client) (*Client, error) {
+func NewClient(apiToken string) (*Client, error) {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
-	}
-
 	return &Client{
+		apiToken:   apiToken,
 		BaseURL:    baseURL,
-		httpClient: hc,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
 
@@ -104,7 +103,11 @@ func (c *Client) GetAction(ctx context.Context, id int64) (*Action, error) {
 }
 
 func (c *Client) do(req *http.Request, result any) error {
-	resp, err := c.httpClient.Do(req)
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.apiToken)
+
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
 	}
@@ -167,17 +170,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return errAPI
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

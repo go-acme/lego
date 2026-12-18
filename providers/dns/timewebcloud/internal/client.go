@@ -13,28 +13,27 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/internal/errutils"
-	"golang.org/x/oauth2"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
 const defaultBaseURL = "https://api.timeweb.cloud/api"
 
 // Client Timeweb Cloud client.
 type Client struct {
+	authToken string
+
 	BaseURL    *url.URL
-	httpClient *http.Client
+	HTTPClient *http.Client
 }
 
 // NewClient creates a Client.
-func NewClient(hc *http.Client) *Client {
+func NewClient(authToken string) *Client {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
-	}
-
 	return &Client{
+		authToken:  authToken,
 		BaseURL:    baseURL,
-		httpClient: hc,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 
@@ -72,7 +71,11 @@ func (c *Client) DeleteRecord(ctx context.Context, fqdn string, recordID int) er
 }
 
 func (c *Client) do(req *http.Request, result any) error {
-	resp, err := c.httpClient.Do(req)
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.authToken)
+
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
 	}
@@ -135,17 +138,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return errAPI
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

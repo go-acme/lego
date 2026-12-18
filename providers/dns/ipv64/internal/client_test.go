@@ -14,7 +14,7 @@ import (
 const testAPIKey = "secret"
 
 func setupClient(server *httptest.Server) (*Client, error) {
-	client := NewClient(OAuthStaticAccessToken(server.Client(), testAPIKey))
+	client := NewClient(testAPIKey)
 	client.HTTPClient = server.Client()
 	client.baseURL, _ = url.Parse(server.URL)
 

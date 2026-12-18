@@ -11,26 +11,25 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/internal/errutils"
-	"golang.org/x/oauth2"
+	"github.com/go-acme/lego/v5/internal/useragent"
 )
 
 const defaultBaseURL = "https://ipv64.net"
 
 type Client struct {
+	apiKey string
+
 	baseURL    *url.URL
 	HTTPClient *http.Client
 }
 
-func NewClient(hc *http.Client) *Client {
+func NewClient(apiKey string) *Client {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 15 * time.Second}
-	}
-
 	return &Client{
+		apiKey:     apiKey,
 		baseURL:    baseURL,
-		HTTPClient: hc,
+		HTTPClient: &http.Client{Timeout: 15 * time.Second},
 	}
 }
 
@@ -91,6 +90,10 @@ func (c *Client) DeleteRecord(ctx context.Context, domain, prefix, recordType, c
 }
 
 func (c *Client) do(req *http.Request, result any) error {
+	useragent.SetHeader(req.Header)
+
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
+
 	if req.Method != http.MethodGet {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
@@ -138,17 +141,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return errAPI
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

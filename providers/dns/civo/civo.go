@@ -95,14 +95,16 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 	}
 
 	// Create a Civo client - DNS is region independent, we can use any region
-	client, err := internal.NewClient(
-		clientdebug.Wrap(
-			internal.OAuthStaticAccessToken(config.HTTPClient, config.Token),
-		),
-		"LON1")
+	client, err := internal.NewClient(config.Token, "LON1")
 	if err != nil {
 		return nil, fmt.Errorf("civo: %w", err)
 	}
+
+	if config.HTTPClient != nil {
+		client.HTTPClient = config.HTTPClient
+	}
+
+	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
 	return &DNSProvider{config: config, client: client}, nil
 }

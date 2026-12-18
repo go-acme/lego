@@ -12,28 +12,26 @@ import (
 
 	"github.com/go-acme/lego/v5/internal/errutils"
 	"github.com/go-acme/lego/v5/internal/useragent"
-	"golang.org/x/oauth2"
 )
 
 const defaultBaseURL = "https://api.omg.lol"
 
 // Client the omg.lol API client.
 type Client struct {
+	apiKey string
+
 	BaseURL    *url.URL
-	httpClient *http.Client
+	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(hc *http.Client) (*Client, error) {
+func NewClient(apiKey string) (*Client, error) {
 	baseURL, _ := url.Parse(defaultBaseURL)
 
-	if hc == nil {
-		hc = &http.Client{Timeout: 10 * time.Second}
-	}
-
 	return &Client{
+		apiKey:     apiKey,
 		BaseURL:    baseURL,
-		httpClient: hc,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
 
@@ -87,7 +85,9 @@ func (c *Client) DeleteRecord(ctx context.Context, address, recordID string) err
 func (c *Client) do(req *http.Request, result any) error {
 	useragent.SetHeader(req.Header)
 
-	resp, err := c.httpClient.Do(req)
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
+
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return errutils.NewHTTPDoError(req, err)
 	}
@@ -146,17 +146,4 @@ func parseError(req *http.Request, resp *http.Response) error {
 	}
 
 	return errAPI.Response
-}
-
-func OAuthStaticAccessToken(client *http.Client, accessToken string) *http.Client {
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
-
-	client.Transport = &oauth2.Transport{
-		Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: accessToken}),
-		Base:   client.Transport,
-	}
-
-	return client
 }

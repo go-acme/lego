@@ -98,7 +98,8 @@ lego run --dns dnsupdate -d '*.example.com' -d example.com
     DNSUPDATE_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 2)"
     DNSUPDATE_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 60)"
     DNSUPDATE_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
-    DNSUPDATE_SEQUENCE_INTERVAL = "Time between sequential requests in seconds (Default: 60)"
+    DNSUPDATE_SEQUENCE_INTERVAL = "Time between sequential requests in seconds (Default: 60). Only used when `DNSUPDATE_SEQUENTIAL` is enabled."
+    DNSUPDATE_SEQUENTIAL = "Resolve the challenges sequentially (Default: false)."
 
 [Links]
   API = "https://www.rfc-editor.org/info/rfc2136/"

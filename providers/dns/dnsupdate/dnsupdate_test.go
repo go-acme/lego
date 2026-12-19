@@ -132,8 +132,8 @@ func TestNewDNSProvider(t *testing.T) {
 
 			if test.expected == "" {
 				require.NoError(t, err)
-				require.NotNil(t, p)
-				require.NotNil(t, p.config)
+				require.IsType(t, &DNSProvider{}, p)
+				require.NotNil(t, p.(*DNSProvider).config)
 			} else {
 				require.EqualError(t, err, test.expected)
 			}
@@ -229,8 +229,8 @@ func TestNewDNSProviderConfig(t *testing.T) {
 
 			if test.expected == "" {
 				require.NoError(t, err)
-				require.NotNil(t, p)
-				require.NotNil(t, p.config)
+				require.IsType(t, &DNSProvider{}, p)
+				require.NotNil(t, p.(*DNSProvider).config)
 			} else {
 				require.EqualError(t, err, test.expected)
 			}
@@ -260,7 +260,7 @@ func TestDNSProvider_Present_success(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestDNSProvider_Present_success_updatePacket(t *testing.T) {
+func TestDNSProvider_Present_success_updatePacket_sequential(t *testing.T) {
 	dns01.DefaultClient().ClearFqdnCache()
 
 	defer envTest.RestoreEnv()
@@ -281,9 +281,12 @@ func TestDNSProvider_Present_success_updatePacket(t *testing.T) {
 
 	config := NewDefaultConfig()
 	config.Nameserver = addr.String()
+	config.Sequential = true
 
 	provider, err := NewDNSProviderConfig(config)
 	require.NoError(t, err)
+
+	require.IsType(t, &SequentialDNSProvider{}, provider)
 
 	err = provider.Present(t.Context(), fakeDomain, "", fakeKeyAuth)
 	require.NoError(t, err)
@@ -317,6 +320,69 @@ func TestDNSProvider_Present_success_updatePacket(t *testing.T) {
 
 			t.Errorf("Expected msg:\n%s", m)
 			t.Errorf("Actual msg:\n%s", tmp)
+		}
+	}
+}
+
+func TestDNSProvider_Present_success_updatePacket(t *testing.T) {
+	dns01.DefaultClient().ClearFqdnCache()
+
+	defer envTest.RestoreEnv()
+
+	envTest.ClearEnv()
+
+	reqChan := make(chan *dns.Msg, 2)
+
+	addr := dnsmock.NewServer().
+		Query("_acme-challenge.123456789.www.example.com. SOA", dnsmock.SOA(fakeZone)).
+		Update(fakeZone+" SOA", func(w dns.ResponseWriter, req *dns.Msg) {
+			dnsmock.Noop(w, req)
+
+			reqChan <- req
+		}).
+		Build(t)
+
+	config := NewDefaultConfig()
+	config.Nameserver = addr.String()
+
+	provider, err := NewDNSProviderConfig(config)
+	require.NoError(t, err)
+
+	require.IsType(t, &DNSProvider{}, provider)
+
+	// Two challenges sharing the same record name (ex: wildcard and base domain).
+	keyAuths := []string{fakeKeyAuth, "456e=="}
+
+	for _, keyAuth := range keyAuths {
+		err = provider.Present(t.Context(), fakeDomain, "", keyAuth)
+		require.NoError(t, err)
+	}
+
+	for _, keyAuth := range keyAuths {
+		info := dns01.GetChallengeInfo(t.Context(), fakeDomain, keyAuth)
+
+		select {
+		case <-time.After(time.Second):
+			t.Fatal("timeout waiting for request")
+
+		case rcvMsg := <-reqChan:
+			txtRR := &dns.TXT{
+				Hdr: dns.RR_Header{Name: fakeFqdn, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: fakeTTL},
+				Txt: []string{info.Value},
+			}
+
+			m := new(dns.Msg).SetUpdate(fakeZone)
+			m.Insert([]dns.RR{txtRR})
+
+			expected, err := m.Pack()
+			require.NoError(t, err, "error packing")
+
+			rcvMsg.Id = m.Id
+
+			actual, err := rcvMsg.Pack()
+			require.NoError(t, err, "error packing")
+
+			assert.Equal(t, expected, actual)
 		}
 	}
 }
@@ -430,13 +496,15 @@ func handleTSIG(w dns.ResponseWriter, req *dns.Msg) {
 }
 
 func TestProvider_findZone(t *testing.T) {
-	p, err := NewDNSProviderConfig(&Config{
+	prov, err := NewDNSProviderConfig(&Config{
 		Nameserver: "example.com",
 		Zones: []string{
 			"example.com", "example.org", "foo.example.com",
 		},
 	})
 	require.NoError(t, err)
+
+	p := prov.(*DNSProvider)
 
 	testCases := []struct {
 		desc     string

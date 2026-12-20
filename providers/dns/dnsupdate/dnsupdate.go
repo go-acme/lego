@@ -143,15 +143,11 @@ func (d *SequentialDNSProvider) Sequential() time.Duration {
 	return d.config.SequenceInterval
 }
 
-// NewDNSProvider returns a DNSProvider instance configured for dnsupdate (RFC2136)
-// dynamic update. Configured with environment variables:
-// DNSUPDATE_NAMESERVER: Network address in the form "host" or "host:port".
-// DNSUPDATE_TSIG_ALGORITHM: Defaults to hmac-md5.sig-alg.reg.int. (HMAC-MD5).
-// See https://github.com/miekg/dns/blob/master/tsig.go for supported values.
-// DNSUPDATE_TSIG_KEY: Name of the secret key as defined in DNS server configuration.
-// DNSUPDATE_TSIG_SECRET: Secret key payload.
-// DNSUPDATE_PROPAGATION_TIMEOUT: DNS propagation timeout in time.ParseDuration format. (60s)
-// To disable TSIG authentication, leave the DNSUPDATE_TSIG* variables unset.
+// NewDNSProvider returns a [DNSProvider] or [SequentialDNSProvider] instance
+// (depending on the `DNSUPDATE_SEQUENTIAL` environment variable) configured for
+// dnsupdate (RFC2136) dynamic update.
+// Configured with environment variables.
+// To disable TSIG authentication, leave the `DNSUPDATE_TSIG*` variables unset.
 func NewDNSProvider() (challenge.ProviderTimeout, error) {
 	values, err := env.GetWithFallback(
 		slices.Concat([]string{EnvNameserver}, altEnvNames(EnvNameserver)),

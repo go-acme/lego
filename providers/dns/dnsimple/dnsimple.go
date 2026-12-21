@@ -113,7 +113,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("dnsimple: %w", err)
 	}
 
-	recordAttributes, err := newTxtRecord(zoneName, info.EffectiveFQDN, info.Value, d.config.TTL)
+	recordAttributes, err := newTxtRecord(info, zoneName, d.config.TTL)
 	if err != nil {
 		return fmt.Errorf("dnsimple: %w", err)
 	}
@@ -130,7 +130,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	records, err := d.findTxtRecords(ctx, info.EffectiveFQDN)
+	records, err := d.findTxtRecords(ctx, info)
 	if err != nil {
 		return fmt.Errorf("dnsimple: %w", err)
 	}
@@ -185,8 +185,8 @@ func (d *DNSProvider) getHostedZone(ctx context.Context, domain string) (string,
 	return hostedZone.Data.Name, nil
 }
 
-func (d *DNSProvider) findTxtRecords(ctx context.Context, fqdn string) ([]dnsimple.ZoneRecord, error) {
-	zoneName, err := d.getHostedZone(ctx, fqdn)
+func (d *DNSProvider) findTxtRecords(ctx context.Context, info dns01.ChallengeInfo) ([]dnsimple.ZoneRecord, error) {
+	zoneName, err := d.getHostedZone(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return nil, err
 	}
@@ -196,12 +196,18 @@ func (d *DNSProvider) findTxtRecords(ctx context.Context, fqdn string) ([]dnsimp
 		return nil, err
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
+	subDomain, err := dns01.ExtractSubDomainShorthand(info.EffectiveFQDN, zoneName, "")
 	if err != nil {
 		return nil, err
 	}
 
-	result, err := d.client.Zones.ListRecords(ctx, accountID, zoneName, &dnsimple.ZoneRecordListOptions{Name: &subDomain, Type: new("TXT"), ListOptions: dnsimple.ListOptions{}})
+	options := &dnsimple.ZoneRecordListOptions{
+		Name:        &subDomain,
+		Type:        new("TXT"),
+		ListOptions: dnsimple.ListOptions{},
+	}
+
+	result, err := d.client.Zones.ListRecords(ctx, accountID, zoneName, options)
 	if err != nil {
 		return nil, fmt.Errorf("API call has failed: %w", err)
 	}
@@ -209,8 +215,8 @@ func (d *DNSProvider) findTxtRecords(ctx context.Context, fqdn string) ([]dnsimp
 	return result.Data, nil
 }
 
-func newTxtRecord(zoneName, fqdn, value string, ttl int) (dnsimple.ZoneRecordAttributes, error) {
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zoneName)
+func newTxtRecord(info dns01.ChallengeInfo, zoneName string, ttl int) (dnsimple.ZoneRecordAttributes, error) {
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zoneName, "")
 	if err != nil {
 		return dnsimple.ZoneRecordAttributes{}, err
 	}
@@ -218,7 +224,7 @@ func newTxtRecord(zoneName, fqdn, value string, ttl int) (dnsimple.ZoneRecordAtt
 	return dnsimple.ZoneRecordAttributes{
 		Type:    "TXT",
 		Name:    &subDomain,
-		Content: value,
+		Content: info.Value,
 		TTL:     ttl,
 	}, nil
 }

@@ -125,7 +125,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("mijnhost: find domain: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, dom.Domain)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, dom.Domain, "")
 	if err != nil {
 		return fmt.Errorf("mijnhost: %w", err)
 	}
@@ -159,7 +159,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("mijnhost: find domain: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, dom.Domain)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, dom.Domain, "")
 	if err != nil {
 		return fmt.Errorf("mijnhost: %w", err)
 	}

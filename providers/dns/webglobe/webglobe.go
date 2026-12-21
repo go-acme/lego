@@ -127,7 +127,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("webglobe: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Domain)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Domain, "")
 	if err != nil {
 		return fmt.Errorf("webglobe: %w", err)
 	}

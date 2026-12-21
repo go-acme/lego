@@ -89,7 +89,7 @@ require (
 	github.com/vinyldns/go-vinyldns v0.9.18
 	github.com/volcengine/volc-sdk-golang v1.0.259
 	github.com/vultr/govultr/v3 v3.34.0
-	github.com/yandex-cloud/go-genproto v0.139.0
+	github.com/yandex-cloud/go-genproto v0.154.0
 	github.com/yandex-cloud/go-sdk/services/dns v0.0.112
 	github.com/yandex-cloud/go-sdk/v2 v2.191.0
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78

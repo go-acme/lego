@@ -57,11 +57,11 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 The environment variable names can be suffixed by `_FILE` to reference a file instead of a value.
 More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 
 The provider is only available for resellers because the Openprovider API is only available for resellers.
 
-{{% /notice %}}
+{{% /callout %}}
 
 
 

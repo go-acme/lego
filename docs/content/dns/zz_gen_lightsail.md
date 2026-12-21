@@ -23,9 +23,9 @@ Configuration for [Amazon Lightsail](https://aws.amazon.com/lightsail/).
 - Since: v0.5.0
 
 
-{{% notice note %}}
+{{% callout note %}}
 _Please contribute by adding a CLI example._
-{{% /notice %}}
+{{% /callout %}}
 
 
 

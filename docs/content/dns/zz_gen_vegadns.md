@@ -23,9 +23,9 @@ Configuration for [VegaDNS](https://github.com/shupp/VegaDNS-API).
 - Since: v1.1.0
 
 
-{{% notice note %}}
+{{% callout note %}}
 _Please contribute by adding a CLI example._
-{{% /notice %}}
+{{% /callout %}}
 
 
 

@@ -61,7 +61,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://kasapi.kasserver.com/dokumentation/phpdoc/index.html)
+- [API documentation](https://kasapi.kasserver.com/documentation/reference)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/allinkl/allinkl.toml -->

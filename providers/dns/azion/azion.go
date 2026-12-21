@@ -118,7 +118,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("azion: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := extractSubDomain(info, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.GetName(), "@")
 	if err != nil {
 		return fmt.Errorf("azion: %w", err)
 	}
@@ -173,7 +173,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("azion: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := extractSubDomain(info, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.GetName(), "@")
 	if err != nil {
 		return fmt.Errorf("azion: %w", err)
 	}
@@ -294,17 +294,4 @@ func authContext(ctx context.Context, key string) context.Context {
 			Prefix: "Token",
 		},
 	})
-}
-
-func extractSubDomain(info dns01.ChallengeInfo, zone *idns.Zone) (string, error) {
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.GetName())
-	if err != nil {
-		return "", err
-	}
-
-	if subDomain != "" {
-		return subDomain, nil
-	}
-
-	return "@", nil
 }

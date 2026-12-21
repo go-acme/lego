@@ -116,7 +116,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	d.domainIDs[token] = zone.ID
 	d.domainIDsMu.Unlock()
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Name, "@")
 	if err != nil {
 		return fmt.Errorf("onecloudru: %w", err)
 	}

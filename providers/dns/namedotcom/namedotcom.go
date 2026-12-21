@@ -129,7 +129,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("namedotcom: API call failed: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, domainDetails.DomainName)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, domainDetails.DomainName, "@")
 	if err != nil {
 		return fmt.Errorf("namedotcom: %w", err)
 	}

@@ -124,7 +124,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("volcengine: get zone ID: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, ptr.Deref(zone.ZoneName))
+	subDomain, err := dns01.ExtractSubDomainInfo(info, ptr.Deref(zone.ZoneName), "@")
 	if err != nil {
 		return fmt.Errorf("volcengine: %w", err)
 	}

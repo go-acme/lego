@@ -112,7 +112,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	d.zones[token] = zone
 	d.zonesMu.Unlock()
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.NameIDNA)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.NameIDNA, "@")
 	if err != nil {
 		return fmt.Errorf("norisnetwork: %w", err)
 	}
@@ -148,7 +148,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	delete(d.zones, token)
 	d.zonesMu.Unlock()
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.NameIDNA)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.NameIDNA, "@")
 	if err != nil {
 		return fmt.Errorf("norisnetwork: %w", err)
 	}

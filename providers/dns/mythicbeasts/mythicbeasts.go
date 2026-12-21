@@ -158,7 +158,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("mythicbeasts: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("mythicbeasts: %w", err)
 	}
@@ -189,7 +189,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("mythicbeasts: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("mythicbeasts: %w", err)
 	}

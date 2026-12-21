@@ -117,7 +117,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	existingRecord, err := d.getRecordSet(ctx, info.EffectiveFQDN)
+	existingRecord, err := d.getRecordSet(ctx, info)
 	if err != nil {
 		return fmt.Errorf("vinyldns: %w", err)
 	}
@@ -127,7 +127,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	record := vinyldns.Record{Text: value}
 
 	if existingRecord == nil || existingRecord.ID == "" {
-		err = d.createRecordSet(ctx, info.EffectiveFQDN, []vinyldns.Record{record})
+		err = d.createRecordSet(ctx, info, []vinyldns.Record{record})
 		if err != nil {
 			return fmt.Errorf("vinyldns: %w", err)
 		}
@@ -156,7 +156,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	existingRecord, err := d.getRecordSet(ctx, info.EffectiveFQDN)
+	existingRecord, err := d.getRecordSet(ctx, info)
 	if err != nil {
 		return fmt.Errorf("vinyldns: %w", err)
 	}

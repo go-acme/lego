@@ -308,10 +308,5 @@ func extractRecordName(fqdn, zone string) (string, error) {
 		return "", fmt.Errorf("fail to convert punycode: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, asciiDomain)
-	if err != nil {
-		return "", err
-	}
-
-	return subDomain, nil
+	return dns01.ExtractSubDomainShorthand(fqdn, asciiDomain, "@")
 }

@@ -60,7 +60,7 @@ func (d *DNSProviderPublic) Present(ctx context.Context, domain, _, keyAuth stri
 		return fmt.Errorf("azuredns: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Name, "@")
 	if err != nil {
 		return fmt.Errorf("azuredns: %w", err)
 	}
@@ -111,7 +111,7 @@ func (d *DNSProviderPublic) CleanUp(ctx context.Context, domain, _, keyAuth stri
 		return fmt.Errorf("azuredns: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Name, "@")
 	if err != nil {
 		return fmt.Errorf("azuredns: %w", err)
 	}

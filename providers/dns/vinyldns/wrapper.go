@@ -10,8 +10,8 @@ import (
 	"github.com/vinyldns/go-vinyldns/vinyldns"
 )
 
-func (d *DNSProvider) getRecordSet(ctx context.Context, fqdn string) (*vinyldns.RecordSet, error) {
-	zoneName, hostName, err := splitDomain(ctx, fqdn)
+func (d *DNSProvider) getRecordSet(ctx context.Context, info dns01.ChallengeInfo) (*vinyldns.RecordSet, error) {
+	zoneName, hostName, err := splitDomain(ctx, info)
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (d *DNSProvider) getRecordSet(ctx context.Context, fqdn string) (*vinyldns.
 
 	switch {
 	case len(recordSets) > 1:
-		return nil, fmt.Errorf("ambiguous recordset definition of %s", fqdn)
+		return nil, fmt.Errorf("ambiguous recordset definition of %s", info.EffectiveFQDN)
 	case len(recordSets) == 1:
 		return &recordSets[0], nil
 	default:
@@ -44,8 +44,8 @@ func (d *DNSProvider) getRecordSet(ctx context.Context, fqdn string) (*vinyldns.
 	}
 }
 
-func (d *DNSProvider) createRecordSet(ctx context.Context, fqdn string, records []vinyldns.Record) error {
-	zoneName, hostName, err := splitDomain(ctx, fqdn)
+func (d *DNSProvider) createRecordSet(ctx context.Context, info dns01.ChallengeInfo, records []vinyldns.Record) error {
+	zoneName, hostName, err := splitDomain(ctx, info)
 	if err != nil {
 		return err
 	}
@@ -118,13 +118,13 @@ func (d *DNSProvider) waitForChanges(ctx context.Context, operation string, resp
 }
 
 // splitDomain splits the hostname from the authoritative zone, and returns both parts.
-func splitDomain(ctx context.Context, fqdn string) (string, string, error) {
-	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, fqdn)
+func splitDomain(ctx context.Context, info dns01.ChallengeInfo) (string, string, error) {
+	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return "", "", fmt.Errorf("could not find zone: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return "", "", err
 	}

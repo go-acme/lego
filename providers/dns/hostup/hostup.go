@@ -120,7 +120,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 	zone := zones[0]
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("hostup: %w", err)
 	}

@@ -123,7 +123,7 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zoneName, hostName, err := splitDomain(ctx, info.EffectiveFQDN)
+	zoneName, hostName, err := splitDomain(ctx, info)
 	if err != nil {
 		return fmt.Errorf("porkbun: %w", err)
 	}
@@ -160,7 +160,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("porkbun: unknown record ID for '%s' '%s'", info.EffectiveFQDN, token)
 	}
 
-	zoneName, _, err := splitDomain(ctx, info.EffectiveFQDN)
+	zoneName, _, err := splitDomain(ctx, info)
 	if err != nil {
 		return fmt.Errorf("porkbun: %w", err)
 	}
@@ -178,13 +178,13 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 }
 
 // splitDomain splits the hostname from the authoritative zone, and returns both parts.
-func splitDomain(ctx context.Context, fqdn string) (string, string, error) {
-	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, fqdn)
+func splitDomain(ctx context.Context, info dns01.ChallengeInfo) (string, string, error) {
+	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return "", "", fmt.Errorf("could not find zone: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zone)
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
 	if err != nil {
 		return "", "", err
 	}

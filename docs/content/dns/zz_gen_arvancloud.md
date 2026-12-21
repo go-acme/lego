@@ -60,7 +60,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://www.arvancloud.ir/docs/api/cdn/4.0)
+- [API documentation](https://docs.arvancloud.ir/en/cdn/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/arvancloud/arvancloud.toml -->

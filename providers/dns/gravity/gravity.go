@@ -119,7 +119,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("gravity: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return fmt.Errorf("gravity: %w", err)
 	}

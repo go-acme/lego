@@ -121,7 +121,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("noderings: %w", err)
 	}
 
-	subDomain, err := extractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("noderings: %w", err)
 	}
@@ -181,7 +181,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("noderings: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := extractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("noderings: %w", err)
 	}
@@ -307,12 +307,4 @@ func (d *DNSProvider) findTXTRecord(ctx context.Context, zoneID, name string) (*
 
 		pager.Page++
 	}
-}
-
-func extractSubDomain(fqdn, authZone string) (string, error) {
-	if dns01.UnFqdn(fqdn) == authZone {
-		return "@", nil
-	}
-
-	return dns01.ExtractSubDomain(fqdn, authZone)
 }

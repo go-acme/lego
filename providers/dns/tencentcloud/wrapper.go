@@ -52,8 +52,8 @@ func (d *DNSProvider) getHostedZone(ctx context.Context, domain string) (*dnspod
 	return hostedZone, nil
 }
 
-func (d *DNSProvider) findTxtRecords(ctx context.Context, zone *dnspod.DomainListItem, fqdn string) ([]*dnspod.RecordListItem, error) {
-	recordName, err := extractRecordName(fqdn, *zone.Name)
+func (d *DNSProvider) findTxtRecords(ctx context.Context, zone *dnspod.DomainListItem, info dns01.ChallengeInfo) ([]*dnspod.RecordListItem, error) {
+	recordName, err := extractRecordName(info, *zone.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -79,13 +79,13 @@ func (d *DNSProvider) findTxtRecords(ctx context.Context, zone *dnspod.DomainLis
 	return response.Response.RecordList, nil
 }
 
-func extractRecordName(fqdn, zone string) (string, error) {
+func extractRecordName(info dns01.ChallengeInfo, zone string) (string, error) {
 	asciiDomain, err := idna.ToASCII(zone)
 	if err != nil {
 		return "", fmt.Errorf("fail to convert punycode: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, asciiDomain)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, asciiDomain, "@")
 	if err != nil {
 		return "", err
 	}

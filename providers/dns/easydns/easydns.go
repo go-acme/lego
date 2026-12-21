@@ -134,7 +134,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("easydns: could not find zone for domain %q", domain)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "")
 	if err != nil {
 		return fmt.Errorf("easydns: %w", err)
 	}

@@ -20,5 +20,5 @@ lego run --dns myra -d '*.example.com' -d example.com
     MYRA_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
 
 [Links]
-  API = "https://docs.myracloud.com/en/api/general/using-the-myra-api/"
+  API = "https://docs.myracloud.com/en/api/using-the-myra-api/"
   GoClient = "https://github.com/Myra-Security-GmbH/myrasec-go"

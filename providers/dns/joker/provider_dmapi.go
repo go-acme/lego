@@ -85,7 +85,7 @@ func (d *dmapiProvider) Present(ctx context.Context, domain, token, keyAuth stri
 		return fmt.Errorf("joker: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return fmt.Errorf("joker: %w", err)
 	}
@@ -119,7 +119,7 @@ func (d *dmapiProvider) CleanUp(ctx context.Context, domain, token, keyAuth stri
 		return fmt.Errorf("joker: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return fmt.Errorf("joker: %w", err)
 	}

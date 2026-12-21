@@ -100,7 +100,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("netcupv1: %w", err)
 	}
 
-	subDomain, err := extractSubDomain(info.Domain(), zone)
+	subDomain, err := dns01.ExtractSubDomainShorthand(info.Domain(), zone.FQDN, "@")
 	if err != nil {
 		return fmt.Errorf("netcupv1: %w", err)
 	}
@@ -122,7 +122,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("netcupv1: %w", err)
 	}
 
-	subDomain, err := extractSubDomain(info.Domain(), zone)
+	subDomain, err := dns01.ExtractSubDomainShorthand(info.Domain(), zone.FQDN, "@")
 	if err != nil {
 		return fmt.Errorf("netcupv1: %w", err)
 	}
@@ -168,12 +168,4 @@ func (d *DNSProvider) findZone(ctx context.Context, domain string) (*internal.Do
 	}
 
 	return nil, fmt.Errorf("no domains found for %q", domain)
-}
-
-func extractSubDomain(authZone string, zone *internal.Domain) (string, error) {
-	if dns01.UnFqdn(authZone) == zone.FQDN {
-		return "@", nil
-	}
-
-	return dns01.ExtractSubDomain(authZone, zone.FQDN)
 }

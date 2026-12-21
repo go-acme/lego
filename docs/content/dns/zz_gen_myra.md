@@ -61,7 +61,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://docs.myracloud.com/en/api/general/using-the-myra-api/)
+- [API documentation](https://docs.myracloud.com/en/api/using-the-myra-api/)
 - [Go client](https://github.com/Myra-Security-GmbH/myrasec-go)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->

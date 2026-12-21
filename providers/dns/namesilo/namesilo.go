@@ -112,7 +112,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 	zoneName := dns01.UnFqdn(zone)
 
-	subdomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zoneName)
+	subdomain, err := dns01.ExtractSubDomainInfo(info, zoneName, "")
 	if err != nil {
 		return fmt.Errorf("namesilo: %w", err)
 	}
@@ -147,7 +147,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("namesilo: %w", err)
 	}
 
-	subdomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zoneName)
+	subdomain, err := dns01.ExtractSubDomainInfo(info, zoneName, "")
 	if err != nil {
 		return fmt.Errorf("namesilo: %w", err)
 	}

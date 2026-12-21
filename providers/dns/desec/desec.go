@@ -114,7 +114,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("desec: get responsible domain: %w", err)
 	}
 
-	recordName, err := dns01.ExtractSubDomain(info.EffectiveFQDN, responsibleDomain.Name)
+	recordName, err := dns01.ExtractSubDomainInfo(info, responsibleDomain.Name, "@")
 	if err != nil {
 		return fmt.Errorf("desec: %w", err)
 	}
@@ -164,7 +164,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("desec: get responsible domain: %w", err)
 	}
 
-	recordName, err := dns01.ExtractSubDomain(info.EffectiveFQDN, responsibleDomain.Name)
+	recordName, err := dns01.ExtractSubDomainInfo(info, responsibleDomain.Name, "@")
 	if err != nil {
 		return fmt.Errorf("desec: %w", err)
 	}

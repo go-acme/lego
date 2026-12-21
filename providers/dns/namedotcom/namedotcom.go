@@ -10,10 +10,13 @@ import (
 
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
+	"github.com/go-acme/lego/v5/internal/ptr"
 	"github.com/go-acme/lego/v5/log"
 	"github.com/go-acme/lego/v5/platform/env"
 	"github.com/go-acme/lego/v5/providers/dns/internal/clientdebug"
-	"github.com/namedotcom/go/v4/namecom"
+	namecom "github.com/namedotcom/core-api-go"
+	ncclient "github.com/namedotcom/core-api-go/client"
+	ncoption "github.com/namedotcom/core-api-go/option"
 )
 
 // Environment variables names.
@@ -60,7 +63,7 @@ func NewDefaultConfig() *Config {
 
 // DNSProvider implements the challenge.Provider interface.
 type DNSProvider struct {
-	client *namecom.NameCom
+	client *ncclient.Namecom
 	config *Config
 }
 
@@ -101,19 +104,21 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		config.TTL = minTTL
 	}
 
-	client := namecom.New(config.Username, config.APIToken)
-
-	if config.HTTPClient != nil {
-		client.Client = config.HTTPClient
+	httpClient := config.HTTPClient
+	if httpClient == nil {
+		httpClient = &http.Client{Timeout: 10 * time.Second}
 	}
 
-	client.Client = clientdebug.Wrap(client.Client)
+	opts := []ncoption.RequestOption{
+		ncoption.WithBasicAuth(config.Username, config.APIToken),
+		ncoption.WithHTTPClient(clientdebug.Wrap(httpClient)),
+	}
 
 	if config.Server != "" {
-		client.Server = config.Server
+		opts = append(opts, ncoption.WithBaseURL(config.Server))
 	}
 
-	return &DNSProvider{client: client, config: config}, nil
+	return &DNSProvider{client: ncclient.NewNamecom(opts...), config: config}, nil
 }
 
 // Present creates a TXT record to fulfill the dns-01 challenge.
@@ -124,7 +129,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		domain = dns01.UnFqdn(info.EffectiveFQDN)
 	}
 
-	domainDetails, err := d.client.GetDomain(&namecom.GetDomainRequest{DomainName: domain})
+	domainDetails, err := d.client.Domains.GetDomain(ctx, &namecom.GetDomainRequest{DomainName: domain})
 	if err != nil {
 		return fmt.Errorf("namedotcom: API call failed: %w", err)
 	}
@@ -134,15 +139,15 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("namedotcom: %w", err)
 	}
 
-	request := &namecom.Record{
+	request := &namecom.DNSCreateRecordBody{
 		DomainName: domain,
 		Host:       subDomain,
-		Type:       "TXT",
-		TTL:        uint32(d.config.TTL),
+		Type:       namecom.DNSCreateRecordBodyTypeTxt,
+		TTL:        new(int64(d.config.TTL)),
 		Answer:     info.Value,
 	}
 
-	_, err = d.client.CreateRecord(request)
+	_, err = d.client.DNS.CreateRecord(ctx, request)
 	if err != nil {
 		return fmt.Errorf("namedotcom: API call failed: %w", err)
 	}
@@ -158,19 +163,19 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		domain = dns01.UnFqdn(info.EffectiveFQDN)
 	}
 
-	records, err := d.getRecords(domain)
+	records, err := d.getRecords(ctx, domain)
 	if err != nil {
 		return fmt.Errorf("namedotcom: %w", err)
 	}
 
 	for _, rec := range records {
-		if rec.Fqdn == info.EffectiveFQDN && rec.Type == "TXT" && rec.Answer == info.Value {
+		if ptr.Deref(rec.GetType()) == "TXT" && ptr.Deref(rec.GetAnswer()) == info.Value {
 			request := &namecom.DeleteRecordRequest{
 				DomainName: domain,
-				ID:         rec.ID,
+				ID:         ptr.Deref(rec.GetID()),
 			}
 
-			_, err := d.client.DeleteRecord(request)
+			err := d.client.DNS.DeleteRecord(ctx, request)
 			if err != nil {
 				return fmt.Errorf("namedotcom: %w", err)
 			}
@@ -186,16 +191,16 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
-func (d *DNSProvider) getRecords(domain string) ([]*namecom.Record, error) {
+func (d *DNSProvider) getRecords(ctx context.Context, domain string) ([]*namecom.Record, error) {
 	request := &namecom.ListRecordsRequest{
 		DomainName: domain,
-		Page:       1,
+		Page:       new(1),
 	}
 
 	var records []*namecom.Record
 
-	for request.Page > 0 {
-		response, err := d.client.ListRecords(request)
+	for request.Page != nil && *request.Page > 0 {
+		response, err := d.client.DNS.ListRecords(ctx, request)
 		if err != nil {
 			return nil, err
 		}

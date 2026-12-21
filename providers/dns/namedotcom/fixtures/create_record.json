@@ -1,0 +1,9 @@
+{
+  "id": 12345,
+  "domainName": "example.com",
+  "host": "_acme-challenge",
+  "fqdn": "_acme-challenge.example.com.",
+  "type": "TXT",
+  "answer": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+  "ttl": 300
+}

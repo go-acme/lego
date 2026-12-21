@@ -182,6 +182,11 @@ const (
 	FlgAccountOnly = "account-only"
 )
 
+// Flag names related to the archives purge command.
+const (
+	FlgArchivesMaxAge = "max-age"
+)
+
 func toEnvName(flg string) string {
 	fields := strings.FieldsFunc(flg, func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsNumber(r)

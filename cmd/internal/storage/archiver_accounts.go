@@ -16,7 +16,7 @@ import (
 )
 
 func (m *Archiver) Accounts(cfg *configuration.Configuration) error {
-	err := m.cleanArchivedAccounts()
+	err := m.cleanArchivedAccounts(m.maxTimeBeforeCleaning)
 	if err != nil {
 		return fmt.Errorf("clean archived accounts: %w", err)
 	}
@@ -154,13 +154,13 @@ func (m *Archiver) archiveAccount(scope, dir string, parts ...string) error {
 	return os.RemoveAll(dir)
 }
 
-func (m *Archiver) cleanArchivedAccounts() error {
+func (m *Archiver) cleanArchivedAccounts(maxTimeBeforeCleaning time.Duration) error {
 	_, err := os.Stat(m.accountsArchivePath)
 	if os.IsNotExist(err) {
 		return nil
 	}
 
-	return m.cleanArchives(filepath.Join(m.accountsArchivePath, "**", "*.zip"))
+	return cleanArchives(filepath.Join(m.accountsArchivePath, "**", "*.zip"), maxTimeBeforeCleaning)
 }
 
 func accountMapping(cfg *configuration.Configuration) (map[string]map[string]struct{}, error) {

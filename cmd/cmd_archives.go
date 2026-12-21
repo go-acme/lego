@@ -15,6 +15,7 @@ func createArchives() *cli.Command {
 		Commands: []*cli.Command{
 			createArchivesList(),
 			createArchivesRestore(),
+			createArchivesPurge(),
 		},
 	}
 }

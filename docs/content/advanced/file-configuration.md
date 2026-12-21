@@ -115,5 +115,8 @@ The configuration file drives lifecycle management:
 - When a certificate entry is removed, its files are archived.
 - When an account entry is removed, its files are archived.
 - When a server entry is removed, the server and its related accounts are archived.
+- Each time the configuration is processed, archives older than 30 days are automatically purged.
+
+Archives can also be removed manually with the `lego archives purge` command.
 
 More information about commands related to archives can be found in the [archives section]({{% ref "advanced/archives" %}}).

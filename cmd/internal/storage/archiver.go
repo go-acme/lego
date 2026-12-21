@@ -14,7 +14,8 @@ import (
 	"github.com/mattn/go-zglob"
 )
 
-const maxTimeBeforeCleaning = 30 * 24 * time.Hour
+// DefaultMaxTimeBeforeCleaning is the default max age of an archive before its removal.
+const DefaultMaxTimeBeforeCleaning = 30 * 24 * time.Hour
 
 const (
 	baseArchivesFolderName = "archives"
@@ -38,7 +39,7 @@ func NewArchiver(basePath string) *Archiver {
 	return &Archiver{
 		basePath: basePath,
 
-		maxTimeBeforeCleaning: maxTimeBeforeCleaning,
+		maxTimeBeforeCleaning: DefaultMaxTimeBeforeCleaning,
 
 		accountsBasePath:     filepath.Join(basePath, baseAccountsRootFolderName),
 		certificatesBasePath: filepath.Join(basePath, baseCertificatesFolderName),
@@ -46,6 +47,20 @@ func NewArchiver(basePath string) *Archiver {
 		accountsArchivePath:     filepath.Join(basePath, baseArchivesFolderName, baseAccountsRootFolderName),
 		certificatesArchivePath: filepath.Join(basePath, baseArchivesFolderName, baseCertificatesFolderName),
 	}
+}
+
+func (m *Archiver) Purge(maxAge time.Duration) error {
+	err := m.cleanArchivedAccounts(maxAge)
+	if err != nil {
+		return fmt.Errorf("clean archived accounts: %w", err)
+	}
+
+	err = m.cleanArchivedCertificates(maxAge)
+	if err != nil {
+		return fmt.Errorf("clean archived certificates: %w", err)
+	}
+
+	return nil
 }
 
 func (m *Archiver) Restore(archivePath string) error {
@@ -110,7 +125,7 @@ func (m *Archiver) restore(archivePath string) error {
 	return nil
 }
 
-func (m *Archiver) cleanArchives(pattern string) error {
+func cleanArchives(pattern string, maxTimeBeforeCleaning time.Duration) error {
 	matches, err := zglob.Glob(pattern)
 	if err != nil {
 		return err
@@ -127,7 +142,7 @@ func (m *Archiver) cleanArchives(pattern string) error {
 			continue
 		}
 
-		if date.Add(m.maxTimeBeforeCleaning).After(time.Now()) {
+		if date.Add(maxTimeBeforeCleaning).After(time.Now()) {
 			log.Debug("The archive is not old enough to be cleaned.", slog.String("filename", filename))
 			continue
 		}

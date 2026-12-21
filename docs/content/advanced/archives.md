@@ -42,3 +42,21 @@ lego archives restore --help
 ```
 
 Or read the [documentation]({{% ref "references/ref-flags/#lego-archives-restore" %}}).
+
+## Purge
+
+You can remove the old archives (accounts and certificates) with the following command:
+
+```bash
+lego archives purge
+```
+
+By default, archives older than 30 days are removed, use `--max-age` to change this duration.
+
+To know the available options, run:
+
+```bash
+lego archives purge --help
+```
+
+Or read the [documentation]({{% ref "references/ref-flags/#lego-archives-purge" %}}).

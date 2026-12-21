@@ -15,7 +15,7 @@ import (
 )
 
 func (m *Archiver) Certificates(certificates map[string]*configuration.Certificate) error {
-	err := m.cleanArchivedCertificates()
+	err := m.cleanArchivedCertificates(m.maxTimeBeforeCleaning)
 	if err != nil {
 		return fmt.Errorf("clean archived certificates: %w", err)
 	}
@@ -119,13 +119,13 @@ func (m *Archiver) archiveOneCertificate(filename, date string, resource *Certif
 	return nil
 }
 
-func (m *Archiver) cleanArchivedCertificates() error {
+func (m *Archiver) cleanArchivedCertificates(maxTimeBeforeCleaning time.Duration) error {
 	_, err := os.Stat(m.certificatesArchivePath)
 	if os.IsNotExist(err) {
 		return nil
 	}
 
-	return m.cleanArchives(filepath.Join(m.certificatesArchivePath, "*.zip"))
+	return cleanArchives(filepath.Join(m.certificatesArchivePath, "*.zip"), maxTimeBeforeCleaning)
 }
 
 func getCertificateFiles(filename, resourceID string) ([]string, error) {

@@ -64,6 +64,7 @@ func generate(ctx context.Context) error {
 		{"lego", "certificates", "revoke", "-h"},
 		{"lego", "certificates", "list", "-h"},
 		{"lego", "archives", "restore", "-h"},
+		{"lego", "archives", "purge", "-h"},
 		{"lego", "archives", "list", "-h"},
 		{"lego", "validate", "-h"},
 		{"lego", "dnshelp", "-h"},

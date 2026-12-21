@@ -628,6 +628,47 @@ lego archives restore [options]
 """
 
 [[command]]
+title   = "lego archives purge -h"
+content = """
+## `lego archives purge`
+
+> Remove old archives.
+
+### Usage
+
+```
+lego archives purge [options]
+```
+
+### Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--help`, `-h` |  | show help  |
+| `--max-age duration` | `LEGO_MAX_AGE` | Maximum age of the archives before they are purged. <br> (Default: 720h0m0s) |
+
+#### Flags related to the configuration file:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--config string` | `LEGO_CONFIG` | Path to the configuration file.  |
+
+#### Flags related to the storage:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--path string` | `LEGO_PATH` | Directory to use for storing the data.  |
+
+
+### Global Options
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--log.level string` | `LEGO_LOG_LEVEL` | Set the logging level. Supported values: 'debug', 'info', 'warn', 'error'. <br> (Default: "info") |
+| `--log.format string` | `LEGO_LOG_FORMAT` | Set the logging format. Supported values: 'colored', 'text', 'json'. <br> (Default: "colored") |
+"""
+
+[[command]]
 title   = "lego archives list -h"
 content = """
 ## `lego archives list`

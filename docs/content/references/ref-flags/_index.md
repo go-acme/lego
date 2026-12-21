@@ -22,6 +22,7 @@ This page lists all the available commands and flags.
 - [lego accounts recover]({{% ref "references/ref-flags/#lego-accounts-recover" %}})
 - [lego accounts keyrollover]({{% ref "references/ref-flags/#lego-accounts-keyrollover" %}})
 - [lego accounts list]({{% ref "references/ref-flags/#lego-accounts-list" %}})
+- [lego archives purge]({{% ref "references/ref-flags/#lego-archives-purge" %}})
 - [lego archives restore]({{% ref "references/ref-flags/#lego-archives-restore" %}})
 - [lego archives list]({{% ref "references/ref-flags/#lego-archives-list" %}})
 - [lego validate]({{% ref "references/ref-flags/#lego-validate" %}})

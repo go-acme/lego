@@ -8,7 +8,7 @@ import (
 )
 
 func compressDirectory(name, dir, comment string) error {
-	file, err := os.Create(name)
+	file, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_TRUNC, filePerm)
 	if err != nil {
 		return err
 	}
@@ -35,7 +35,7 @@ func compressDirectory(name, dir, comment string) error {
 }
 
 func compressFiles(dest string, files []string, comment string) error {
-	file, err := os.Create(dest)
+	file, err := os.OpenFile(dest, os.O_RDWR|os.O_CREATE|os.O_TRUNC, filePerm)
 	if err != nil {
 		return err
 	}

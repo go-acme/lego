@@ -91,7 +91,7 @@ require (
 	github.com/vultr/govultr/v3 v3.34.0
 	github.com/yandex-cloud/go-genproto v0.154.0
 	github.com/yandex-cloud/go-sdk/services/dns v0.0.112
-	github.com/yandex-cloud/go-sdk/v2 v2.191.0
+	github.com/yandex-cloud/go-sdk/v2 v2.201.0
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
 	gitlab.com/greyxor/slogor v1.7.1
 	go.yaml.in/yaml/v3 v3.0.6

@@ -62,8 +62,8 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://www.name.com/api-docs/DNS)
-- [Go client](https://github.com/namedotcom/go)
+- [API documentation](https://docs.name.com/)
+- [Go client](https://github.com/namedotcom/core-api-go)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/namedotcom/namedotcom.toml -->

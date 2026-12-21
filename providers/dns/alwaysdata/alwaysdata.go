@@ -105,7 +105,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("alwaysdata: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Name, "")
 	if err != nil {
 		return fmt.Errorf("alwaysdata: %w", err)
 	}
@@ -136,7 +136,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("alwaysdata: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone.Name)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone.Name, "")
 	if err != nil {
 		return fmt.Errorf("alwaysdata: %w", err)
 	}

@@ -29,12 +29,12 @@ func ExtractSubDomainInfo(info ChallengeInfo, zone, shorthand string) (string, e
 		return ExtractSubDomain(info.EffectiveFQDN, zone)
 	}
 
-	return extractSubDomainShorthand(info.EffectiveFQDN, zone, shorthand)
+	return ExtractSubDomainShorthand(info.EffectiveFQDN, zone, shorthand)
 }
 
-// extractSubDomainShorthand extracts the subdomain part from a domain and a zone.
+// ExtractSubDomainShorthand extracts the subdomain part from a domain and a zone.
 // If the domain and the zone are identical the shorthand is returned.
-func extractSubDomainShorthand(domain, zone, shorthand string) (string, error) {
+func ExtractSubDomainShorthand(domain, zone, shorthand string) (string, error) {
 	canonDomain := dns.Fqdn(domain)
 	canonZone := dns.Fqdn(zone)
 

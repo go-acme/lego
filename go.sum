@@ -921,8 +921,8 @@ github.com/ucloud/ucloud-sdk-go v0.22.158/go.mod h1:dyLmFHmUfgb4RZKYQP9IArlvQ2px
 github.com/ultradns/ultradns-go-sdk v1.8.6-20261009044533-535b847 h1:GF7E5Gne3ZsmE0erTV3elMrB6ZZZjzQUQl1T1QkmV+A=
 github.com/ultradns/ultradns-go-sdk v1.8.6-20261009044533-535b847/go.mod h1:QN0/PdenvYWB0GRMz6JJbPeZz2Lph2iys1p8AFVHm2c=
 github.com/urfave/cli/v2 v2.3.0/go.mod h1:LJmUH05zAU44vOAcrfzZQKsZbVcdbOG8rtL3/XcUArI=
-github.com/urfave/cli/v3 v3.14.0 h1:a8414NQlHJs0c/iBsulKLzlES0n/lEAskbL2LKpU4/s=
-github.com/urfave/cli/v3 v3.14.0/go.mod h1:vXn6HxPNccJSzQr2QvwVncOKrgYGIHU0HY5h8B2nQj4=
+github.com/urfave/cli/v3 v3.16.1 h1:eGvYnvNLrxgVWURQ+0aPvNW1SmOETOjwaHYISJc+f3Y=
+github.com/urfave/cli/v3 v3.16.1/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
 github.com/vinyldns/go-vinyldns v0.9.18 h1:U3Nl1NEeqhbaQ4W1+V6Qm6iSmAEfEHaOgN/zSV4DtNY=
 github.com/vinyldns/go-vinyldns v0.9.18/go.mod h1:pwWhE9K/leGDOIduVhRGvQ3ecVMHWRfEnKYUTEU3gB4=
 github.com/vmihailenco/msgpack/v5 v5.4.1 h1:cQriyiUvjTwOHg8QZaPihLWeRAAVoCpE00IUPn0Bjt8=

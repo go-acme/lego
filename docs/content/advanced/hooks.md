@@ -47,10 +47,10 @@ hooks:
         - 'argument 2'
 ```
 
-{{% notice style="info" title="Deprecation Notice" %}}
+{{% callout style="info" title="Deprecation Notice" %}}
 Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
 the string is split on spaces, so arguments containing spaces are not supported.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -83,10 +83,10 @@ hooks:
         - 'argument 2'
 ```
 
-{{% notice style="info" title="Deprecation Notice" %}}
+{{% callout style="info" title="Deprecation Notice" %}}
 Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
 the string is split on spaces, so arguments containing spaces are not supported.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -119,10 +119,10 @@ hooks:
         - 'argument 2'
 ```
 
-{{% notice style="info" title="Deprecation Notice" %}}
+{{% callout style="info" title="Deprecation Notice" %}}
 Defining `command` as a string (`command: './my-hook.sh arg1 arg2'`) is deprecated:
 the string is split on spaces, so arguments containing spaces are not supported.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% /tab %}}
 {{< /tabs >}}

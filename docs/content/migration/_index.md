@@ -11,4 +11,4 @@ This section contains migration guides for migrating from v4 to v5.
 
 <!--more-->
 
-{{% children type="card" description="true" %}}
+{{% pages description="true" display="cards" %}}

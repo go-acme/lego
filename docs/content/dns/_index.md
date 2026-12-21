@@ -56,9 +56,9 @@ you@example.com
 {{% /tab %}}
 {{< /tabs >}}
 
-{{% notice note %}}
+{{% callout note %}}
 The file must contain only the value.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Dotenv File
 

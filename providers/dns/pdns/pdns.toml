@@ -31,9 +31,9 @@ Several PowerDNS main nodes can be configured with suffixed environment variable
 
 Only `PDNS_API_URL_<NAME>` is required.
 
-{{% notice note %}}
+{{% callout note %}}
 The non-suffixed environment variable `PDNS_API_URL` is ignored when suffixed environment variables are used.
-{{% /notice %}}
+{{% /callout %}}
 
 Each other option, without a suffixed override, uses the value of the non-suffixed variable (ex: `PDNS_API_KEY`).
 

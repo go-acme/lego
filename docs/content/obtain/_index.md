@@ -164,4 +164,4 @@ lego will infer the domains to be validated based on the contents of the CSR, so
 
 ## Challenge Types
 
-{{% children type="card" description="true" %}}
+{{% pages description="true" display="cards" %}}

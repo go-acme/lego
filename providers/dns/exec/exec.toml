@@ -70,11 +70,11 @@ It will then call the program `./update-dns.sh` like this:
 
 ## Commands
 
-{{% notice note %}}
+{{% callout note %}}
 The `--` is because the token MAY start with a `-`, and the called program may try and interpret a `-` as indicating a flag.
 In the case of urfave, which is commonly used,
 you can use the `--` delimiter to specify the start of positional arguments, and handle such a string safely.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Present
 

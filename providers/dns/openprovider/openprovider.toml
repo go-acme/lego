@@ -5,11 +5,11 @@ Code = "openprovider"
 Since = "v5.3.0"
 
 Additional = '''
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 
 The provider is only available for resellers because the Openprovider API is only available for resellers.
 
-{{% /notice %}}
+{{% /callout %}}
 '''
 
 Example = '''

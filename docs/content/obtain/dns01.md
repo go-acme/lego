@@ -66,7 +66,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}})
 
 ## Tips
 
-{{% notice title="For a zone that has multiple SOAs" icon="info-circle" %}}
+{{% callout title="For a zone that has multiple SOAs" icon="info-circle" %}}
 
 This can often be found where your DNS provider has a zone entry for an internal network (i.e., a corporate network, or home LAN) as well as the public internet.
 In this case, point lego at an external authoritative server for the zone using the additional parameter `--dns.resolvers`.
@@ -115,5 +115,5 @@ lego
 
 [More information about resolvers.]({{% ref "advanced/tips#dns-resolvers-and-challenge-verification" %}})
 
-{{% /notice %}}
+{{% /callout %}}
 

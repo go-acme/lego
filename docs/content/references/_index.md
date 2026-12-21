@@ -11,4 +11,4 @@ This section contains references to command, flags, and the configuration file.
 
 <!--more-->
 
-{{% children type="card" description="true" %}}
+{{% pages description="true" display="cards" %}}

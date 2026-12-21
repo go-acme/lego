@@ -9,10 +9,10 @@ This guide explains how to get and renew a certificate with the HTTP-01 challeng
 
 <!--more-->
 
-{{% notice note %}}
+{{% callout note %}}
 The examples require that the `lego` binary has permission to bind to ports 80.  
 If your environment does not allow you to bind to these ports, please read [Running without root privileges]({{% ref "advanced/tips#running-without-root-privileges" %}}) and [Port Usage]({{% ref "advanced/tips/#port-usage" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Using the built-in web server
 
@@ -112,9 +112,9 @@ The expected response to `/.well-known/acme-challenge/<token>` is `<token>.<acco
 The token changes for each challenge, but the thumbprint is fixed for a given account key,
 so the web server can be configured once, with nothing to update between the issuances.
 
-{{% notice warning %}}
+{{% callout warning %}}
 If the account key changes (a new account, a key rollover), the thumbprint changes and the web server configuration must be updated.
-{{% /notice %}}
+{{% /callout %}}
 
 ### 1. Get the account thumbprint
 

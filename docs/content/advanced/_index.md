@@ -7,4 +7,4 @@ params:
   menuPre: '<i class="fa-solid fa-gears"></i> '
 ---
 
-{{% children type="card" description="true" %}}
+{{% pages description="true" display="cards" %}}

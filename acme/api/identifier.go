@@ -18,10 +18,10 @@ func createIdentifiers(domains []string) []acme.Identifier {
 			continue
 		}
 
-		ident := acme.Identifier{Value: domain, Type: "dns"}
+		ident := acme.Identifier{Value: domain, Type: acme.IdentifierTypeDNS}
 
 		if net.ParseIP(domain) != nil {
-			ident.Type = "ip"
+			ident.Type = acme.IdentifierTypeIP
 		}
 
 		identifiers = append(identifiers, ident)

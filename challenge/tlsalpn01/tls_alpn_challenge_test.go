@@ -81,7 +81,7 @@ func TestChallenge(t *testing.T) {
 
 	authz := acme.Authorization{
 		Identifier: acme.Identifier{
-			Type:  "dns",
+			Type:  acme.IdentifierTypeDNS,
 			Value: domain,
 		},
 		Challenges: []acme.Challenge{
@@ -188,7 +188,7 @@ func TestChallengeIPaddress(t *testing.T) {
 
 	authz := acme.Authorization{
 		Identifier: acme.Identifier{
-			Type:  "ip",
+			Type:  acme.IdentifierTypeIP,
 			Value: domain,
 		},
 		Challenges: []acme.Challenge{

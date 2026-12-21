@@ -72,7 +72,7 @@ func createStubAuthorization(domain, status string, wildcard bool, chlgs ...acme
 		Status:   status,
 		Expires:  time.Now(),
 		Identifier: acme.Identifier{
-			Type:  "dns",
+			Type:  acme.IdentifierTypeDNS,
 			Value: domain,
 		},
 		Challenges: chlgs,

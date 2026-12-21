@@ -105,7 +105,7 @@ func TestClient_GetDNSZone(t *testing.T) {
 
 func TestClient_CreateDNSZone(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /dns-zones",
+		Route("POST /projects/my-project-id/dns-zones",
 			servermock.ResponseFromFixture("dns_create_dns_zone.json"),
 			servermock.CheckRequestJSONBodyFromFixture("dns_create_dns_zone-request.json"),
 		).
@@ -116,7 +116,7 @@ func TestClient_CreateDNSZone(t *testing.T) {
 		ParentZoneID: "my-parent-zone-id",
 	}
 
-	zone, err := client.CreateDNSZone(t.Context(), request)
+	zone, err := client.CreateDNSZone(t.Context(), "my-project-id", request)
 	require.NoError(t, err)
 
 	expected := &DNSZone{

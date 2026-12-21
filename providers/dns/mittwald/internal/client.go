@@ -97,9 +97,9 @@ func (c *Client) ListDNSZones(ctx context.Context, projectID string) ([]DNSZone,
 }
 
 // CreateDNSZone Create a DNSZone.
-// https://api.mittwald.de/v2/docs/#/Domain/dns-create-dns-zone
-func (c *Client) CreateDNSZone(ctx context.Context, zone CreateDNSZoneRequest) (*DNSZone, error) {
-	endpoint := c.baseURL.JoinPath("dns-zones")
+// https://api.mittwald.de/v2/docs/#/Domain/dns-create-project-dns-zone
+func (c *Client) CreateDNSZone(ctx context.Context, projectID string, zone CreateDNSZoneRequest) (*DNSZone, error) {
+	endpoint := c.baseURL.JoinPath("projects", projectID, "dns-zones")
 
 	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, zone)
 	if err != nil {

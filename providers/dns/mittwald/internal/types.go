@@ -25,7 +25,7 @@ type RecordSet struct {
 	TXT *TXTRecord `json:"txt"`
 }
 
-// https://api.mittwald.de/v2/docs/#/Domain/dns-create-dns-zone
+// https://api.mittwald.de/v2/docs/#/Domain/dns-create-project-dns-zone
 
 type CreateDNSZoneRequest struct {
 	Name         string `json:"name,omitempty"`

@@ -93,7 +93,9 @@ func TestOrderService_NewWithOptions(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			t.Parallel()
 
-			order, err := core.Orders.New(t.Context(), []string{"example.com"}, test.opts)
+			identifiers := []acme.Identifier{{Type: acme.IdentifierTypeDNS, Value: "example.com"}}
+
+			order, err := core.Orders.NewWithIdentifiers(t.Context(), identifiers, test.opts)
 			require.NoError(t, err)
 
 			assert.Equal(t, test.expected, order)

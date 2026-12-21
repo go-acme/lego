@@ -204,7 +204,7 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		ReplacesCertID: request.ReplacesCertID,
 	}
 
-	order, err := c.core.Orders.New(ctx, domains, orderOpts)
+	order, err := c.core.Orders.NewWithIdentifiers(ctx, createIdentifiers(domains), orderOpts)
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +282,7 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 		ReplacesCertID: request.ReplacesCertID,
 	}
 
-	order, err := c.core.Orders.New(ctx, domains, orderOpts)
+	order, err := c.core.Orders.NewWithIdentifiers(ctx, createIdentifiers(domains), orderOpts)
 	if err != nil {
 		return nil, err
 	}

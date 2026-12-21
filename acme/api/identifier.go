@@ -8,6 +8,7 @@ import (
 	"github.com/go-acme/lego/v5/acme"
 )
 
+// TODO(ldez): must be removed in v6.
 func createIdentifiers(domains []string) []acme.Identifier {
 	uniqIdentifiers := make(map[string]struct{})
 
@@ -30,6 +31,25 @@ func createIdentifiers(domains []string) []acme.Identifier {
 	}
 
 	return identifiers
+}
+
+// uniqueIdentifiers removes duplicated identifiers, preserving the order.
+func uniqueIdentifiers(identifiers []acme.Identifier) []acme.Identifier {
+	uniq := make(map[acme.Identifier]struct{})
+
+	var result []acme.Identifier
+
+	for _, ident := range identifiers {
+		if _, ok := uniq[ident]; ok {
+			continue
+		}
+
+		result = append(result, ident)
+
+		uniq[ident] = struct{}{}
+	}
+
+	return result
 }
 
 // compareIdentifiers compares 2 slices of [acme.Identifier].

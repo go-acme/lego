@@ -30,9 +30,24 @@ type OrderOptions struct {
 
 type OrderService service
 
-// New Creates a new order.
+// New Creates a new order for domains and IPs.
+// TODO(ldez): maybe deprecate it in the future (unused).
 func (o *OrderService) New(ctx context.Context, domains []string, opts *OrderOptions) (acme.ExtendedOrder, error) {
-	orderReq := acme.Order{Identifiers: createIdentifiers(domains)}
+	return o.newOrder(ctx, createIdentifiers(domains), opts)
+}
+
+// NewWithIdentifiers Creates a new order from a list of identifiers.
+// - https://www.rfc-editor.org/info/rfc8555/#section-7.4
+func (o *OrderService) NewWithIdentifiers(ctx context.Context, identifiers []acme.Identifier, opts *OrderOptions) (acme.ExtendedOrder, error) {
+	if len(identifiers) == 0 {
+		return acme.ExtendedOrder{}, errors.New("order[new]: no identifiers")
+	}
+
+	return o.newOrder(ctx, uniqueIdentifiers(identifiers), opts)
+}
+
+func (o *OrderService) newOrder(ctx context.Context, identifiers []acme.Identifier, opts *OrderOptions) (acme.ExtendedOrder, error) {
+	orderReq := acme.Order{Identifiers: identifiers}
 
 	if opts != nil {
 		if !opts.NotAfter.IsZero() {

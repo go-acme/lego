@@ -102,7 +102,7 @@ func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 func (d *DNSProvider) Present(ctx context.Context, domain, _, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, host, err := d.splitDomain(ctx, info.EffectiveFQDN)
+	zone, host, err := d.splitDomain(ctx, info)
 	if err != nil {
 		return fmt.Errorf("domeneshop: %w", err)
 	}
@@ -124,7 +124,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, _, keyAuth string) er
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, host, err := d.splitDomain(ctx, info.EffectiveFQDN)
+	zone, host, err := d.splitDomain(ctx, info)
 	if err != nil {
 		return fmt.Errorf("domeneshop: %w", err)
 	}
@@ -142,13 +142,13 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) er
 }
 
 // splitDomain splits the hostname from the authoritative zone, and returns both parts (non-fqdn).
-func (d *DNSProvider) splitDomain(ctx context.Context, fqdn string) (string, string, error) {
-	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, fqdn)
+func (d *DNSProvider) splitDomain(ctx context.Context, info dns01.ChallengeInfo) (string, string, error) {
+	zone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return "", "", fmt.Errorf("could not find zone: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return "", "", err
 	}

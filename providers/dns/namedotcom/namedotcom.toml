@@ -21,6 +21,6 @@ lego run --dns namedotcom -d '*.example.com' -d example.com
     NAMECOM_HTTP_TIMEOUT = "API request timeout in seconds (Default: 10)"
 
 [Links]
-  API = "https://www.name.com/api-docs/DNS"
-  GoClient = "https://github.com/namedotcom/go"
+  API = "https://docs.name.com/"
+  GoClient = "https://github.com/namedotcom/core-api-go"
 

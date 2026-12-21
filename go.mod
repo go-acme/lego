@@ -56,7 +56,7 @@ require (
 	github.com/mattn/go-zglob v0.0.9
 	github.com/miekg/dns v1.1.74
 	github.com/mimuret/golang-iij-dpf v0.9.1
-	github.com/namedotcom/go/v4 v4.0.2
+	github.com/namedotcom/core-api-go v1.37.0
 	github.com/nrdcg/auroradns v1.2.0
 	github.com/nrdcg/bunny-go v0.2.0
 	github.com/nrdcg/desec v0.11.3

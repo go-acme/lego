@@ -9,12 +9,12 @@ This guide explains how to get and renew a certificate with the DNS-PERSIST-01 c
 
 <!--more-->
 
-{{% notice note %}}
+{{% callout note %}}
 - The [RFC](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/) is still a draft.
 - This is currently not available in most CA production.
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice important %}}
+{{% callout important %}}
 This challenge could be less secure than [DNS-01]({{% ref "obtain/dns01" %}}) due to its requirements.
 
 This is especially true if your DNS provider does not offer any way to limit the access controls to the specific persistent record required by the DNS-PERSIST-01 challenge.
@@ -24,7 +24,7 @@ This is especially true if your DNS provider does not offer any way to limit the
 
 The security of this challenge relies primarily on protecting your account's private key.
 
-{{% /notice %}}
+{{% /callout %}}
 
 {{< tabs groupid="usage-examples" >}}
 {{% tab title="Classic Way" %}}

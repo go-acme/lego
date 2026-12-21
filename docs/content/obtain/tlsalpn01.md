@@ -9,10 +9,10 @@ This guide explains how to get and renew a certificate with the TLS-ALPN-01 chal
 
 <!--more-->
 
-{{% notice note %}}
+{{% callout note %}}
 The examples require that the `lego` binary has permission to bind to ports 443.  
 If your environment does not allow you to bind to these ports, please read [Running without root privileges]({{% ref "advanced/tips#running-without-root-privileges" %}}) and [Port Usage]({{% ref "advanced/tips/#port-usage" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 {{< tabs groupid="usage-examples" >}}
 {{% tab title="Classic Way" %}}

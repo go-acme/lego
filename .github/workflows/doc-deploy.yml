@@ -16,7 +16,7 @@ jobs:
       contents: write
     env:
       GO_VERSION: stable
-      HUGO_VERSION: 0.157.0
+      HUGO_VERSION: 0.172.4
       CGO_ENABLED: 0
 
     steps:

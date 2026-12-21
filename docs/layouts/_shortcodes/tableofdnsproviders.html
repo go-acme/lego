@@ -9,7 +9,7 @@
     </tr>
   </thead>
   <tbody>
-    {{- range .Site.AllPages.ByWeight -}}
+    {{- range .Site.Pages.ByWeight -}}
       {{- if .Params.dnsprovider -}}
       {{- $params := .Params.dnsprovider -}}
         <tr>

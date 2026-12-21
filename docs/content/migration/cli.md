@@ -11,7 +11,7 @@ This guide describes the changes between the v4 and v5 versions of the command l
 
 <!--more-->
 
-{{% notice style="caution" %}}
+{{% callout style="caution" %}}
 
 Please run the new v5 command `lego migrate` before running any other commands.
 
@@ -23,7 +23,7 @@ This command will not work if you were using the deprecated `--filename` flag.
 
 If you need help, please open a [discussion](https://github.com/go-acme/lego/discussions/new?category=q-a).
 
-{{% /notice %}}
+{{% /callout %}}
  
 ## Commands
 
@@ -75,7 +75,7 @@ Some flags have been changed, renamed or removed:
 
 The directory structure has been changed.
 
-{{% notice style="caution" %}}
+{{% callout style="caution" %}}
 
 The directory structure has changed but also the content of the JSON files, so don't migrate the files manually.
 
@@ -83,7 +83,7 @@ To migrate the directory structure and the files, run the command `lego migrate`
 
 If you need to do it manually, please open a [discussion](https://github.com/go-acme/lego/discussions/new?category=q-a) and we will help you.
 
-{{% /notice %}}
+{{% /callout %}}
 
 {{< tabs groupid="migration-examples" >}}
 {{% tab title="v4" %}}

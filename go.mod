@@ -38,7 +38,7 @@ require (
 	github.com/go-acme/tencentclouddnspod v1.3.230
 	github.com/go-acme/tencentedgdeone v1.3.234
 	github.com/go-jose/go-jose/v4 v4.1.9
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/google/go-cmp v0.7.0
 	github.com/google/go-querystring v1.2.0
 	github.com/google/uuid v1.6.0

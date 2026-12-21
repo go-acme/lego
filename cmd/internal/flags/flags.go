@@ -225,6 +225,26 @@ func CreateArchivesRestoreFlags() []cli.Flag {
 	}
 }
 
+func CreateArchivesPurgeFlags() []cli.Flag {
+	return []cli.Flag{
+		createConfigFlag(),
+		CreatePathFlag(false),
+		&cli.DurationFlag{
+			Name:    FlgArchivesMaxAge,
+			Sources: cli.EnvVars(toEnvName(FlgArchivesMaxAge)),
+			Usage:   "Maximum age of the archives before they are purged.",
+			Value:   storage.DefaultMaxTimeBeforeCleaning,
+			Validator: func(d time.Duration) error {
+				if d < 0 {
+					return errors.New("the duration must not be negative")
+				}
+
+				return nil
+			},
+		},
+	}
+}
+
 func CreateValidateFlags() []cli.Flag {
 	return []cli.Flag{
 		createConfigFlag(),

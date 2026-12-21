@@ -190,7 +190,7 @@ linters:
         linters:
           - goconst
       - path: internal/generators/clihelp/generator.go
-        text: "string `(lego|accounts|list)` has \\d+ occurrences, make it a constant"
+        text: "string `(lego|accounts|list|archives)` has \\d+ occurrences, make it a constant"
         linters:
           - goconst
       - path: certcrypto/crypto.go

@@ -152,7 +152,7 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
-		Route("POST /my/products/example.com/dns/records/",
+		Route("POST /products/example.com/dns/records/",
 			servermock.ResponseFromInternal("add_record.json"),
 			servermock.CheckRequestJSONBodyFromInternal("add_record-request.json"),
 		).
@@ -166,7 +166,7 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("DELETE /my/products/example.com/dns/records/123456789/",
+		Route("DELETE /products/example.com/dns/records/123456789/",
 			servermock.ResponseFromInternal("success.json"),
 		).
 		Build(t)

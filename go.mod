@@ -102,7 +102,7 @@ require (
 	golang.org/x/time v0.16.0
 	google.golang.org/api v0.319.0
 	gopkg.in/ns1/ns1-go.v2 v2.18.0
-	software.sslmate.com/src/go-pkcs12 v0.7.4
+	software.sslmate.com/src/go-pkcs12 v0.8.0
 )
 
 require (

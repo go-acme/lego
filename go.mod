@@ -81,7 +81,7 @@ require (
 	github.com/selectel/go-selvpcclient/v5 v5.0.0
 	github.com/softlayer/softlayer-go v1.2.1
 	github.com/stretchr/testify v1.12.1
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.213
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.237
 	github.com/transip/gotransip/v6 v6.29.0
 	github.com/ucloud/ucloud-sdk-go v0.22.150
 	github.com/ultradns/ultradns-go-sdk v1.8.6-20261009044533-535b847

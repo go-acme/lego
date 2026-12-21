@@ -147,7 +147,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, _, keyAuth string) er
 		return fmt.Errorf("vkcloud: cant find dns zone %s in VK Cloud", authZone)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("vkcloud: %w", err)
 	}
@@ -188,12 +188,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, _, keyAuth string) er
 		return nil
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
-	if err != nil {
-		return fmt.Errorf("vkcloud: %w", err)
-	}
-
-	err = d.removeTXTRecord(ctx, zoneUUID, subDomain, info.Value)
+	err = d.removeTXTRecord(ctx, zoneUUID, info.Value)
 	if err != nil {
 		return fmt.Errorf("vkcloud: %w", err)
 	}
@@ -227,15 +222,14 @@ func (d *DNSProvider) upsertTXTRecord(ctx context.Context, zoneUUID, name, value
 	})
 }
 
-func (d *DNSProvider) removeTXTRecord(ctx context.Context, zoneUUID, name, value string) error {
+func (d *DNSProvider) removeTXTRecord(ctx context.Context, zoneUUID, value string) error {
 	records, err := d.client.ListTXTRecords(ctx, zoneUUID)
 	if err != nil {
 		return err
 	}
 
-	name = dns01.UnFqdn(name)
 	for _, record := range records {
-		if record.Name == name && record.Content == value {
+		if record.Content == value {
 			return d.client.DeleteTXTRecord(ctx, zoneUUID, record.UUID)
 		}
 	}

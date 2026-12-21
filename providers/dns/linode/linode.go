@@ -140,7 +140,7 @@ func (d *DNSProvider) Timeout() (time.Duration, time.Duration) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, err := d.getHostedZoneInfo(ctx, info.EffectiveFQDN)
+	zone, err := d.getHostedZoneInfo(ctx, info)
 	if err != nil {
 		return err
 	}
@@ -161,7 +161,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	zone, err := d.getHostedZoneInfo(ctx, info.EffectiveFQDN)
+	zone, err := d.getHostedZoneInfo(ctx, info)
 	if err != nil {
 		return err
 	}
@@ -187,9 +187,9 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	return nil
 }
 
-func (d *DNSProvider) getHostedZoneInfo(ctx context.Context, fqdn string) (*hostedZoneInfo, error) {
+func (d *DNSProvider) getHostedZoneInfo(ctx context.Context, info dns01.ChallengeInfo) (*hostedZoneInfo, error) {
 	// Lookup the zone that handles the specified FQDN.
-	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, fqdn)
+	authZone, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
 	if err != nil {
 		return nil, fmt.Errorf("could not find zone: %w", err)
 	}
@@ -211,7 +211,7 @@ func (d *DNSProvider) getHostedZoneInfo(ctx context.Context, fqdn string) (*host
 		return nil, errors.New("domain not found")
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(fqdn, authZone)
+	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, authZone)
 	if err != nil {
 		return nil, err
 	}

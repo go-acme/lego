@@ -129,7 +129,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("limacity: find domain: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, dom.UnicodeFqdn)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, dom.UnicodeFqdn, "@")
 	if err != nil {
 		return fmt.Errorf("limacity: %w", err)
 	}

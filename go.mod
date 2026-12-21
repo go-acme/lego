@@ -77,7 +77,7 @@ require (
 	github.com/sacloud/sacloud-sdk-go v0.10.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/scaleway/scaleway-sdk-go v1.44.0
-	github.com/selectel/domains-go v1.1.0
+	github.com/selectel/domains-go v1.1.1
 	github.com/selectel/go-selvpcclient/v5 v5.0.0
 	github.com/softlayer/softlayer-go v1.2.1
 	github.com/stretchr/testify v1.12.1

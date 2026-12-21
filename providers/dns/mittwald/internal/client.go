@@ -21,7 +21,7 @@ const authorizationHeader = "Authorization"
 type Client struct {
 	token string
 
-	baseURL    *url.URL
+	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
@@ -31,7 +31,7 @@ func NewClient(token string) *Client {
 
 	return &Client{
 		token:      token,
-		baseURL:    baseURL,
+		BaseURL:    baseURL,
 		HTTPClient: &http.Client{Timeout: 5 * time.Second},
 	}
 }
@@ -39,7 +39,7 @@ func NewClient(token string) *Client {
 // ListDomains List Domains.
 // https://api.mittwald.de/v2/docs/#/Domain/domain-list-domains
 func (c *Client) ListDomains(ctx context.Context) ([]Domain, error) {
-	endpoint := c.baseURL.JoinPath("domains")
+	endpoint := c.BaseURL.JoinPath("domains")
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -59,7 +59,7 @@ func (c *Client) ListDomains(ctx context.Context) ([]Domain, error) {
 // GetDNSZone Get a DNSZone.
 // https://api.mittwald.de/v2/docs/#/Domain/dns-get-dns-zone
 func (c *Client) GetDNSZone(ctx context.Context, zoneID string) (*DNSZone, error) {
-	endpoint := c.baseURL.JoinPath("dns-zones", zoneID)
+	endpoint := c.BaseURL.JoinPath("dns-zones", zoneID)
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -79,7 +79,7 @@ func (c *Client) GetDNSZone(ctx context.Context, zoneID string) (*DNSZone, error
 // ListDNSZones List DNSZones belonging to a Project.
 // https://api.mittwald.de/v2/docs/#/Domain/dns-list-dns-zones
 func (c *Client) ListDNSZones(ctx context.Context, projectID string) ([]DNSZone, error) {
-	endpoint := c.baseURL.JoinPath("projects", projectID, "dns-zones")
+	endpoint := c.BaseURL.JoinPath("projects", projectID, "dns-zones")
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -99,7 +99,7 @@ func (c *Client) ListDNSZones(ctx context.Context, projectID string) ([]DNSZone,
 // CreateDNSZone Create a DNSZone.
 // https://api.mittwald.de/v2/docs/#/Domain/dns-create-project-dns-zone
 func (c *Client) CreateDNSZone(ctx context.Context, projectID string, zone CreateDNSZoneRequest) (*DNSZone, error) {
-	endpoint := c.baseURL.JoinPath("projects", projectID, "dns-zones")
+	endpoint := c.BaseURL.JoinPath("projects", projectID, "dns-zones")
 
 	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, zone)
 	if err != nil {
@@ -119,7 +119,7 @@ func (c *Client) CreateDNSZone(ctx context.Context, projectID string, zone Creat
 // UpdateTXTRecord Update a record set on a DNSZone.
 // https://api.mittwald.de/v2/docs/#/Domain/dns-update-record-set
 func (c *Client) UpdateTXTRecord(ctx context.Context, zoneID string, record TXTRecord) error {
-	endpoint := c.baseURL.JoinPath("dns-zones", zoneID, "record-sets", "txt")
+	endpoint := c.BaseURL.JoinPath("dns-zones", zoneID, "record-sets", "txt")
 
 	req, err := newJSONRequest(ctx, http.MethodPut, endpoint, record)
 	if err != nil {
@@ -132,7 +132,7 @@ func (c *Client) UpdateTXTRecord(ctx context.Context, zoneID string, record TXTR
 // DeleteDNSZone Delete a DNSZone.
 // https://api.mittwald.de/v2/docs/#/Domain/dns-delete-dns-zone
 func (c *Client) DeleteDNSZone(ctx context.Context, zoneID string) error {
-	endpoint := c.baseURL.JoinPath("dns-zones", zoneID)
+	endpoint := c.BaseURL.JoinPath("dns-zones", zoneID)
 
 	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
 	if err != nil {

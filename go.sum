@@ -309,8 +309,8 @@ github.com/go-acme/alidns-20150109/v5 v5.6.1 h1:+n2xWb4N+/5HQPyCiuYoV3R4buQdHzIE
 github.com/go-acme/alidns-20150109/v5 v5.6.1/go.mod h1:zEqeSo/nXn2UX58HLUK/YrsfKLsqArp1awwPBVJqtNM=
 github.com/go-acme/esa-20240910/v3 v3.14.4 h1:L0EPyMsJur6wDEOLR2FKTE4bwKh+Gr1IU0oJM+TSHJ8=
 github.com/go-acme/esa-20240910/v3 v3.14.4/go.mod h1:ywS3YIOZ+8sjjpUwaaYXMc19M8w60S0MyKsNzuzmfA0=
-github.com/go-acme/huaweicloudv3dns v0.1.225 h1:gQyu91dPjvr4ne157r/wjkCPUqv3lGzF+T4S8odEU5I=
-github.com/go-acme/huaweicloudv3dns v0.1.225/go.mod h1:M/27Xnum1m5TS2Xoyxi6DwmgjTa/begpso41orUqcDI=
+github.com/go-acme/huaweicloudv3dns v0.1.227 h1:klXA9dmMSpPellQ7O73ApxaxJUEBFW1n5+fne5sLQnU=
+github.com/go-acme/huaweicloudv3dns v0.1.227/go.mod h1:Hlu5hq84C6c6wY9eifdn+7lNWr0eRQwjx3fwnn9S2TQ=
 github.com/go-acme/jdcloud-sdk-go v1.64.0 h1:AW9j5khk8tRYbpBJPxKmqdwIqgLs2Fz3HUK3hn2YXjs=
 github.com/go-acme/jdcloud-sdk-go v1.64.0/go.mod h1:qc/m8HNX1Zgd7GAv2DSEinup8fwy3Ted3/VVx7LB5bU=
 github.com/go-acme/tencentclouddnspod v1.3.230 h1:BNAE4bCRw3qPUD9MDeR0bIe7OywaTzSQZgayk8GIgC4=
@@ -959,8 +959,8 @@ go.etcd.io/etcd/api/v3 v3.5.0/go.mod h1:cbVKeC6lCfl7j/8jBhAK6aIYO9XOjdptoxU/nLQc
 go.etcd.io/etcd/client/pkg/v3 v3.5.0/go.mod h1:IJHfcCEKxYu1Os13ZdwCwIUTUVGYTSAM3YSwc9/Ac1g=
 go.etcd.io/etcd/client/v2 v2.305.0/go.mod h1:h9puh54ZTgAKtEbut2oe9P4L/oqKCVB6xsXlzd7alYQ=
 go.etcd.io/etcd/client/v3 v3.5.0/go.mod h1:AIKXXVX/DQXtfTEqBryiLTUXwON+GuvO6Z7lLS/oTh0=
-go.mongodb.org/mongo-driver/v2 v2.10.1 h1:FScYVU+0h/zERnvYemJix3ZDgeU2QGmC8EuXLSWLdf8=
-go.mongodb.org/mongo-driver/v2 v2.10.1/go.mod h1:PxPyIAlsI1jkYZvUNfTr++ggyBP+RSaxHYctt6TcZc4=
+go.mongodb.org/mongo-driver/v2 v2.11.0 h1:phnmiCQ98UlYgwhH+xKdK6db6LOnYo4zFDJ0hrfRtiw=
+go.mongodb.org/mongo-driver/v2 v2.11.0/go.mod h1:EfSUvHutRLXJCQhZWwMUvYmzyMcrD3ml1onMeskjhpA=
 go.opencensus.io v0.21.0/go.mod h1:mSImk1erAIZhrmZN+AvHh14ztQfjbGwt4TtuofqLduU=
 go.opencensus.io v0.22.0/go.mod h1:+kGneAE2xo2IficOXnaByMWTGM9T73dGwxeWcUqIpI8=
 go.opencensus.io v0.22.2/go.mod h1:yxeiOL68Rb0Xd1ddK5vPZ/oVn4vY4Ynel7k9FzqtOIw=

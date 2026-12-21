@@ -33,7 +33,7 @@ require (
 	github.com/exoscale/egoscale/v3 v3.1.69
 	github.com/go-acme/alidns-20150109/v5 v5.6.1
 	github.com/go-acme/esa-20240910/v3 v3.14.4
-	github.com/go-acme/huaweicloudv3dns v0.1.225
+	github.com/go-acme/huaweicloudv3dns v0.1.227
 	github.com/go-acme/jdcloud-sdk-go v1.64.0
 	github.com/go-acme/tencentclouddnspod v1.3.230
 	github.com/go-acme/tencentedgdeone v1.3.234
@@ -209,7 +209,7 @@ require (
 	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
 	github.com/tjfoc/gmsm v1.4.1 // indirect
-	go.mongodb.org/mongo-driver/v2 v2.10.1 // indirect
+	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
 	go.opentelemetry.io/otel v1.48.0 // indirect

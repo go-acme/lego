@@ -65,7 +65,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://www.directadmin.com/api.php)
+- [API documentation](https://docs.directadmin.com/developer/api/legacy-api.html)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/directadmin/directadmin.toml -->

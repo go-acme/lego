@@ -117,7 +117,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("feno: could not find zone for domain %q: %w", domain, err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "")
 	if err != nil {
 		return fmt.Errorf("feno: %w", err)
 	}

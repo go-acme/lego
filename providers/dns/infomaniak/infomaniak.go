@@ -124,7 +124,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	d.zones[token] = zone
 	d.recordIDsMu.Unlock()
 
-	subDomain, err := dns01.ExtractSubDomain(dns01.UnFqdn(info.EffectiveFQDN), zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "")
 	if err != nil {
 		return fmt.Errorf("infomaniak: %w", err)
 	}

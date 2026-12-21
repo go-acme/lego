@@ -16,7 +16,7 @@ import (
 	"golang.org/x/net/idna"
 )
 
-const defaultBaseURL = "https://api.simply.com/2/"
+const defaultBaseURL = "https://api.simply.com/3/"
 
 // Client is a Simply.com API client.
 type Client struct {
@@ -100,7 +100,7 @@ func (c *Client) EditRecord(ctx context.Context, zoneName string, id int64, reco
 		return fmt.Errorf("failed to create request: %w", err)
 	}
 
-	return c.do(req, &apiResponse[json.RawMessage, json.RawMessage]{})
+	return c.do(req, nil)
 }
 
 // DeleteRecord deletes a record.
@@ -115,7 +115,7 @@ func (c *Client) DeleteRecord(ctx context.Context, zoneName string, id int64) er
 		return fmt.Errorf("failed to create request: %w", err)
 	}
 
-	return c.do(req, &apiResponse[json.RawMessage, json.RawMessage]{})
+	return c.do(req, nil)
 }
 
 func (c *Client) createEndpoint(zoneName, uri string) (*url.URL, error) {
@@ -124,7 +124,7 @@ func (c *Client) createEndpoint(zoneName, uri string) (*url.URL, error) {
 		return nil, err
 	}
 
-	return c.BaseURL.JoinPath("my", "products", zone, "dns", "records", uri, "/"), nil
+	return c.BaseURL.JoinPath("products", zone, "dns", "records", uri, "/"), nil
 }
 
 func (c *Client) do(req *http.Request, result any) error {

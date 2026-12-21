@@ -32,7 +32,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 func TestClient_GetRecords(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /my/products/example.com/dns/records/",
+		Route("GET /products/example.com/dns/records/",
 			servermock.ResponseFromFixture("get_records.json"),
 		).
 		Build(t)
@@ -80,7 +80,7 @@ func TestClient_GetRecords(t *testing.T) {
 
 func TestClient_GetRecords_error(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /my/products/example.com/dns/records/",
+		Route("GET /products/example.com/dns/records/",
 			servermock.ResponseFromFixture("bad_auth_error.json").
 				WithStatusCode(http.StatusBadRequest),
 		).
@@ -94,7 +94,7 @@ func TestClient_GetRecords_error(t *testing.T) {
 
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /my/products/example.com/dns/records/",
+		Route("POST /products/example.com/dns/records/",
 			servermock.ResponseFromFixture("add_record.json"),
 			servermock.CheckRequestJSONBodyFromFixture("add_record-request.json"),
 		).
@@ -116,7 +116,7 @@ func TestClient_AddRecord(t *testing.T) {
 
 func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /my/products/example.com/dns/records/",
+		Route("POST /products/example.com/dns/records/",
 			servermock.ResponseFromFixture("bad_zone_error.json").
 				WithStatusCode(http.StatusNotFound),
 		).
@@ -138,7 +138,7 @@ func TestClient_AddRecord_error(t *testing.T) {
 
 func TestClient_EditRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("PUT /my/products/example.com/dns/records/123456789/",
+		Route("PUT /products/example.com/dns/records/123456789/",
 			servermock.ResponseFromFixture("success.json"),
 			servermock.CheckRequestJSONBodyFromFixture("edit_record-request.json"),
 		).
@@ -158,7 +158,7 @@ func TestClient_EditRecord(t *testing.T) {
 
 func TestClient_EditRecord_error(t *testing.T) {
 	client := mockBuilder().
-		Route("PUT /my/products/example.com/dns/records/123456789/",
+		Route("PUT /products/example.com/dns/records/123456789/",
 			servermock.ResponseFromFixture("invalid_record_id_error.json").
 				WithStatusCode(http.StatusNotFound),
 		).
@@ -178,7 +178,7 @@ func TestClient_EditRecord_error(t *testing.T) {
 
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /my/products/example.com/dns/records/123456789/",
+		Route("DELETE /products/example.com/dns/records/123456789/",
 			servermock.ResponseFromFixture("success.json"),
 		).
 		Build(t)
@@ -189,7 +189,7 @@ func TestClient_DeleteRecord(t *testing.T) {
 
 func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /my/products/example.com/dns/records/123456789/",
+		Route("DELETE /products/example.com/dns/records/123456789/",
 			servermock.ResponseFromFixture("invalid_record_id_error.json").
 				WithStatusCode(http.StatusNotFound),
 		).
@@ -215,19 +215,19 @@ func TestClient_createEndpoint(t *testing.T) {
 			desc:     "simple",
 			zoneName: "example.com",
 			uri:      "/",
-			expected: "https://example.com/my/products/example.com/dns/records/",
+			expected: "https://example.com/products/example.com/dns/records/",
 		},
 		{
 			desc:     "ASCII zone name",
 			zoneName: "é.example.com",
 			uri:      "/",
-			expected: "https://example.com/my/products/%C3%A9.example.com/dns/records/",
+			expected: "https://example.com/products/%C3%A9.example.com/dns/records/",
 		},
 		{
 			desc:     "punny coded zone name",
 			zoneName: "xn--9ca.example.com",
 			uri:      "/",
-			expected: "https://example.com/my/products/%C3%A9.example.com/dns/records/",
+			expected: "https://example.com/products/%C3%A9.example.com/dns/records/",
 		},
 	}
 

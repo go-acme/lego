@@ -20,5 +20,5 @@ lego run --dns allinkl -d '*.example.com' -d example.com
     ALL_INKL_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://kasapi.kasserver.com/dokumentation/phpdoc/index.html"
-  Guide = "https://kasapi.kasserver.com/dokumentation/"
+  API = "https://kasapi.kasserver.com/documentation/reference"
+  Guide = "https://kasapi.kasserver.com/documentation/examples"

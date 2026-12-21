@@ -1,0 +1,25 @@
+{
+  "records": [
+    {
+      "id": 12345,
+      "domainName": "example.com",
+      "host": "_acme-challenge",
+      "fqdn": "_acme-challenge.example.com.",
+      "type": "TXT",
+      "answer": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+      "ttl": 300
+    },
+    {
+      "id": 12346,
+      "domainName": "example.com",
+      "host": "www",
+      "fqdn": "www.example.com.",
+      "type": "TXT",
+      "answer": "other",
+      "ttl": 300
+    }
+  ],
+  "totalCount": 2,
+  "from": 1,
+  "to": 2
+}

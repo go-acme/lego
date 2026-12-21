@@ -73,7 +73,7 @@ require (
 	github.com/nzdjb/go-metaname v1.0.0
 	github.com/ovh/go-ovh v1.10.0
 	github.com/pquerna/otp v1.5.0
-	github.com/regfish/regfish-dnsapi-go v0.2.0
+	github.com/regfish/regfish-dnsapi-go v0.6.0
 	github.com/sacloud/sacloud-sdk-go v0.10.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/scaleway/scaleway-sdk-go v1.39.0

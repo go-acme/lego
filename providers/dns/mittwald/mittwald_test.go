@@ -1,10 +1,14 @@
 package mittwald
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
 	"github.com/go-acme/lego/v5/internal/tester"
+	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/go-acme/lego/v5/providers/dns/mittwald/internal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -242,4 +246,70 @@ func Test_findZone(t *testing.T) {
 			assert.Equal(t, test.expected, zone)
 		})
 	}
+}
+
+func mockBuilder() *servermock.Builder[*DNSProvider] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*DNSProvider, error) {
+			config := NewDefaultConfig()
+			config.Token = "secret"
+			config.HTTPClient = server.Client()
+
+			p, err := NewDNSProviderConfig(config)
+			if err != nil {
+				return nil, err
+			}
+
+			p.client.BaseURL, _ = url.Parse(server.URL)
+
+			return p, nil
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithAuthorization("Bearer secret"),
+	)
+}
+
+func TestDNSProvider_Present(t *testing.T) {
+	provider := mockBuilder().
+		Route("GET /domains",
+			servermock.ResponseFromInternal("domain_list_domains.json"),
+		).
+		Route("/", servermock.DumpRequest()).
+		Route("GET /projects/c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57/dns-zones",
+			servermock.ResponseFromInternal("dns_list_dns_zones.json"),
+		).
+		Route("POST /projects/c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57/dns-zones",
+			servermock.ResponseFromInternal("dns_create_dns_zone.json"),
+			servermock.CheckRequestJSONBodyFromInternal("dns_create_dns_zone-request.json"),
+		).
+		Route("PUT /dns-zones/d85ad8f2-0506-4503-9d30-4484a46445bb/record-sets/txt",
+			servermock.Noop().
+				WithStatusCode(http.StatusNoContent),
+			servermock.CheckRequestJSONBodyFromInternal("dns_update_record_set-request.json"),
+		).
+		Build(t)
+
+	err := provider.Present(t.Context(), "example.com", "abc", "123d==")
+	require.NoError(t, err)
+
+	assert.Equal(t, map[string]string{"abc": "d85ad8f2-0506-4503-9d30-4484a46445bb"}, provider.zoneIDs)
+}
+
+func TestDNSProvider_CleanUp(t *testing.T) {
+	provider := mockBuilder().
+		Route("PUT /dns-zones/d85ad8f2-0506-4503-9d30-4484a46445bb/record-sets/txt",
+			servermock.Noop().
+				WithStatusCode(http.StatusNoContent),
+		).
+		Build(t)
+
+	provider.zoneIDsMu.Lock()
+	provider.zoneIDs["abc"] = "d85ad8f2-0506-4503-9d30-4484a46445bb"
+	provider.zoneIDsMu.Unlock()
+
+	err := provider.CleanUp(t.Context(), "example.com", "abc", "123d==")
+	require.NoError(t, err)
+
+	assert.Empty(t, provider.zoneIDs)
 }

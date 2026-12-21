@@ -217,7 +217,7 @@ func (d *DNSProvider) getOrCreateZone(ctx context.Context, fqdn string) (*intern
 		ParentZoneID: parentZone.ID,
 	}
 
-	zone, err := d.client.CreateDNSZone(ctx, request)
+	zone, err := d.client.CreateDNSZone(ctx, dom.ProjectID, request)
 	if err != nil {
 		return nil, fmt.Errorf("create DNS zone: %w", err)
 	}

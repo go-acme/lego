@@ -11,12 +11,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	projectID    = "c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57"
+	domainID     = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+	parentZoneID = "cc3993d4-8db0-4b32-b38c-059e4446cb9a"
+	newZoneID    = "d85ad8f2-0506-4503-9d30-4484a46445bb"
+)
+
 func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](
 		func(server *httptest.Server) (*Client, error) {
 			client := NewClient("secret")
 			client.HTTPClient = server.Client()
-			client.baseURL, _ = url.Parse(server.URL)
+			client.BaseURL, _ = url.Parse(server.URL)
 
 			return client, nil
 		},
@@ -39,9 +46,9 @@ func TestClient_ListDomains(t *testing.T) {
 	require.Len(t, domains, 1)
 
 	expected := []Domain{{
-		Domain:    "string",
-		DomainID:  "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-		ProjectID: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+		Domain:    "example.com",
+		DomainID:  domainID,
+		ProjectID: projectID,
 	}}
 
 	assert.Equal(t, expected, domains)
@@ -61,19 +68,19 @@ func TestClient_ListDomains_error(t *testing.T) {
 
 func TestClient_ListDNSZones(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /projects/my-project-id/dns-zones",
+		Route("GET /projects/c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57/dns-zones",
 			servermock.ResponseFromFixture("dns_list_dns_zones.json"),
 		).
 		Build(t)
 
-	zones, err := client.ListDNSZones(t.Context(), "my-project-id")
+	zones, err := client.ListDNSZones(t.Context(), projectID)
 	require.NoError(t, err)
 
 	require.Len(t, zones, 1)
 
 	expected := []DNSZone{{
-		ID:     "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-		Domain: "string",
+		ID:     parentZoneID,
+		Domain: "example.com",
 		RecordSet: &RecordSet{
 			TXT: &TXTRecord{},
 		},
@@ -84,17 +91,17 @@ func TestClient_ListDNSZones(t *testing.T) {
 
 func TestClient_GetDNSZone(t *testing.T) {
 	client := mockBuilder().
-		Route("GET /dns-zones/my-zone-id",
+		Route("GET /dns-zones/cc3993d4-8db0-4b32-b38c-059e4446cb9a",
 			servermock.ResponseFromFixture("dns_get_dns_zone.json"),
 		).
 		Build(t)
 
-	zone, err := client.GetDNSZone(t.Context(), "my-zone-id")
+	zone, err := client.GetDNSZone(t.Context(), parentZoneID)
 	require.NoError(t, err)
 
 	expected := &DNSZone{
-		ID:     "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-		Domain: "string",
+		ID:     parentZoneID,
+		Domain: "example.com",
 		RecordSet: &RecordSet{
 			TXT: &TXTRecord{},
 		},
@@ -105,22 +112,22 @@ func TestClient_GetDNSZone(t *testing.T) {
 
 func TestClient_CreateDNSZone(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /dns-zones",
+		Route("POST /projects/c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57/dns-zones",
 			servermock.ResponseFromFixture("dns_create_dns_zone.json"),
 			servermock.CheckRequestJSONBodyFromFixture("dns_create_dns_zone-request.json"),
 		).
 		Build(t)
 
 	request := CreateDNSZoneRequest{
-		Name:         "test",
-		ParentZoneID: "my-parent-zone-id",
+		Name:         "_acme-challenge",
+		ParentZoneID: parentZoneID,
 	}
 
-	zone, err := client.CreateDNSZone(t.Context(), request)
+	zone, err := client.CreateDNSZone(t.Context(), projectID, request)
 	require.NoError(t, err)
 
 	expected := &DNSZone{
-		ID: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+		ID: newZoneID,
 	}
 
 	assert.Equal(t, expected, zone)
@@ -137,9 +144,9 @@ func TestClient_UpdateTXTRecord(t *testing.T) {
 
 	record := TXTRecord{
 		Settings: Settings{
-			TTL: TTL{Auto: true},
+			TTL: TTL{Seconds: 300},
 		},
-		Entries: []string{"txt"},
+		Entries: []string{"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"},
 	}
 
 	err := client.UpdateTXTRecord(t.Context(), "my-zone-id", record)

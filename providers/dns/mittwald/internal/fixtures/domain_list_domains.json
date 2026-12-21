@@ -9,7 +9,7 @@
     },
     "connected": true,
     "deleted": true,
-    "domain": "string",
+    "domain": "example.com",
     "domainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
     "handles": {
       "adminC": {
@@ -67,7 +67,7 @@
         "transactionId": "string"
       }
     ],
-    "projectId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "projectId": "c7e7cea6-34b0-4b7d-adc7-1b46e3aaca57",
     "transferInAuthCode": "string",
     "usesDefaultNameserver": true
   }

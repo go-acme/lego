@@ -1,4 +1,4 @@
 {
-  "name": "test",
-  "parentZoneId": "my-parent-zone-id"
+  "name": "_acme-challenge",
+  "parentZoneId": "cc3993d4-8db0-4b32-b38c-059e4446cb9a"
 }

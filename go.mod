@@ -30,7 +30,7 @@ require (
 	github.com/bradfitz/gomemcache v0.0.0-20260422231931-4d751bb6e37c
 	github.com/cenkalti/backoff/v5 v5.0.3
 	github.com/dnsimple/dnsimple-go/v10 v10.0.0
-	github.com/exoscale/egoscale/v3 v3.1.63
+	github.com/exoscale/egoscale/v3 v3.1.69
 	github.com/go-acme/alidns-20150109/v5 v5.6.1
 	github.com/go-acme/esa-20240910/v3 v3.14.2
 	github.com/go-acme/huaweicloudv3dns v0.1.225

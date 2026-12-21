@@ -24,4 +24,5 @@ lego run --dns directadmin -d '*.example.com' -d example.com
     DIRECTADMIN_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://www.directadmin.com/api.php"
+  API = "https://docs.directadmin.com/developer/api/legacy-api.html"
+  OpenAPI = "https://demo.directadmin.com:2222/static/swagger.json"

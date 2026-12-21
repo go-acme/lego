@@ -125,7 +125,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("civo: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return fmt.Errorf("civo: %w", err)
 	}
@@ -164,7 +164,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("civo: %w", err)
 	}
 
-	subDomain, err := dns01.ExtractSubDomain(info.EffectiveFQDN, zone)
+	subDomain, err := dns01.ExtractSubDomainInfo(info, zone, "@")
 	if err != nil {
 		return fmt.Errorf("civo: %w", err)
 	}

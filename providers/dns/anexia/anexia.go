@@ -128,7 +128,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("anexia: could not find zone for domain %q: %w", domain, err)
 	}
 
-	recordName, err := extractRecordName(info.EffectiveFQDN, authZone)
+	recordName, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("anexia: %w", err)
 	}
@@ -161,7 +161,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("anexia: could not find zone for domain %q: %w", domain, err)
 	}
 
-	recordName, err := extractRecordName(info.EffectiveFQDN, authZone)
+	recordName, err := dns01.ExtractSubDomainInfo(info, authZone, "@")
 	if err != nil {
 		return fmt.Errorf("anexia: %w", err)
 	}
@@ -219,13 +219,4 @@ func findRecordIdentifier(zone *internal.Zone, recordName, rdata string) string 
 	}
 
 	return ""
-}
-
-func extractRecordName(fqdn, authZone string) (string, error) {
-	if dns01.UnFqdn(fqdn) == dns01.UnFqdn(authZone) {
-		// "@" for the root domain instead of an empty string.
-		return "@", nil
-	}
-
-	return dns01.ExtractSubDomain(fqdn, authZone)
 }

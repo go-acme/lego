@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -101,7 +102,22 @@ func newCore(httpClient *http.Client, doer *sender.Doer, dir acme.Directory, kid
 
 // GetKeyAuthorization Gets the key authorization.
 func (a *Core) GetKeyAuthorization(token string) (string, error) {
-	return a.signer().GetKeyAuthorization(token)
+	thumbBytes, err := a.signer().Thumbprint()
+	if err != nil {
+		return "", err
+	}
+
+	// unpad the base64URL
+	keyThumb := base64.RawURLEncoding.EncodeToString(thumbBytes)
+
+	return token + "." + keyThumb, nil
+}
+
+// GetKeyThumbprint gets the SHA-256 JWK thumbprint of the account public key.
+// - https://www.rfc-editor.org/info/rfc7638/
+// - https://www.rfc-editor.org/info/rfc8555/#section-8.1
+func (a *Core) GetKeyThumbprint() ([]byte, error) {
+	return a.signer().Thumbprint()
 }
 
 // GetKID gets Key identifier (account URI).

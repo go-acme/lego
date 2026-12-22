@@ -2,7 +2,6 @@ package secure
 
 import (
 	"crypto"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -76,22 +75,13 @@ func (j *Signer) SignEAB(url, kid string, hmac []byte) (*jose.JSONWebSignature, 
 	return signed, nil
 }
 
-// GetKeyAuthorization Gets the key authorization for a token.
-func (j *Signer) GetKeyAuthorization(token string) (string, error) {
-	publicKey := j.privKey.Public()
+// Thumbprint computes the SHA-256 JWK thumbprint of the public key.
+// - https://www.rfc-editor.org/info/rfc7638/
+// - https://www.rfc-editor.org/info/rfc8555/#section-8.1
+func (j *Signer) Thumbprint() ([]byte, error) {
+	jwk := &jose.JSONWebKey{Key: j.privKey.Public()}
 
-	// Generate the Key Authorization for the challenge
-	jwk := &jose.JSONWebKey{Key: publicKey}
-
-	thumbBytes, err := jwk.Thumbprint(crypto.SHA256)
-	if err != nil {
-		return "", err
-	}
-
-	// unpad the base64URL
-	keyThumb := base64.RawURLEncoding.EncodeToString(thumbBytes)
-
-	return token + "." + keyThumb, nil
+	return jwk.Thumbprint(crypto.SHA256)
 }
 
 func (j *Signer) SignKeyChange(url string, newKey crypto.Signer) (*jose.JSONWebSignature, error) {

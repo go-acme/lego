@@ -68,7 +68,7 @@ func TestOrderService_NewWithOptions(t *testing.T) {
 			expected: acme.ExtendedOrder{
 				Order: acme.Order{
 					Status:      "valid",
-					Identifiers: []acme.Identifier{{Type: "dns", Value: "example.com"}},
+					Identifiers: []acme.Identifier{{Type: acme.IdentifierTypeDNS, Value: "example.com"}},
 				},
 			},
 		},
@@ -81,7 +81,7 @@ func TestOrderService_NewWithOptions(t *testing.T) {
 			expected: acme.ExtendedOrder{
 				Order: acme.Order{
 					Status:      "valid",
-					Identifiers: []acme.Identifier{{Type: "dns", Value: "example.com"}},
+					Identifiers: []acme.Identifier{{Type: acme.IdentifierTypeDNS, Value: "example.com"}},
 					NotBefore:   "2023-01-01T01:00:00Z",
 					NotAfter:    "2023-01-02T01:00:00Z",
 				},
@@ -93,7 +93,9 @@ func TestOrderService_NewWithOptions(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			t.Parallel()
 
-			order, err := core.Orders.New(t.Context(), []string{"example.com"}, test.opts)
+			identifiers := []acme.Identifier{{Type: acme.IdentifierTypeDNS, Value: "example.com"}}
+
+			order, err := core.Orders.NewWithIdentifiers(t.Context(), identifiers, test.opts)
 			require.NoError(t, err)
 
 			assert.Equal(t, test.expected, order)

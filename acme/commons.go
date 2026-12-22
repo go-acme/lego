@@ -10,6 +10,16 @@ import (
 	"github.com/go-acme/lego/v5/internal/hheaders"
 )
 
+const (
+	// IdentifierTypeDNS identifier type "dns".
+	// https://www.rfc-editor.org/info/rfc8555/#section-9.7.7
+	IdentifierTypeDNS = "dns"
+
+	// IdentifierTypeIP identifier type "ip".
+	// https://www.rfc-editor.org/info/rfc8738/#section-3
+	IdentifierTypeIP = "ip"
+)
+
 // ACME status values of Account, Order, Authorization and Challenge objects.
 // See https://www.rfc-editor.org/info/rfc8555/#section-7.1.6 for details.
 const (

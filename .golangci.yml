@@ -205,7 +205,7 @@ linters:
         text: "string `list` has \\d+ occurrences, make it a constant"
         linters:
           - goconst
-      - path: certcrypto/crypto.go
+      - path: certcrypto/ocsp.go
         text: (tlsFeatureExtensionOID|ocspMustStapleFeature) is a global variable
         linters:
           - gochecknoglobals

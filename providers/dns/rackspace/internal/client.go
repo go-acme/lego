@@ -88,6 +88,24 @@ func (c *Client) GetHostedZoneID(ctx context.Context, fqdn string) (string, erro
 	return result.HostedZones[0].ID, nil
 }
 
+// FindTxtRecord searches a DNS zone for a TXT record with a specific name.
+func (c *Client) FindTxtRecord(ctx context.Context, fqdn, zoneID string) (*Record, error) {
+	records, err := c.searchRecords(ctx, zoneID, dns01.UnFqdn(fqdn), "TXT")
+	if err != nil {
+		return nil, err
+	}
+
+	switch len(records.Records) {
+	case 1:
+	case 0:
+		return nil, fmt.Errorf("no TXT record found for %s", fqdn)
+	default:
+		return nil, fmt.Errorf("more than 1 TXT record found for %s", fqdn)
+	}
+
+	return &records.Records[0], nil
+}
+
 // listDomainsByName Filters domains by domain name.
 // https://docs.rackspace.com/reference/cloud-dns-domains-operations#list-domains-by-name
 func (c *Client) listDomainsByName(ctx context.Context, domain string) (*ZoneSearchResponse, error) {
@@ -110,24 +128,6 @@ func (c *Client) listDomainsByName(ctx context.Context, domain string) (*ZoneSea
 	}
 
 	return result, nil
-}
-
-// FindTxtRecord searches a DNS zone for a TXT record with a specific name.
-func (c *Client) FindTxtRecord(ctx context.Context, fqdn, zoneID string) (*Record, error) {
-	records, err := c.searchRecords(ctx, zoneID, dns01.UnFqdn(fqdn), "TXT")
-	if err != nil {
-		return nil, err
-	}
-
-	switch len(records.Records) {
-	case 1:
-	case 0:
-		return nil, fmt.Errorf("no TXT record found for %s", fqdn)
-	default:
-		return nil, fmt.Errorf("more than 1 TXT record found for %s", fqdn)
-	}
-
-	return &records.Records[0], nil
 }
 
 // https://docs.rackspace.com/reference/cloud-dns-records-operations#search-records

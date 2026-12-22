@@ -55,36 +55,6 @@ func (c *Client) SetAPIVersion(ctx context.Context) error {
 	return err
 }
 
-func (c *Client) getAPIVersion(ctx context.Context) (int, error) {
-	endpoint := c.joinPath("/", "api")
-
-	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return 0, err
-	}
-
-	result, err := c.do(req)
-	if err != nil {
-		return 0, err
-	}
-
-	var versions []apiVersion
-
-	err = json.Unmarshal(result, &versions)
-	if err != nil {
-		return 0, err
-	}
-
-	latestVersion := 0
-	for _, v := range versions {
-		if v.Version > latestVersion {
-			latestVersion = v.Version
-		}
-	}
-
-	return latestVersion, err
-}
-
 func (c *Client) GetHostedZone(ctx context.Context, authZone string) (*HostedZone, error) {
 	endpoint := c.joinPath("/", "servers", c.serverName, "zones", dns.Fqdn(authZone))
 
@@ -155,6 +125,36 @@ func (c *Client) Notify(ctx context.Context, zone *HostedZone) error {
 	}
 
 	return nil
+}
+
+func (c *Client) getAPIVersion(ctx context.Context) (int, error) {
+	endpoint := c.joinPath("/", "api")
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return 0, err
+	}
+
+	result, err := c.do(req)
+	if err != nil {
+		return 0, err
+	}
+
+	var versions []apiVersion
+
+	err = json.Unmarshal(result, &versions)
+	if err != nil {
+		return 0, err
+	}
+
+	latestVersion := 0
+	for _, v := range versions {
+		if v.Version > latestVersion {
+			latestVersion = v.Version
+		}
+	}
+
+	return latestVersion, err
 }
 
 func (c *Client) joinPath(elem ...string) *url.URL {

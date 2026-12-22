@@ -121,14 +121,6 @@ func (e *EnvTest) GetValue(key string) string {
 	return e.values[key]
 }
 
-func (e *EnvTest) liveTestExtra() bool {
-	if e.liveTestExtraHook == nil {
-		return true
-	}
-
-	return e.liveTestExtraHook()
-}
-
 // Apply Sets/Unsets environment variables.
 // Not related to the main environment variables.
 func (e *EnvTest) Apply(envVars map[string]string) {
@@ -143,6 +135,14 @@ func (e *EnvTest) Apply(envVars map[string]string) {
 			os.Setenv(key, value)
 		}
 	}
+}
+
+func (e *EnvTest) liveTestExtra() bool {
+	if e.liveTestExtraHook == nil {
+		return true
+	}
+
+	return e.liveTestExtraHook()
 }
 
 func (e *EnvTest) isManagedKey(varName string) bool {

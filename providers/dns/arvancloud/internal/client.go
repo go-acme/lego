@@ -54,31 +54,6 @@ func (c *Client) GetTxtRecord(ctx context.Context, domain, name, value string) (
 	return nil, fmt.Errorf("could not find record: Domain: %s; Record: %s", domain, name)
 }
 
-// https://www.arvancloud.ir/docs/api/cdn/4.0#operation/dns_records.list
-func (c *Client) getRecords(ctx context.Context, domain, search string) ([]DNSRecord, error) {
-	endpoint := c.BaseURL.JoinPath("cdn", "4.0", "domains", domain, "dns-records")
-
-	if search != "" {
-		query := endpoint.Query()
-		query.Set("search", strings.ReplaceAll(search, "_", ""))
-		endpoint.RawQuery = query.Encode()
-	}
-
-	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	var result apiResponse[[]DNSRecord]
-
-	err = c.do(req, http.StatusOK, &result)
-	if err != nil {
-		return nil, fmt.Errorf("could not get records %s: Domain: %s: %w", search, domain, err)
-	}
-
-	return result.Data, nil
-}
-
 // CreateRecord creates a DNS record.
 // https://www.arvancloud.ir/docs/api/cdn/4.0#operation/dns_records.create
 func (c *Client) CreateRecord(ctx context.Context, domain string, record DNSRecord) (*DNSRecord, error) {
@@ -110,6 +85,31 @@ func (c *Client) DeleteRecord(ctx context.Context, domain, id string) error {
 	}
 
 	return c.do(req, http.StatusOK, nil)
+}
+
+// https://www.arvancloud.ir/docs/api/cdn/4.0#operation/dns_records.list
+func (c *Client) getRecords(ctx context.Context, domain, search string) ([]DNSRecord, error) {
+	endpoint := c.BaseURL.JoinPath("cdn", "4.0", "domains", domain, "dns-records")
+
+	if search != "" {
+		query := endpoint.Query()
+		query.Set("search", strings.ReplaceAll(search, "_", ""))
+		endpoint.RawQuery = query.Encode()
+	}
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	var result apiResponse[[]DNSRecord]
+
+	err = c.do(req, http.StatusOK, &result)
+	if err != nil {
+		return nil, fmt.Errorf("could not get records %s: Domain: %s: %w", search, domain, err)
+	}
+
+	return result.Data, nil
 }
 
 func (c *Client) do(req *http.Request, expectedStatus int, result any) error {

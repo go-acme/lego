@@ -39,6 +39,17 @@ func LoadPassportFile(location string) (*Passport, error) {
 	return &passport, nil
 }
 
+func (passport *Passport) ExtractProjectID() (string, error) {
+	re := regexp.MustCompile("iam/project/([a-zA-Z0-9]+)")
+
+	parts := re.FindStringSubmatch(passport.SubjectID)
+	if len(parts) != 2 {
+		return "", fmt.Errorf("failed to extract project ID from subject ID: %s", passport.SubjectID)
+	}
+
+	return parts[1], nil
+}
+
 func (passport *Passport) validate() error {
 	if passport.Issuer == "" {
 		return errors.New("issuer is empty")
@@ -57,15 +68,4 @@ func (passport *Passport) validate() error {
 	}
 
 	return nil
-}
-
-func (passport *Passport) ExtractProjectID() (string, error) {
-	re := regexp.MustCompile("iam/project/([a-zA-Z0-9]+)")
-
-	parts := re.FindStringSubmatch(passport.SubjectID)
-	if len(parts) != 2 {
-		return "", fmt.Errorf("failed to extract project ID from subject ID: %s", passport.SubjectID)
-	}
-
-	return parts[1], nil
 }

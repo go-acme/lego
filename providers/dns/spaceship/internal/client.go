@@ -41,38 +41,6 @@ func NewClient(apiKey, apiSecret string) (*Client, error) {
 	}, nil
 }
 
-func (c *Client) do(req *http.Request, result any) error {
-	req.Header.Add("X-Api-Secret", c.apiSecret)
-	req.Header.Add("X-Api-Key", c.apiKey)
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return errutils.NewHTTPDoError(req, err)
-	}
-
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode/100 != 2 {
-		return parseError(req, resp)
-	}
-
-	if result == nil {
-		return nil
-	}
-
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return errutils.NewReadResponseError(req, resp.StatusCode, err)
-	}
-
-	err = json.Unmarshal(raw, result)
-	if err != nil {
-		return errutils.NewUnmarshalError(req, resp.StatusCode, raw, err)
-	}
-
-	return nil
-}
-
 func (c *Client) AddRecord(ctx context.Context, domain string, record Record) error {
 	endpoint := c.BaseURL.JoinPath("dns", "records", domain)
 
@@ -111,6 +79,38 @@ func (c *Client) GetRecords(ctx context.Context, domain string) ([]Record, error
 	}
 
 	return result.Items, nil
+}
+
+func (c *Client) do(req *http.Request, result any) error {
+	req.Header.Add("X-Api-Secret", c.apiSecret)
+	req.Header.Add("X-Api-Key", c.apiKey)
+
+	resp, err := c.HTTPClient.Do(req)
+	if err != nil {
+		return errutils.NewHTTPDoError(req, err)
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode/100 != 2 {
+		return parseError(req, resp)
+	}
+
+	if result == nil {
+		return nil
+	}
+
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return errutils.NewReadResponseError(req, resp.StatusCode, err)
+	}
+
+	err = json.Unmarshal(raw, result)
+	if err != nil {
+		return errutils.NewUnmarshalError(req, resp.StatusCode, raw, err)
+	}
+
+	return nil
 }
 
 func newJSONRequest(ctx context.Context, method string, endpoint *url.URL, payload any) (*http.Request, error) {

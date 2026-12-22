@@ -161,18 +161,6 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	})
 }
 
-func (d *DNSProvider) waitFor(ctx context.Context, operation func() error) error {
-	err := wait.Retry(ctx, operation,
-		backoff.WithBackOff(backoff.NewConstantBackOff(2*time.Second)),
-		backoff.WithMaxElapsedTime(60*time.Second),
-	)
-	if err != nil {
-		return fmt.Errorf("f5xc: %w", err)
-	}
-
-	return nil
-}
-
 // CleanUp removes the TXT record matching the specified parameters.
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
@@ -199,4 +187,16 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 // Adjusting here to cope with spikes in propagation times.
 func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
+}
+
+func (d *DNSProvider) waitFor(ctx context.Context, operation func() error) error {
+	err := wait.Retry(ctx, operation,
+		backoff.WithBackOff(backoff.NewConstantBackOff(2*time.Second)),
+		backoff.WithMaxElapsedTime(60*time.Second),
+	)
+	if err != nil {
+		return fmt.Errorf("f5xc: %w", err)
+	}
+
+	return nil
 }

@@ -61,36 +61,6 @@ func (c *Client) GetZoneID(ctx context.Context, zone string, privateZone bool) (
 	return "", fmt.Errorf("zone %s not found", zone)
 }
 
-// https://docs.otc.t-systems.com/domain-name-service/api-ref/apis/public_zone_management/querying_public_zones.html
-func (c *Client) getZones(ctx context.Context, zone string, privateZone bool) (*ZonesResponse, error) {
-	c.muBaseURL.Lock()
-	endpoint := c.baseURL.JoinPath("zones")
-	c.muBaseURL.Unlock()
-
-	query := endpoint.Query()
-	query.Set("name", zone)
-
-	if privateZone {
-		query.Set("type", "private")
-	}
-
-	endpoint.RawQuery = query.Encode()
-
-	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	zones := new(ZonesResponse)
-
-	err = c.do(req, zones)
-	if err != nil {
-		return nil, err
-	}
-
-	return zones, nil
-}
-
 func (c *Client) GetRecordSetID(ctx context.Context, zoneID, fqdn string) (string, error) {
 	recordSetsRes, err := c.getRecordSet(ctx, zoneID, fqdn)
 	if err != nil {
@@ -110,32 +80,6 @@ func (c *Client) GetRecordSetID(ctx context.Context, zoneID, fqdn string) (strin
 	}
 
 	return recordSetsRes.RecordSets[0].ID, nil
-}
-
-// https://docs.otc.t-systems.com/domain-name-service/api-ref/apis/record_set_management/querying_all_record_sets.html
-func (c *Client) getRecordSet(ctx context.Context, zoneID, fqdn string) (*RecordSetsResponse, error) {
-	c.muBaseURL.Lock()
-	endpoint := c.baseURL.JoinPath("zones", zoneID, "recordsets")
-	c.muBaseURL.Unlock()
-
-	query := endpoint.Query()
-	query.Set("type", "TXT")
-	query.Set("name", fqdn)
-	endpoint.RawQuery = query.Encode()
-
-	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	recordSetsRes := new(RecordSetsResponse)
-
-	err = c.do(req, recordSetsRes)
-	if err != nil {
-		return nil, err
-	}
-
-	return recordSetsRes, nil
 }
 
 // CreateRecordSet creates a record.
@@ -166,6 +110,62 @@ func (c *Client) DeleteRecordSet(ctx context.Context, zoneID, recordID string) e
 	}
 
 	return c.do(req, nil)
+}
+
+// https://docs.otc.t-systems.com/domain-name-service/api-ref/apis/public_zone_management/querying_public_zones.html
+func (c *Client) getZones(ctx context.Context, zone string, privateZone bool) (*ZonesResponse, error) {
+	c.muBaseURL.Lock()
+	endpoint := c.baseURL.JoinPath("zones")
+	c.muBaseURL.Unlock()
+
+	query := endpoint.Query()
+	query.Set("name", zone)
+
+	if privateZone {
+		query.Set("type", "private")
+	}
+
+	endpoint.RawQuery = query.Encode()
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	zones := new(ZonesResponse)
+
+	err = c.do(req, zones)
+	if err != nil {
+		return nil, err
+	}
+
+	return zones, nil
+}
+
+// https://docs.otc.t-systems.com/domain-name-service/api-ref/apis/record_set_management/querying_all_record_sets.html
+func (c *Client) getRecordSet(ctx context.Context, zoneID, fqdn string) (*RecordSetsResponse, error) {
+	c.muBaseURL.Lock()
+	endpoint := c.baseURL.JoinPath("zones", zoneID, "recordsets")
+	c.muBaseURL.Unlock()
+
+	query := endpoint.Query()
+	query.Set("type", "TXT")
+	query.Set("name", fqdn)
+	endpoint.RawQuery = query.Encode()
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	recordSetsRes := new(RecordSetsResponse)
+
+	err = c.do(req, recordSetsRes)
+	if err != nil {
+		return nil, err
+	}
+
+	return recordSetsRes, nil
 }
 
 func (c *Client) do(req *http.Request, result any) error {

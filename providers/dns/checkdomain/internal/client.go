@@ -88,68 +88,6 @@ func (c *Client) GetDomainIDByName(ctx context.Context, name string) (int, error
 	return domainNotFound, errors.New("domain not found")
 }
 
-func (c *Client) listDomains(ctx context.Context) ([]*Domain, error) {
-	endpoint := c.BaseURL.JoinPath("v1", "domains")
-
-	// Checkdomain also provides a query param 'query' which allows filtering domains for a string.
-	// But that functionality is kinda broken,
-	// so we scan through the whole list of registered domains to later find the one that is of interest to us.
-	q := endpoint.Query()
-	q.Set("limit", strconv.Itoa(maxLimit))
-
-	currentPage := 1
-	totalPages := maxInt
-
-	var domains []*Domain
-
-	for currentPage <= totalPages {
-		q.Set("page", strconv.Itoa(currentPage))
-		endpoint.RawQuery = q.Encode()
-
-		req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-		if err != nil {
-			return nil, fmt.Errorf("failed to make request: %w", err)
-		}
-
-		var result DomainListingResponse
-
-		err = c.do(req, &result)
-		if err != nil {
-			return nil, fmt.Errorf("failed to send domain listing request: %w", err)
-		}
-
-		// This is the first response,
-		// so we update totalPages and allocate the slice memory.
-		if totalPages == maxInt {
-			totalPages = result.Pages
-			domains = make([]*Domain, 0, result.Total)
-		}
-
-		domains = append(domains, result.Embedded.Domains...)
-		currentPage++
-	}
-
-	return domains, nil
-}
-
-func (c *Client) getNameserverInfo(ctx context.Context, domainID int) (*NameserverResponse, error) {
-	endpoint := c.BaseURL.JoinPath("v1", "domains", strconv.Itoa(domainID), "nameservers")
-
-	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	result := &NameserverResponse{}
-
-	err = c.do(req, result)
-	if err != nil {
-		return nil, err
-	}
-
-	return result, nil
-}
-
 func (c *Client) CheckNameservers(ctx context.Context, domainID int) error {
 	info, err := c.getNameserverInfo(ctx, domainID)
 	if err != nil {
@@ -227,6 +165,12 @@ func (c *Client) DeleteTXTRecord(ctx context.Context, domainID int, recordName, 
 	return c.replaceRecords(ctx, domainID, recordsToKeep)
 }
 
+func (c *Client) CleanCache(fqdn string) {
+	c.domainIDMu.Lock()
+	delete(c.domainIDMapping, fqdn)
+	c.domainIDMu.Unlock()
+}
+
 func (c *Client) getDomainInfo(ctx context.Context, domainID int) (*DomainResponse, error) {
 	endpoint := c.BaseURL.JoinPath("v1", "domains", strconv.Itoa(domainID))
 
@@ -236,6 +180,68 @@ func (c *Client) getDomainInfo(ctx context.Context, domainID int) (*DomainRespon
 	}
 
 	result := new(DomainResponse)
+
+	err = c.do(req, result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
+}
+
+func (c *Client) listDomains(ctx context.Context) ([]*Domain, error) {
+	endpoint := c.BaseURL.JoinPath("v1", "domains")
+
+	// Checkdomain also provides a query param 'query' which allows filtering domains for a string.
+	// But that functionality is kinda broken,
+	// so we scan through the whole list of registered domains to later find the one that is of interest to us.
+	q := endpoint.Query()
+	q.Set("limit", strconv.Itoa(maxLimit))
+
+	currentPage := 1
+	totalPages := maxInt
+
+	var domains []*Domain
+
+	for currentPage <= totalPages {
+		q.Set("page", strconv.Itoa(currentPage))
+		endpoint.RawQuery = q.Encode()
+
+		req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+		if err != nil {
+			return nil, fmt.Errorf("failed to make request: %w", err)
+		}
+
+		var result DomainListingResponse
+
+		err = c.do(req, &result)
+		if err != nil {
+			return nil, fmt.Errorf("failed to send domain listing request: %w", err)
+		}
+
+		// This is the first response,
+		// so we update totalPages and allocate the slice memory.
+		if totalPages == maxInt {
+			totalPages = result.Pages
+			domains = make([]*Domain, 0, result.Total)
+		}
+
+		domains = append(domains, result.Embedded.Domains...)
+		currentPage++
+	}
+
+	return domains, nil
+}
+
+func (c *Client) getNameserverInfo(ctx context.Context, domainID int) (*NameserverResponse, error) {
+	endpoint := c.BaseURL.JoinPath("v1", "domains", strconv.Itoa(domainID), "nameservers")
+
+	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	result := &NameserverResponse{}
 
 	err = c.do(req, result)
 	if err != nil {
@@ -327,12 +333,6 @@ func (c *Client) do(req *http.Request, result any) error {
 	}
 
 	return nil
-}
-
-func (c *Client) CleanCache(fqdn string) {
-	c.domainIDMu.Lock()
-	delete(c.domainIDMapping, fqdn)
-	c.domainIDMu.Unlock()
 }
 
 func skipRecord(recordName, recordValue string, record *Record, nsInfo *NameserverResponse) bool {

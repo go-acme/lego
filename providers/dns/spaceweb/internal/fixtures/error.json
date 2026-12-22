@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "version": "0.1",
+  "id": "20183910121.UPNWsDxwmn",
+  "error": {
+    "code": -32601,
+    "message": "Object not found"
+  }
+}

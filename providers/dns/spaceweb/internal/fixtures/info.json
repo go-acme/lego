@@ -1,0 +1,47 @@
+{
+  "jsonrpc": "2.0",
+  "id": "20183995523.MO4E9baKRr",
+  "result": [
+    {
+      "name": "",
+      "value": "10.18.5.59",
+      "index": 0,
+      "canChange": "true",
+      "sel": "A",
+      "type": "A",
+      "category": "zoneMain"
+    },
+    {
+      "name": "autoconfig",
+      "value": "autoconfig.spaceweb.ru.",
+      "type": "CNAME",
+      "index": 2,
+      "category": "subdom"
+    },
+    {
+      "value": "mx1.spaceweb.ru.",
+      "priority": "10",
+      "name": "",
+      "index": 0,
+      "category": "mx",
+      "type": "MX"
+    },
+    {
+      "domain": "@",
+      "ttl": "600",
+      "value": "v=spf1 include:_spf.spaceweb.ru ~all",
+      "index": 0,
+      "main": 1,
+      "category": "mainTxt",
+      "type": "TXT"
+    },
+    {
+      "domain": "_acme-challenge",
+      "ttl": "600",
+      "value": "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+      "index": "1",
+      "category": "txt",
+      "type": "TXT"
+    }
+  ]
+}

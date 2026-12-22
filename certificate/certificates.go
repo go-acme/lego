@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"context"
 	"crypto"
+	"crypto/rand"
 	"crypto/x509"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"time"
 
@@ -347,10 +349,7 @@ func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acm
 		return nil, err
 	}
 
-	commonName := ""
-	if len(domains[0]) <= 64 && request.EnableCommonName {
-		commonName = domains[0]
-	}
+	template := &x509.CertificateRequest{}
 
 	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
 	// https://www.rfc-editor.org/info/rfc8555/#section-7.4
@@ -359,25 +358,23 @@ func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acm
 	//   "identifiers" or "authorizations" elements in the returned order
 	//   object.
 
-	var san []string
-	if commonName != "" {
-		san = append(san, commonName)
+	if len(domains[0]) <= 64 && request.EnableCommonName {
+		template.Subject.CommonName = domains[0]
+
+		addSAN(template, template.Subject.CommonName)
 	}
 
 	for _, auth := range order.Identifiers {
-		if auth.Value != commonName {
-			san = append(san, auth.Value)
+		if auth.Value != template.Subject.CommonName {
+			addSAN(template, auth.Value)
 		}
 	}
 
-	csrOptions := certcrypto.CSROptions{
-		Domain:         commonName,
-		SAN:            san,
-		MustStaple:     request.MustStaple,
-		EmailAddresses: request.EmailAddresses,
+	if request.MustStaple {
+		template.Extensions = append(template.Extensions, certcrypto.OCSPMustStapleExtension())
 	}
 
-	csr, err := certcrypto.CreateCSR(privateKey, csrOptions)
+	csr, err := x509.CreateCertificateRequest(rand.Reader, template, privateKey)
 	if err != nil {
 		return nil, err
 	}
@@ -693,4 +690,12 @@ func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {
 	}
 
 	return certcrypto.GeneratePrivateKey(request.KeyType)
+}
+
+func addSAN(template *x509.CertificateRequest, san string) {
+	if ip := net.ParseIP(san); ip != nil {
+		template.IPAddresses = append(template.IPAddresses, ip)
+	} else {
+		template.DNSNames = append(template.DNSNames, san)
+	}
 }

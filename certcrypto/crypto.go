@@ -54,6 +54,8 @@ type CSROptions struct {
 	EmailAddresses []string
 }
 
+// CreateCSR creates an encoded CSR.
+// TODO(ldez): maybe deprecate it in the future (unused).
 func CreateCSR(privateKey crypto.Signer, opts CSROptions) ([]byte, error) {
 	var (
 		dnsNames    []string

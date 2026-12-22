@@ -222,6 +222,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/siteeu"
 	"github.com/go-acme/lego/v5/providers/dns/sonic"
 	"github.com/go-acme/lego/v5/providers/dns/spaceship"
+	"github.com/go-acme/lego/v5/providers/dns/spaceweb"
 	"github.com/go-acme/lego/v5/providers/dns/stackpath"
 	"github.com/go-acme/lego/v5/providers/dns/stationcz"
 	"github.com/go-acme/lego/v5/providers/dns/subreg"
@@ -696,6 +697,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return sonic.NewDNSProvider()
 	case "spaceship":
 		return spaceship.NewDNSProvider()
+	case "spaceweb":
+		return spaceweb.NewDNSProvider()
 	case "stackpath":
 		return stackpath.NewDNSProvider()
 	case "stationcz":
@@ -1000,6 +1003,7 @@ func GetProviderCodes() []string {
 		"siteeu",
 		"sonic",
 		"spaceship",
+		"spaceweb",
 		"stackpath",
 		"stationcz",
 		"subreg",

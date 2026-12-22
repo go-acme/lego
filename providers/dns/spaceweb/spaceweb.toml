@@ -1,0 +1,32 @@
+Name = "SpaceWeb"
+Description = ''''''
+URL = "https://sweb.ru/"
+Code = "spaceweb"
+Since = "v5.11.0"
+
+Example = '''
+SPACEWEB_LOGIN="xxx" \
+SPACEWEB_PASSWORD="yyy" \
+lego run --dns spaceweb -d '*.example.com' -d example.com
+'''
+
+Additional = '''
+## Two-factor authentication
+
+If the two-factor authentication (TOTP) is enabled on the account, the TOTP secret (`SPACEWEB_TOTP_SECRET`) is required.
+
+The secret can be found in the control panel: "Profile" → "Security" → "Show key" (next to the enabled TOTP).
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    SPACEWEB_LOGIN = "Account login"
+    SPACEWEB_PASSWORD = "Account password"
+  [Configuration.Additional]
+    SPACEWEB_TOTP_SECRET = "TOTP secret (required only if the two-factor authentication is enabled)"
+    SPACEWEB_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 30)"
+    SPACEWEB_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 600)"
+    SPACEWEB_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://apidoc.sweb.ru/domains/dns"

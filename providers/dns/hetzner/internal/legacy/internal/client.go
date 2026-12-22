@@ -53,45 +53,6 @@ func (c *Client) GetTxtRecord(ctx context.Context, name, value, zoneID string) (
 	return nil, fmt.Errorf("could not find record: zone ID: %s; Record: %s", zoneID, name)
 }
 
-// https://dns.hetzner.com/api-docs#operation/GetRecords
-func (c *Client) getRecords(ctx context.Context, zoneID string) (*DNSRecords, error) {
-	endpoint := c.baseURL.JoinPath("api", "v1", "records")
-
-	query := endpoint.Query()
-	query.Set("zone_id", zoneID)
-	endpoint.RawQuery = query.Encode()
-
-	req, err := c.newRequest(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return nil, errutils.NewHTTPDoError(req, err)
-	}
-
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errutils.NewUnexpectedResponseStatusCodeError(req, resp)
-	}
-
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, errutils.NewReadResponseError(req, resp.StatusCode, err)
-	}
-
-	records := &DNSRecords{}
-
-	err = json.Unmarshal(raw, records)
-	if err != nil {
-		return nil, errutils.NewUnmarshalError(req, resp.StatusCode, raw, err)
-	}
-
-	return records, nil
-}
-
 // CreateRecord creates a DNS record.
 // https://dns.hetzner.com/api-docs#operation/CreateRecord
 func (c *Client) CreateRecord(ctx context.Context, record DNSRecord) error {
@@ -154,6 +115,45 @@ func (c *Client) GetZoneID(ctx context.Context, domain string) (string, error) {
 	}
 
 	return "", fmt.Errorf("could not get zone for domain %s not found", domain)
+}
+
+// https://dns.hetzner.com/api-docs#operation/GetRecords
+func (c *Client) getRecords(ctx context.Context, zoneID string) (*DNSRecords, error) {
+	endpoint := c.baseURL.JoinPath("api", "v1", "records")
+
+	query := endpoint.Query()
+	query.Set("zone_id", zoneID)
+	endpoint.RawQuery = query.Encode()
+
+	req, err := c.newRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := c.HTTPClient.Do(req)
+	if err != nil {
+		return nil, errutils.NewHTTPDoError(req, err)
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, errutils.NewUnexpectedResponseStatusCodeError(req, resp)
+	}
+
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, errutils.NewReadResponseError(req, resp.StatusCode, err)
+	}
+
+	records := &DNSRecords{}
+
+	err = json.Unmarshal(raw, records)
+	if err != nil {
+		return nil, errutils.NewUnmarshalError(req, resp.StatusCode, raw, err)
+	}
+
+	return records, nil
 }
 
 // https://dns.hetzner.com/api-docs#operation/GetZones

@@ -51,6 +51,41 @@ func (c *Client) GetDomainID(ctx context.Context, domainName string) (string, er
 	return "", fmt.Errorf("no such domain: %s", domainName)
 }
 
+// GetRecordID returns an ID of specified record.
+func (c *Client) GetRecordID(ctx context.Context, domainID, recordName, recordType, data string) (string, error) {
+	recordList, err := c.getRecords(ctx, domainID)
+	if err != nil {
+		return "", err
+	}
+
+	for _, record := range recordList.Records {
+		if record.Name == recordName && record.Type == recordType && record.Data == data {
+			return record.ID, nil
+		}
+	}
+
+	return "", errors.New("no such record")
+}
+
+// CreateRecord adds new record.
+func (c *Client) CreateRecord(ctx context.Context, domainID string, record Record) error {
+	_, err := c.createRecord(ctx, domainID, record)
+	return err
+}
+
+// DeleteRecord removes specified record.
+// https://doc.conoha.jp/reference/api-vps2/api-dns-vps2/paas-dns-delete-a-record-v2/?btn_id=reference-paas-dns-create-record-v2--sidebar_reference-paas-dns-delete-a-record-v2
+func (c *Client) DeleteRecord(ctx context.Context, domainID, recordID string) error {
+	endpoint := c.baseURL.JoinPath("v1", "domains", domainID, "records", recordID)
+
+	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
+	if err != nil {
+		return err
+	}
+
+	return c.do(req, nil)
+}
+
 // https://doc.conoha.jp/reference/api-vps2/api-dns-vps2/paas-dns-list-domains-v2/?btn_id=reference-api-vps2--sidebar_reference-paas-dns-list-domains-v2
 func (c *Client) getDomains(ctx context.Context) (*DomainListResponse, error) {
 	endpoint := c.baseURL.JoinPath("v1", "domains")
@@ -68,22 +103,6 @@ func (c *Client) getDomains(ctx context.Context) (*DomainListResponse, error) {
 	}
 
 	return result, nil
-}
-
-// GetRecordID returns an ID of specified record.
-func (c *Client) GetRecordID(ctx context.Context, domainID, recordName, recordType, data string) (string, error) {
-	recordList, err := c.getRecords(ctx, domainID)
-	if err != nil {
-		return "", err
-	}
-
-	for _, record := range recordList.Records {
-		if record.Name == recordName && record.Type == recordType && record.Data == data {
-			return record.ID, nil
-		}
-	}
-
-	return "", errors.New("no such record")
 }
 
 // https://doc.conoha.jp/reference/api-vps2/api-dns-vps2/paas-dns-list-records-in-a-domain-v2/?btn_id=reference-paas-dns-list-domains-v2--sidebar_reference-paas-dns-list-records-in-a-domain-v2
@@ -105,12 +124,6 @@ func (c *Client) getRecords(ctx context.Context, domainID string) (*RecordListRe
 	return result, nil
 }
 
-// CreateRecord adds new record.
-func (c *Client) CreateRecord(ctx context.Context, domainID string, record Record) error {
-	_, err := c.createRecord(ctx, domainID, record)
-	return err
-}
-
 // https://doc.conoha.jp/reference/api-vps2/api-dns-vps2/paas-dns-create-record-v2/?btn_id=reference-paas-dns-list-records-in-a-domain-v2--sidebar_reference-paas-dns-create-record-v2
 func (c *Client) createRecord(ctx context.Context, domainID string, record Record) (*Record, error) {
 	endpoint := c.baseURL.JoinPath("v1", "domains", domainID, "records")
@@ -128,19 +141,6 @@ func (c *Client) createRecord(ctx context.Context, domainID string, record Recor
 	}
 
 	return result, nil
-}
-
-// DeleteRecord removes specified record.
-// https://doc.conoha.jp/reference/api-vps2/api-dns-vps2/paas-dns-delete-a-record-v2/?btn_id=reference-paas-dns-create-record-v2--sidebar_reference-paas-dns-delete-a-record-v2
-func (c *Client) DeleteRecord(ctx context.Context, domainID, recordID string) error {
-	endpoint := c.baseURL.JoinPath("v1", "domains", domainID, "records", recordID)
-
-	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
-	if err != nil {
-		return err
-	}
-
-	return c.do(req, nil)
 }
 
 func (c *Client) do(req *http.Request, result any) error {

@@ -142,6 +142,12 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 	return nil
 }
 
+// Timeout returns the timeout and interval to use when checking for DNS propagation.
+// Adjusting here to cope with spikes in propagation times.
+func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
+	return d.config.PropagationTimeout, d.config.PollingInterval
+}
+
 func (d *DNSProvider) findRecordID(zoneName, tokenValue string) (string, error) {
 	lrr := &baidudns.ListRecordRequest{}
 
@@ -165,10 +171,4 @@ func (d *DNSProvider) findRecordID(zoneName, tokenValue string) (string, error) 
 	}
 
 	return "", errors.New("record not found")
-}
-
-// Timeout returns the timeout and interval to use when checking for DNS propagation.
-// Adjusting here to cope with spikes in propagation times.
-func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
-	return d.config.PropagationTimeout, d.config.PollingInterval
 }

@@ -46,6 +46,48 @@ func (o *OrderService) NewWithIdentifiers(ctx context.Context, identifiers []acm
 	return o.newOrder(ctx, uniqueIdentifiers(identifiers), opts)
 }
 
+// Get Gets an order.
+func (o *OrderService) Get(ctx context.Context, orderURL string) (acme.ExtendedOrder, error) {
+	if orderURL == "" {
+		return acme.ExtendedOrder{}, errors.New("order[get]: empty URL")
+	}
+
+	var order acme.Order
+
+	resp, err := o.core.postAsGet(ctx, orderURL, &order)
+	if err != nil {
+		return acme.ExtendedOrder{}, err
+	}
+
+	return acme.ExtendedOrder{
+		Order:      order,
+		RetryAfter: hheaders.GetRetryAfter(resp),
+	}, nil
+}
+
+// UpdateForCSR Updates an order for a CSR.
+func (o *OrderService) UpdateForCSR(ctx context.Context, orderURL string, csr []byte) (acme.ExtendedOrder, error) {
+	csrMsg := acme.CSRMessage{
+		Csr: base64.RawURLEncoding.EncodeToString(csr),
+	}
+
+	var order acme.Order
+
+	resp, err := o.core.post(ctx, orderURL, csrMsg, &order)
+	if err != nil {
+		return acme.ExtendedOrder{}, err
+	}
+
+	if order.Status == acme.StatusInvalid {
+		return acme.ExtendedOrder{}, fmt.Errorf("invalid order: %w", order.Err())
+	}
+
+	return acme.ExtendedOrder{
+		Order:      order,
+		RetryAfter: hheaders.GetRetryAfter(resp),
+	}, nil
+}
+
 func (o *OrderService) newOrder(ctx context.Context, identifiers []acme.Identifier, opts *OrderOptions) (acme.ExtendedOrder, error) {
 	orderReq := acme.Order{Identifiers: identifiers}
 
@@ -110,48 +152,6 @@ func (o *OrderService) newOrder(ctx context.Context, identifiers []acme.Identifi
 	return acme.ExtendedOrder{
 		Order:      order,
 		Location:   hheaders.GetLocation(resp),
-		RetryAfter: hheaders.GetRetryAfter(resp),
-	}, nil
-}
-
-// Get Gets an order.
-func (o *OrderService) Get(ctx context.Context, orderURL string) (acme.ExtendedOrder, error) {
-	if orderURL == "" {
-		return acme.ExtendedOrder{}, errors.New("order[get]: empty URL")
-	}
-
-	var order acme.Order
-
-	resp, err := o.core.postAsGet(ctx, orderURL, &order)
-	if err != nil {
-		return acme.ExtendedOrder{}, err
-	}
-
-	return acme.ExtendedOrder{
-		Order:      order,
-		RetryAfter: hheaders.GetRetryAfter(resp),
-	}, nil
-}
-
-// UpdateForCSR Updates an order for a CSR.
-func (o *OrderService) UpdateForCSR(ctx context.Context, orderURL string, csr []byte) (acme.ExtendedOrder, error) {
-	csrMsg := acme.CSRMessage{
-		Csr: base64.RawURLEncoding.EncodeToString(csr),
-	}
-
-	var order acme.Order
-
-	resp, err := o.core.post(ctx, orderURL, csrMsg, &order)
-	if err != nil {
-		return acme.ExtendedOrder{}, err
-	}
-
-	if order.Status == acme.StatusInvalid {
-		return acme.ExtendedOrder{}, fmt.Errorf("invalid order: %w", order.Err())
-	}
-
-	return acme.ExtendedOrder{
-		Order:      order,
 		RetryAfter: hheaders.GetRetryAfter(resp),
 	}, nil
 }

@@ -57,38 +57,6 @@ func (c *Identifier) Login(ctx context.Context) (string, error) {
 	})
 }
 
-// login performs a customer login.
-// https://support.euserv.com/api-doc/#api-Customer-login
-func (c *Identifier) login(ctx context.Context, request LoginRequest) (string, error) {
-	endpoint, err := url.Parse(c.BaseURL)
-	if err != nil {
-		return "", err
-	}
-
-	query := endpoint.Query()
-	query.Set("subaction", "login")
-	endpoint.RawQuery = query.Encode()
-
-	req, err := newHTTPRequest(ctx, endpoint, request)
-	if err != nil {
-		return "", err
-	}
-
-	var response APIResponse
-
-	err = c.do(req, &response)
-	if err != nil {
-		return "", err
-	}
-
-	data, err := extractResponse[Session](response)
-	if err != nil {
-		return "", err
-	}
-
-	return data.ID.Value, nil
-}
-
 // Logout performs a customer logout and end the given session.
 // https://support.euserv.com/api-doc/#api-Customer-logout
 func (c *Identifier) Logout(ctx context.Context) error {
@@ -119,6 +87,38 @@ func (c *Identifier) Logout(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// login performs a customer login.
+// https://support.euserv.com/api-doc/#api-Customer-login
+func (c *Identifier) login(ctx context.Context, request LoginRequest) (string, error) {
+	endpoint, err := url.Parse(c.BaseURL)
+	if err != nil {
+		return "", err
+	}
+
+	query := endpoint.Query()
+	query.Set("subaction", "login")
+	endpoint.RawQuery = query.Encode()
+
+	req, err := newHTTPRequest(ctx, endpoint, request)
+	if err != nil {
+		return "", err
+	}
+
+	var response APIResponse
+
+	err = c.do(req, &response)
+	if err != nil {
+		return "", err
+	}
+
+	data, err := extractResponse[Session](response)
+	if err != nil {
+		return "", err
+	}
+
+	return data.ID.Value, nil
 }
 
 // getSessionID gets a new session id.

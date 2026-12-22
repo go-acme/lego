@@ -254,6 +254,38 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 	return nil
 }
 
+// CleanUp removes the TXT record matching the specified parameters.
+func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
+	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
+
+	zone, err := d.getHostedZone(ctx, info.EffectiveFQDN)
+	if err != nil {
+		return fmt.Errorf("googlecloud: %w", err)
+	}
+
+	records, err := d.findTxtRecords(zone, info.EffectiveFQDN)
+	if err != nil {
+		return fmt.Errorf("googlecloud: %w", err)
+	}
+
+	if len(records) == 0 {
+		return nil
+	}
+
+	_, err = d.client.Changes.Create(d.config.Project, zone, &gdns.Change{Deletions: records}).Do()
+	if err != nil {
+		return fmt.Errorf("googlecloud: %w", err)
+	}
+
+	return nil
+}
+
+// Timeout customizes the timeout values used by the ACME package for checking
+// DNS record validity.
+func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
+	return d.config.PropagationTimeout, d.config.PollingInterval
+}
+
 func (d *DNSProvider) applyChanges(ctx context.Context, zone string, change *gdns.Change) error {
 	if d.config.Debug {
 		data, _ := json.Marshal(change)
@@ -301,38 +333,6 @@ func (d *DNSProvider) applyChanges(ctx context.Context, zone string, change *gdn
 		backoff.WithBackOff(backoff.NewConstantBackOff(3*time.Second)),
 		backoff.WithMaxElapsedTime(30*time.Second),
 	)
-}
-
-// CleanUp removes the TXT record matching the specified parameters.
-func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
-	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
-
-	zone, err := d.getHostedZone(ctx, info.EffectiveFQDN)
-	if err != nil {
-		return fmt.Errorf("googlecloud: %w", err)
-	}
-
-	records, err := d.findTxtRecords(zone, info.EffectiveFQDN)
-	if err != nil {
-		return fmt.Errorf("googlecloud: %w", err)
-	}
-
-	if len(records) == 0 {
-		return nil
-	}
-
-	_, err = d.client.Changes.Create(d.config.Project, zone, &gdns.Change{Deletions: records}).Do()
-	if err != nil {
-		return fmt.Errorf("googlecloud: %w", err)
-	}
-
-	return nil
-}
-
-// Timeout customizes the timeout values used by the ACME package for checking
-// DNS record validity.
-func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
-	return d.config.PropagationTimeout, d.config.PollingInterval
 }
 
 // getHostedZone returns the managed-zone.

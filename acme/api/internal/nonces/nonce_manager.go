@@ -51,6 +51,10 @@ func (n *Manager) Pop() (string, bool) {
 	return nonce, true
 }
 
+func (n *Manager) NewNonceSource(ctx context.Context) jose.NonceSource {
+	return NewNonceSource(ctx, n)
+}
+
 func (n *Manager) getNonce(ctx context.Context) (string, error) {
 	if nonce, ok := n.Pop(); ok {
 		return nonce, nil
@@ -78,10 +82,6 @@ func GetFromResponse(resp *http.Response) (string, error) {
 	}
 
 	return nonce, nil
-}
-
-func (n *Manager) NewNonceSource(ctx context.Context) jose.NonceSource {
-	return NewNonceSource(ctx, n)
 }
 
 var _ jose.NonceSource = (*NonceSource)(nil)

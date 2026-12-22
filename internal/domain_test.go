@@ -32,6 +32,11 @@ func TestPunycodeDomains(t *testing.T) {
 			domains:  []string{"테스트", "テスト", "δοκιμή"},
 			expected: []string{"xn--9t4b11yi5a", "xn--zckzah", "xn--jxalpdlp"},
 		},
+		{
+			desc:     "IPs",
+			domains:  []string{"127.0.0.1", "2001:db8:1234::1"},
+			expected: []string{"127.0.0.1", "2001:db8:1234::1"},
+		},
 	}
 
 	for _, test := range testCases {

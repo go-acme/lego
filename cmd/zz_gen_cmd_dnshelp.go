@@ -4585,6 +4585,27 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/spaceship`)
 
+	case "spaceweb":
+		// generated from: providers/dns/spaceweb/spaceweb.toml
+		ew.writeln(`Configuration for SpaceWeb.`)
+		ew.writeln(`Code:	'spaceweb'`)
+		ew.writeln(`Since:	'v5.11.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "SPACEWEB_LOGIN":	Account login`)
+		ew.writeln(`	- "SPACEWEB_PASSWORD":	Account password`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "SPACEWEB_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "SPACEWEB_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 30)`)
+		ew.writeln(`	- "SPACEWEB_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 600)`)
+		ew.writeln(`	- "SPACEWEB_TOTP_SECRET":	TOTP secret (required only if the two-factor authentication is enabled)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/spaceweb`)
+
 	case "stackpath":
 		// generated from: providers/dns/stackpath/stackpath.toml
 		ew.writeln(`Configuration for Stackpath (DEPRECATED).`)

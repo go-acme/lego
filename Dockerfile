@@ -1,10 +1,10 @@
-FROM golang:1-alpine as builder
+FROM golang:1-alpine AS builder
 
 RUN apk --no-cache --no-progress add make git
 
 WORKDIR /go/lego
 
-ENV GO111MODULE on
+ENV GO111MODULE=on
 
 # Download go modules
 COPY go.mod .

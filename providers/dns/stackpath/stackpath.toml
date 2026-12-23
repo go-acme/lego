@@ -1,6 +1,6 @@
 Name = "Stackpath (DEPRECATED)"
 Description = '''
-The Stackpath DNS provider shut down in 2024.
+Stackpath ceased its operations in 2024.
 '''
 URL = "https://en.wikipedia.org/wiki/StackPath"
 Code = "stackpath"

@@ -46,14 +46,14 @@ type DNSProvider struct{}
 
 // NewDNSProvider returns a DNSProvider instance configured for Stackpath.
 //
-// Deprecated: The Stackpath DNS provider shut down in 2024.
+// Deprecated: Stackpath ceased its operations in 2026.
 func NewDNSProvider() (*DNSProvider, error) {
 	return NewDNSProviderConfig(&Config{})
 }
 
 // NewDNSProviderConfig return a DNSProvider instance configured for Stackpath.
 //
-// Deprecated: The Stackpath DNS provider shut down in 2024.
+// Deprecated: Stackpath ceased its operations in 2026.
 func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 	return nil, errors.New("stackpath: provider has shut down")
 }

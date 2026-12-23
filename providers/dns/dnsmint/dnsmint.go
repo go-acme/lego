@@ -4,15 +4,11 @@ package dnsmint
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
-	"github.com/go-acme/lego/v5/platform/env"
-	"github.com/go-acme/lego/v5/providers/dns/dnsmint/internal"
-	"github.com/go-acme/lego/v5/providers/dns/internal/clientdebug"
 )
 
 // Environment variables names.
@@ -41,94 +37,38 @@ type Config struct {
 
 // NewDefaultConfig returns a default configuration for the DNSProvider.
 func NewDefaultConfig() *Config {
-	return &Config{
-		TTL:                env.GetOrDefaultInt(EnvTTL, dns01.DefaultTTL),
-		PropagationTimeout: env.GetOrDefaultSecond(EnvPropagationTimeout, dns01.DefaultPropagationTimeout),
-		PollingInterval:    env.GetOrDefaultSecond(EnvPollingInterval, dns01.DefaultPollingInterval),
-		HTTPClient: &http.Client{
-			Timeout: env.GetOrDefaultSecond(EnvHTTPTimeout, 30*time.Second),
-		},
-	}
+	return &Config{}
 }
 
 // DNSProvider implements the challenge.Provider interface.
-type DNSProvider struct {
-	config *Config
-	client *internal.Client
-}
+type DNSProvider struct{}
 
 // NewDNSProvider returns a DNSProvider instance configured for DNSMint.
+//
+// Deprecated: DNSMint ceased its operations in 2026.
 func NewDNSProvider() (*DNSProvider, error) {
-	values, err := env.Get(EnvAPIKey)
-	if err != nil {
-		return nil, fmt.Errorf("dnsmint: %w", err)
-	}
-
-	config := NewDefaultConfig()
-	config.APIKey = values[EnvAPIKey]
-
-	return NewDNSProviderConfig(config)
+	return NewDNSProviderConfig(&Config{})
 }
 
 // NewDNSProviderConfig return a DNSProvider instance configured for DNSMint.
+//
+// Deprecated: DNSMint ceased its operations in 2026.
 func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
-	if config == nil {
-		return nil, errors.New("dnsmint: the configuration of the DNS provider is nil")
-	}
-
-	client, err := internal.NewClient(config.APIKey)
-	if err != nil {
-		return nil, fmt.Errorf("dnsmint: %w", err)
-	}
-
-	if config.HTTPClient != nil {
-		client.HTTPClient = config.HTTPClient
-	}
-
-	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
-
-	return &DNSProvider{
-		config: config,
-		client: client,
-	}, nil
+	return nil, errors.New("dnsmint: provider has ceased operations")
 }
 
 // Present creates a TXT record using the specified parameters.
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
-	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
-
-	data := internal.Data{
-		FQDN:  info.EffectiveFQDN,
-		Value: info.Value,
-	}
-
-	err := d.client.Add(ctx, data)
-	if err != nil {
-		return fmt.Errorf("dnsmint: add record: %w", err)
-	}
-
 	return nil
 }
 
 // CleanUp removes the TXT record matching the specified parameters.
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
-	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
-
-	data := internal.Data{
-		FQDN:  info.EffectiveFQDN,
-		Value: info.Value,
-	}
-
-	err := d.client.Remove(ctx, data)
-	if err != nil {
-		return fmt.Errorf("dnsmint: remove record: %w", err)
-	}
-
 	return nil
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.
 // Adjusting here to cope with spikes in propagation times.
 func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
-	return d.config.PropagationTimeout, d.config.PollingInterval
+	return dns01.DefaultPropagationTimeout, dns01.DefaultPollingInterval
 }

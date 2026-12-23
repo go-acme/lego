@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_key",
+    "message": "The API key is missing, wrong or revoked. Send it as: Authorization: Bearer ahdp_..."
+  }
+}

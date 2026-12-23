@@ -144,7 +144,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/dnshomede/">dnsHome.de</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/dnsimple/">DNSimple</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/dnsmint/">DNSMint</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/dnsmint/">DNSMint (DEPRECATED)</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/domainchief/">Domain Chief</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/dode/">Domain Offensive (do.de)</a></td>

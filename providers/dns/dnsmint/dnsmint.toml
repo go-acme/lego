@@ -1,5 +1,7 @@
-Name = "DNSMint"
-Description = ''''''
+Name = "DNSMint (DEPRECATED)"
+Description = '''
+DNSMint ceased its operations in 2026.
+'''
 URL = "https://dnsmint.com/"
 Code = "dnsmint"
 Since = "v5.5.0"

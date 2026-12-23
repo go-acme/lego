@@ -213,6 +213,25 @@ func displayDNSHelp(w io.Writer, name string) error {
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/anyns`)
 
+	case "arabyhost":
+		// generated from: providers/dns/arabyhost/arabyhost.toml
+		ew.writeln(`Configuration for ArabyHost.`)
+		ew.writeln(`Code:	'arabyhost'`)
+		ew.writeln(`Since:	'v5.11.0'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "ARABYHOST_API_KEY":	The API key from the Domain API page of the ArabyHost panel`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "ARABYHOST_HTTP_TIMEOUT":	API request timeout in seconds (Default: 30)`)
+		ew.writeln(`	- "ARABYHOST_POLLING_INTERVAL":	Time between DNS propagation check in seconds (Default: 30)`)
+		ew.writeln(`	- "ARABYHOST_PROPAGATION_TIMEOUT":	Maximum waiting time for DNS propagation in seconds (Default: 1200)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/arabyhost`)
+
 	case "artfiles":
 		// generated from: providers/dns/artfiles/artfiles.toml
 		ew.writeln(`Configuration for ArtFiles.`)

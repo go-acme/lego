@@ -17,6 +17,7 @@ import (
 	"github.com/go-acme/lego/v5/providers/dns/alwaysdata"
 	"github.com/go-acme/lego/v5/providers/dns/anexia"
 	"github.com/go-acme/lego/v5/providers/dns/anyns"
+	"github.com/go-acme/lego/v5/providers/dns/arabyhost"
 	"github.com/go-acme/lego/v5/providers/dns/artfiles"
 	"github.com/go-acme/lego/v5/providers/dns/arvancloud"
 	"github.com/go-acme/lego/v5/providers/dns/auroradns"
@@ -287,6 +288,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return anexia.NewDNSProvider()
 	case "anyns":
 		return anyns.NewDNSProvider()
+	case "arabyhost":
+		return arabyhost.NewDNSProvider()
 	case "artfiles":
 		return artfiles.NewDNSProvider()
 	case "arvancloud":
@@ -798,6 +801,7 @@ func GetProviderCodes() []string {
 		"alwaysdata",
 		"anexia",
 		"anyns",
+		"arabyhost",
 		"artfiles",
 		"arvancloud",
 		"auroradns",

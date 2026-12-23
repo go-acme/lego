@@ -1,0 +1,21 @@
+Name = "ArabyHost"
+Description = ''''''
+URL = "https://arabyhost.com/en/"
+Code = "arabyhost"
+Since = "v5.11.0"
+
+Example = '''
+ARABYHOST_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
+lego run --dns arabyhost -d '*.example.com' -d example.com
+'''
+
+[Configuration]
+  [Configuration.Credentials]
+    ARABYHOST_API_KEY = "The API key from the Domain API page of the ArabyHost panel"
+  [Configuration.Additional]
+    ARABYHOST_POLLING_INTERVAL = "Time between DNS propagation check in seconds (Default: 30)"
+    ARABYHOST_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 1200)"
+    ARABYHOST_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Links]
+  API = "https://arabyhost.com/en/domain-reseller/docs/"

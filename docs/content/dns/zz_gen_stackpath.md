@@ -13,7 +13,7 @@ dnsprovider:
 <!-- providers/dns/stackpath/stackpath.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-The Stackpath DNS provider shut down in 2024.
+Stackpath ceased its operations in 2024.
 
 
 

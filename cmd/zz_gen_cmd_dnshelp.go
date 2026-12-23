@@ -1302,7 +1302,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "dnsmint":
 		// generated from: providers/dns/dnsmint/dnsmint.toml
-		ew.writeln(`Configuration for DNSMint.`)
+		ew.writeln(`Configuration for DNSMint (DEPRECATED).`)
 		ew.writeln(`Code:	'dnsmint'`)
 		ew.writeln(`Since:	'v5.5.0'`)
 		ew.writeln()

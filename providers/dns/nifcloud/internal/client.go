@@ -50,6 +50,7 @@ func NewClient(accessKey, secretKey string) (*Client, error) {
 }
 
 // ChangeResourceRecordSets Call ChangeResourceRecordSets API and return response.
+// https://docs.nifcloud.com/dns/api/ChangeResourceRecordSets.htm
 func (c *Client) ChangeResourceRecordSets(ctx context.Context, hostedZoneID string, input ChangeResourceRecordSetsRequest) (*ChangeResourceRecordSetsResponse, error) {
 	endpoint := c.BaseURL.JoinPath(apiVersion, "hostedzone", hostedZoneID, "rrset")
 
@@ -69,6 +70,7 @@ func (c *Client) ChangeResourceRecordSets(ctx context.Context, hostedZoneID stri
 }
 
 // GetChange Call GetChange API and return response.
+// https://docs.nifcloud.com/dns/api/GetChange.htm
 func (c *Client) GetChange(ctx context.Context, statusID string) (*GetChangeResponse, error) {
 	endpoint := c.BaseURL.JoinPath(apiVersion, "change", statusID)
 
@@ -121,6 +123,7 @@ func (c *Client) do(req *http.Request, result any) error {
 	return nil
 }
 
+// https://docs.nifcloud.com/api/signature.htm
 func (c *Client) sign(req *http.Request) error {
 	if req.Header.Get("Date") == "" {
 		req.Header.Set("Date", time.Now().UTC().Format(http.TimeFormat))

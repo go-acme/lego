@@ -1,6 +1,6 @@
 Name = "Ultradns"
 Description = ''''''
-URL = "https://vercara.com/authoritative-dns"
+URL = "https://www.ultradns.com"
 Code = "ultradns"
 Since = "v4.10.0"
 

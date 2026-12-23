@@ -6,7 +6,7 @@ slug: ultradns
 dnsprovider:
   since:    "v4.10.0"
   code:     "ultradns"
-  url:      "https://vercara.com/authoritative-dns"
+  url:      "https://www.ultradns.com"
 ---
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [Ultradns](https://vercara.com/authoritative-dns).
+Configuration for [Ultradns](https://www.ultradns.com).
 
 
 <!--more-->

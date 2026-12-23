@@ -6,7 +6,7 @@ slug: nifcloud
 dnsprovider:
   since:    "v1.1.0"
   code:     "nifcloud"
-  url:      "https://www.nifcloud.com/"
+  url:      "https://pfs.nifcloud.com/"
 ---
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [NIFCloud](https://www.nifcloud.com/).
+Configuration for [NIFCloud](https://pfs.nifcloud.com/).
 
 
 <!--more-->
@@ -62,7 +62,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://mbaas.nifcloud.com/doc/current/rest/common/format.html)
+- [API documentation](https://docs.nifcloud.com/api/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/nifcloud/nifcloud.toml -->

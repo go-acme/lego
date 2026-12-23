@@ -6,7 +6,7 @@ slug: otc
 dnsprovider:
   since:    "v0.4.1"
   code:     "otc"
-  url:      "https://cloud.telekom.de/en"
+  url:      "https://www.t-cloud-public.com/"
 ---
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [Open Telekom Cloud](https://cloud.telekom.de/en).
+Configuration for [Open Telekom Cloud](https://www.t-cloud-public.com/).
 
 
 <!--more-->
@@ -69,7 +69,7 @@ More information [here]({{% ref "dns#configuration-and-credentials" %}}).
 
 ## More information
 
-- [API documentation](https://docs.otc.t-systems.com/domain-name-service/api-ref/index.html)
+- [API documentation](https://docs.otc.t-systems.com/domain-name-service/api-ref/)
 
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 <!-- providers/dns/otc/otc.toml -->

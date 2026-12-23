@@ -1,6 +1,6 @@
 Name = "Open Telekom Cloud"
 Description = ''''''
-URL = "https://cloud.telekom.de/en"
+URL = "https://www.t-cloud-public.com/"
 Code = "otc"
 Since = "v0.4.1"
 
@@ -28,5 +28,5 @@ lego run --dns otc -d '*.example.com' -d example.com
     OTC_HTTP_TIMEOUT = "API request timeout in seconds (Default: 10)"
 
 [Links]
-  API = "https://docs.otc.t-systems.com/domain-name-service/api-ref/index.html"
+  API = "https://docs.otc.t-systems.com/domain-name-service/api-ref/"
 

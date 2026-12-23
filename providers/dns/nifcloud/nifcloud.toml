@@ -1,6 +1,6 @@
 Name = "NIFCloud"
 Description = ''''''
-URL = "https://www.nifcloud.com/"
+URL = "https://pfs.nifcloud.com/"
 Code = "nifcloud"
 Since = "v1.1.0"
 
@@ -21,4 +21,4 @@ lego run --dns nifcloud -d '*.example.com' -d example.com
     NIFCLOUD_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
 
 [Links]
-  API = "https://mbaas.nifcloud.com/doc/current/rest/common/format.html"
+  API = "https://docs.nifcloud.com/api/"

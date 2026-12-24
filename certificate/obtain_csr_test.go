@@ -13,6 +13,7 @@ import (
 	"github.com/go-acme/lego/v5/acme/api"
 	"github.com/go-acme/lego/v5/internal/tester"
 	"github.com/go-acme/lego/v5/internal/tester/servermock"
+	"github.com/go-acme/lego/v5/log"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -71,7 +72,7 @@ func TestCertifier_getForCSR_orderProcessingRetryAfter(t *testing.T) {
 		Location: server.URL + "/order",
 	}
 
-	_, err = certifier.getForCSR(t.Context(), &Resource{}, order, []byte("test-csr"), false, "")
+	_, err = certifier.getForCSR(t.Context(), log.Default(), &Resource{}, order, []byte("test-csr"), false, "")
 	require.NoError(t, err)
 
 	assert.Equal(t, 3, int(counter.Load()))

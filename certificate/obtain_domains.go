@@ -10,11 +10,8 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api"
 	"github.com/go-acme/lego/v5/certcrypto"
-	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/internal"
-	"github.com/go-acme/lego/v5/internal/errutils"
 	"github.com/go-acme/lego/v5/log"
 )
 
@@ -84,75 +81,37 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		return nil, err
 	}
 
-	csr, err := createCSR(request, identifiers, privateKey)
+	rawCSR, err := createCSR(request, identifiers, privateKey)
 	if err != nil {
 		return nil, err
 	}
 
-	if request.Bundle {
-		log.Info("Obtaining bundled certificate.", log.DomainsAttr(request.Domains))
-	} else {
-		log.Info("Obtaining certificate.", log.DomainsAttr(request.Domains))
-	}
-
-	orderOpts := &api.OrderOptions{
-		NotBefore:      request.NotBefore,
-		NotAfter:       request.NotAfter,
-		Profile:        request.Profile,
-		ReplacesCertID: request.ReplacesCertID,
-	}
-
-	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
+	csr, err := x509.ParseCertificateRequest(rawCSR)
 	if err != nil {
 		return nil, err
 	}
 
-	authz, err := c.getAuthorizations(ctx, order)
-	if err != nil {
-		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
-		return nil, err
+	requestCSR := ObtainForCSRRequest{
+		CSR:                            csr,
+		PrivateKey:                     privateKey,
+		NotBefore:                      request.NotBefore,
+		NotAfter:                       request.NotAfter,
+		Bundle:                         request.Bundle,
+		PreferredChain:                 request.PreferredChain,
+		EnableCommonName:               request.EnableCommonName,
+		Profile:                        request.Profile,
+		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
+		ReplacesCertID:                 request.ReplacesCertID,
 	}
-
-	err = c.resolver.Solve(ctx, authz)
-	if err != nil {
-		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
-		return nil, err
-	}
-
-	log.Info("Validations succeeded; requesting certificates.", log.DomainsAttr(request.Domains))
-
-	failures := errutils.NewDomainsError("certificates")
 
 	certRes := &Resource{
-		ID:         request.Domains[0],
-		Domains:    request.Domains,
-		PrivateKey: certcrypto.PEMEncode(privateKey),
+		ID:      request.Domains[0],
+		Domains: request.Domains,
 	}
 
-	cert, err := c.getForCSR(ctx, certRes, order, csr, request.Bundle, request.PreferredChain)
-	if err != nil {
-		for _, auth := range authz {
-			failures.Add(challenge.GetTargetedDomain(auth), err)
-		}
-	}
+	logger := log.Default().With(log.DomainsAttr(request.Domains))
 
-	if request.AlwaysDeactivateAuthorizations {
-		c.deactivateAuthorizations(ctx, order, true)
-	}
-
-	if cert != nil {
-		cert.KeyType, err = request.EffectiveKeyType()
-		if err != nil {
-			return nil, err
-		}
-
-		cert.PreferredChain = request.PreferredChain
-		cert.Profile = request.Profile
-	}
-
-	return cert, failures.Join()
+	return c.obtainForCSR(ctx, logger, requestCSR, certRes)
 }
 
 func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {

@@ -74,10 +74,25 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 	// start with the common name
 	domains := certcrypto.ExtractDomainsCSR(request.CSR)
 
+	certRes := &Resource{
+		ID:      domains[0],
+		Domains: domains,
+	}
+
+	logger := log.Default().With(log.DomainsAttr(domains))
+
+	return c.obtainForCSR(ctx, logger, request, certRes)
+}
+
+func (c *Certifier) obtainForCSR(ctx context.Context, logger *slog.Logger, request ObtainForCSRRequest, certRes *Resource) (*Resource, error) {
+	if request.CSR == nil {
+		return nil, errors.New("CSR is missing")
+	}
+
 	if request.Bundle {
-		log.Info("Obtaining bundled certificate given a CSR.", log.DomainsAttr(domains))
+		logger.Info("Obtaining bundled certificate.")
 	} else {
-		log.Info("Obtaining certificate given a CSR.", log.DomainsAttr(domains))
+		logger.Info("Obtaining certificate.")
 	}
 
 	orderOpts := &api.OrderOptions{
@@ -108,20 +123,15 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 		return nil, err
 	}
 
-	log.Info("Validations succeeded; requesting certificates.", log.DomainsAttr(domains))
+	logger.Info("Validations succeeded; requesting certificates.")
 
 	failures := errutils.NewDomainsError("certificates")
-
-	certRes := &Resource{
-		ID:      domains[0],
-		Domains: domains,
-	}
 
 	if request.PrivateKey != nil {
 		certRes.PrivateKey = certcrypto.PEMEncode(request.PrivateKey)
 	}
 
-	cert, err := c.getForCSR(ctx, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
+	cert, err := c.getForCSR(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -148,7 +158,7 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 	return cert, failures.Join()
 }
 
-func (c *Certifier) getForCSR(ctx context.Context, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
+func (c *Certifier) getForCSR(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
 	respOrder, err := c.core.Orders.UpdateForCSR(ctx, order.Finalize, csr)
 	if err != nil {
 		return nil, err
@@ -175,10 +185,9 @@ func (c *Certifier) getForCSR(ctx context.Context, certRes *Resource, order acme
 
 	interval := timeout / 60
 
-	log.Info("Waiting for certificates.",
+	logger.Info("Waiting for certificates.",
 		slog.Duration("timeout", timeout),
 		slog.Duration("interval", interval),
-		log.DomainsAttr(certRes.Domains),
 	)
 
 	if respOrder.RetryAfter > 0 {

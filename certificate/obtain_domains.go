@@ -143,32 +143,7 @@ func (c *Certifier) getForOrder(ctx context.Context, order acme.ExtendedOrder, r
 		return nil, err
 	}
 
-	template := &x509.CertificateRequest{}
-
-	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
-	// https://www.rfc-editor.org/info/rfc8555/#section-7.4
-	// says:
-	//   Clients SHOULD NOT make any assumptions about the sort order of
-	//   "identifiers" or "authorizations" elements in the returned order
-	//   object.
-
-	if len(request.Domains[0]) <= 64 && request.EnableCommonName {
-		template.Subject.CommonName = request.Domains[0]
-
-		addSAN(template, template.Subject.CommonName)
-	}
-
-	for _, auth := range order.Identifiers {
-		if auth.Value != template.Subject.CommonName {
-			addSAN(template, auth.Value)
-		}
-	}
-
-	if request.MustStaple {
-		template.Extensions = append(template.Extensions, certcrypto.OCSPMustStapleExtension())
-	}
-
-	csr, err := x509.CreateCertificateRequest(rand.Reader, template, privateKey)
+	csr, err := createCSR(request, order, privateKey)
 	if err != nil {
 		return nil, err
 	}
@@ -194,10 +169,38 @@ func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {
 	return certcrypto.GeneratePrivateKey(request.KeyType)
 }
 
-func addSAN(template *x509.CertificateRequest, san string) {
-	if ip := net.ParseIP(san); ip != nil {
-		template.IPAddresses = append(template.IPAddresses, ip)
-	} else {
-		template.DNSNames = append(template.DNSNames, san)
+func createCSR(request ObtainRequest, order acme.ExtendedOrder, privateKey crypto.Signer) ([]byte, error) {
+	template := &x509.CertificateRequest{}
+
+	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
+	// https://www.rfc-editor.org/info/rfc8555/#section-7.4
+	// says:
+	//   Clients SHOULD NOT make any assumptions about the sort order of
+	//   "identifiers" or "authorizations" elements in the returned order
+	//   object.
+
+	// An IP cannot be a CommonName.
+	// https://www.rfc-editor.org/info/rfc8738#section-6
+
+	if len(request.Domains[0]) <= 64 && request.EnableCommonName && net.ParseIP(request.Domains[0]) == nil {
+		template.Subject.CommonName = request.Domains[0]
+
+		template.DNSNames = append(template.DNSNames, template.Subject.CommonName)
 	}
+
+	for _, auth := range order.Identifiers {
+		if auth.Value != template.Subject.CommonName {
+			if ip := net.ParseIP(auth.Value); ip != nil {
+				template.IPAddresses = append(template.IPAddresses, ip)
+			} else {
+				template.DNSNames = append(template.DNSNames, auth.Value)
+			}
+		}
+	}
+
+	if request.MustStaple {
+		template.Extensions = append(template.Extensions, certcrypto.OCSPMustStapleExtension())
+	}
+
+	return x509.CreateCertificateRequest(rand.Reader, template, privateKey)
 }

@@ -77,6 +77,18 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	request.Domains = internal.PunycodeDomains(request.Domains)
 
+	identifiers := identifiersFromDomains(request.Domains)
+
+	privateKey, err := getObtainRequestPrivateKey(request)
+	if err != nil {
+		return nil, err
+	}
+
+	csr, err := createCSR(request, identifiers, privateKey)
+	if err != nil {
+		return nil, err
+	}
+
 	if request.Bundle {
 		log.Info("Obtaining bundled certificate.", log.DomainsAttr(request.Domains))
 	} else {
@@ -89,8 +101,6 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		Profile:        request.Profile,
 		ReplacesCertID: request.ReplacesCertID,
 	}
-
-	identifiers := identifiersFromDomains(request.Domains)
 
 	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
 	if err != nil {
@@ -115,20 +125,10 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	failures := errutils.NewDomainsError("certificates")
 
-	privateKey, err := getObtainRequestPrivateKey(request)
-	if err != nil {
-		return nil, err
-	}
-
 	certRes := &Resource{
 		ID:         request.Domains[0],
 		Domains:    request.Domains,
 		PrivateKey: certcrypto.PEMEncode(privateKey),
-	}
-
-	csr, err := createCSR(request, identifiers, privateKey)
-	if err != nil {
-		return nil, err
 	}
 
 	cert, err := c.getForCSR(ctx, certRes, order, csr, request.Bundle, request.PreferredChain)

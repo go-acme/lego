@@ -157,7 +157,7 @@ func createCSR(request ObtainRequest, identifiers []acme.Identifier, privateKey 
 	}
 
 	if request.MustStaple {
-		template.Extensions = append(template.Extensions, certcrypto.OCSPMustStapleExtension())
+		template.ExtraExtensions = append(template.ExtraExtensions, certcrypto.OCSPMustStapleExtension())
 	}
 
 	return x509.CreateCertificateRequest(rand.Reader, template, privateKey)

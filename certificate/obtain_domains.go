@@ -113,7 +113,23 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getForOrder(ctx, order, request)
+	privateKey, err := getObtainRequestPrivateKey(request)
+	if err != nil {
+		return nil, err
+	}
+
+	certRes := &Resource{
+		ID:         request.Domains[0],
+		Domains:    request.Domains,
+		PrivateKey: certcrypto.PEMEncode(privateKey),
+	}
+
+	csr, err := createCSR(request, order, privateKey)
+	if err != nil {
+		return nil, err
+	}
+
+	cert, err := c.getForCSR(ctx, certRes, order, csr, request.Bundle, request.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -135,26 +151,6 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 	}
 
 	return cert, failures.Join()
-}
-
-func (c *Certifier) getForOrder(ctx context.Context, order acme.ExtendedOrder, request ObtainRequest) (*Resource, error) {
-	privateKey, err := getObtainRequestPrivateKey(request)
-	if err != nil {
-		return nil, err
-	}
-
-	csr, err := createCSR(request, order, privateKey)
-	if err != nil {
-		return nil, err
-	}
-
-	certRes := &Resource{
-		ID:         request.Domains[0],
-		Domains:    request.Domains,
-		PrivateKey: certcrypto.PEMEncode(privateKey),
-	}
-
-	return c.getForCSR(ctx, certRes, order, csr, request.Bundle, request.PreferredChain)
 }
 
 func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {

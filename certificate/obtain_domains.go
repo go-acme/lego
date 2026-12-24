@@ -75,12 +75,12 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		return nil, errors.New("no domains to obtain a certificate for")
 	}
 
-	domains := internal.PunycodeDomains(request.Domains)
+	request.Domains = internal.PunycodeDomains(request.Domains)
 
 	if request.Bundle {
-		log.Info("Obtaining bundled SAN certificate.", log.DomainsAttr(domains))
+		log.Info("Obtaining bundled SAN certificate.", log.DomainsAttr(request.Domains))
 	} else {
-		log.Info("Obtaining SAN certificate.", log.DomainsAttr(domains))
+		log.Info("Obtaining SAN certificate.", log.DomainsAttr(request.Domains))
 	}
 
 	orderOpts := &api.OrderOptions{
@@ -90,7 +90,7 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		ReplacesCertID: request.ReplacesCertID,
 	}
 
-	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiersFromDomains(domains), orderOpts)
+	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiersFromDomains(request.Domains), orderOpts)
 	if err != nil {
 		return nil, err
 	}
@@ -109,11 +109,11 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		return nil, err
 	}
 
-	log.Info("Validations succeeded; requesting certificates.", log.DomainsAttr(domains))
+	log.Info("Validations succeeded; requesting certificates.", log.DomainsAttr(request.Domains))
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getForOrder(ctx, domains, order, request)
+	cert, err := c.getForOrder(ctx, order, request)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -137,7 +137,7 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 	return cert, failures.Join()
 }
 
-func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acme.ExtendedOrder, request ObtainRequest) (*Resource, error) {
+func (c *Certifier) getForOrder(ctx context.Context, order acme.ExtendedOrder, request ObtainRequest) (*Resource, error) {
 	privateKey, err := getObtainRequestPrivateKey(request)
 	if err != nil {
 		return nil, err
@@ -152,8 +152,8 @@ func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acm
 	//   "identifiers" or "authorizations" elements in the returned order
 	//   object.
 
-	if len(domains[0]) <= 64 && request.EnableCommonName {
-		template.Subject.CommonName = domains[0]
+	if len(request.Domains[0]) <= 64 && request.EnableCommonName {
+		template.Subject.CommonName = request.Domains[0]
 
 		addSAN(template, template.Subject.CommonName)
 	}
@@ -174,8 +174,8 @@ func (c *Certifier) getForOrder(ctx context.Context, domains []string, order acm
 	}
 
 	certRes := &Resource{
-		ID:         domains[0],
-		Domains:    domains,
+		ID:         request.Domains[0],
+		Domains:    request.Domains,
 		PrivateKey: certcrypto.PEMEncode(privateKey),
 	}
 

@@ -98,7 +98,6 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		NotAfter:                       request.NotAfter,
 		Bundle:                         request.Bundle,
 		PreferredChain:                 request.PreferredChain,
-		EnableCommonName:               request.EnableCommonName,
 		Profile:                        request.Profile,
 		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
 		ReplacesCertID:                 request.ReplacesCertID,

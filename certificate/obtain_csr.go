@@ -29,10 +29,12 @@ type ObtainForCSRRequest struct {
 
 	PrivateKey crypto.Signer
 
-	NotBefore        time.Time
-	NotAfter         time.Time
-	Bundle           bool
-	PreferredChain   string
+	NotBefore      time.Time
+	NotAfter       time.Time
+	Bundle         bool
+	PreferredChain string
+
+	// Deprecated: unused.
 	EnableCommonName bool
 
 	// A string uniquely identifying the profile

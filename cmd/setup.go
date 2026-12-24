@@ -89,7 +89,6 @@ func newObtainForCSRRequest(cmd *cli.Command, csr *x509.CertificateRequest) cert
 		NotAfter:                       cmd.Timestamp(flags.FlgNotAfter),
 		Bundle:                         !cmd.Bool(flags.FlgNoBundle),
 		PreferredChain:                 cmd.String(flags.FlgPreferredChain),
-		EnableCommonName:               cmd.Bool(flags.FlgEnableCommonName),
 		Profile:                        cmd.String(flags.FlgProfile),
 		AlwaysDeactivateAuthorizations: cmd.Bool(flags.FlgAlwaysDeactivateAuthorizations),
 	}

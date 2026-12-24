@@ -81,7 +81,7 @@ func Test_createCSR(t *testing.T) {
 			privateKey, err := certcrypto.GeneratePrivateKey(certcrypto.EC384)
 			require.NoError(t, err)
 
-			raw, err := createCSR(test.request, identifiersFromDomains(test.request.Domains), privateKey)
+			raw, err := createCSR(test.request, privateKey)
 			require.NoError(t, err)
 
 			csr, err := x509.ParseCertificateRequest(raw)

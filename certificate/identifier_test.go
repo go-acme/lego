@@ -10,45 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_identifiersFromDomains(t *testing.T) {
-	testCases := []struct {
-		desc     string
-		domains  []string
-		expected []acme.Identifier
-	}{
-		{
-			desc:     "empty",
-			expected: nil,
-		},
-		{
-			desc:    "DNS and IP",
-			domains: []string{"example.com", "192.0.2.1", "2001:db8::1"},
-			expected: []acme.Identifier{
-				{Type: acme.IdentifierTypeDNS, Value: "example.com"},
-				{Type: acme.IdentifierTypeIP, Value: "192.0.2.1"},
-				{Type: acme.IdentifierTypeIP, Value: "2001:db8::1"},
-			},
-		},
-		{
-			desc:    "duplicates are removed and order is kept",
-			domains: []string{"b.example.com", "a.example.com", "b.example.com", "192.0.2.1", "192.0.2.1"},
-			expected: []acme.Identifier{
-				{Type: acme.IdentifierTypeDNS, Value: "b.example.com"},
-				{Type: acme.IdentifierTypeDNS, Value: "a.example.com"},
-				{Type: acme.IdentifierTypeIP, Value: "192.0.2.1"},
-			},
-		},
-	}
-
-	for _, test := range testCases {
-		t.Run(test.desc, func(t *testing.T) {
-			t.Parallel()
-
-			assert.Equal(t, test.expected, identifiersFromDomains(test.domains))
-		})
-	}
-}
-
 func Test_identifiersFromCSR(t *testing.T) {
 	testCases := []struct {
 		desc     string

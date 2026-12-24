@@ -9,7 +9,6 @@ import (
 	"net"
 	"time"
 
-	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/internal"
 	"github.com/go-acme/lego/v5/log"
@@ -74,14 +73,12 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	request.Domains = internal.PunycodeDomains(request.Domains)
 
-	identifiers := identifiersFromDomains(request.Domains)
-
 	privateKey, err := getObtainRequestPrivateKey(request)
 	if err != nil {
 		return nil, err
 	}
 
-	rawCSR, err := createCSR(request, identifiers, privateKey)
+	rawCSR, err := createCSR(request, privateKey)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +122,7 @@ func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {
 	return certcrypto.GeneratePrivateKey(request.KeyType)
 }
 
-func createCSR(request ObtainRequest, identifiers []acme.Identifier, privateKey crypto.Signer) ([]byte, error) {
+func createCSR(request ObtainRequest, privateKey crypto.Signer) ([]byte, error) {
 	template := &x509.CertificateRequest{}
 
 	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
@@ -146,12 +143,12 @@ func createCSR(request ObtainRequest, identifiers []acme.Identifier, privateKey 
 
 	// The CSR MUST indicate the exact same set of requested identifiers as the initial newOrder request.
 	// https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4
-	for _, auth := range identifiers {
-		if auth.Value != template.Subject.CommonName {
-			if ip := net.ParseIP(auth.Value); ip != nil {
+	for _, domain := range request.Domains {
+		if domain != template.Subject.CommonName {
+			if ip := net.ParseIP(domain); ip != nil {
 				template.IPAddresses = append(template.IPAddresses, ip)
 			} else {
-				template.DNSNames = append(template.DNSNames, auth.Value)
+				template.DNSNames = append(template.DNSNames, domain)
 			}
 		}
 	}

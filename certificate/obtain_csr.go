@@ -75,9 +75,9 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 	domains := certcrypto.ExtractDomainsCSR(request.CSR)
 
 	if request.Bundle {
-		log.Info("Obtaining bundled SAN certificate given a CSR.", log.DomainsAttr(domains))
+		log.Info("Obtaining bundled certificate given a CSR.", log.DomainsAttr(domains))
 	} else {
-		log.Info("Obtaining SAN certificate given a CSR.", log.DomainsAttr(domains))
+		log.Info("Obtaining certificate given a CSR.", log.DomainsAttr(domains))
 	}
 
 	orderOpts := &api.OrderOptions{

@@ -78,9 +78,9 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 	request.Domains = internal.PunycodeDomains(request.Domains)
 
 	if request.Bundle {
-		log.Info("Obtaining bundled SAN certificate.", log.DomainsAttr(request.Domains))
+		log.Info("Obtaining bundled certificate.", log.DomainsAttr(request.Domains))
 	} else {
-		log.Info("Obtaining SAN certificate.", log.DomainsAttr(request.Domains))
+		log.Info("Obtaining certificate.", log.DomainsAttr(request.Domains))
 	}
 
 	orderOpts := &api.OrderOptions{

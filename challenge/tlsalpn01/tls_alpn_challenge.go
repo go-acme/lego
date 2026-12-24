@@ -2,7 +2,6 @@ package tlsalpn01
 
 import (
 	"context"
-	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509/pkix"
@@ -94,6 +93,22 @@ func (c *Challenge) Solve(ctx context.Context, authz acme.Authorization) error {
 	return c.validate(ctx, c.core, domain, chlng)
 }
 
+// ChallengeCert returns a certificate with the acmeValidation-v1 extension
+// and domain name for the `tls-alpn-01` challenge.
+func ChallengeCert(domain, keyAuth string) (*tls.Certificate, error) {
+	tempCertPEM, rsaPrivatePEM, err := ChallengeBlocks(domain, keyAuth)
+	if err != nil {
+		return nil, err
+	}
+
+	cert, err := tls.X509KeyPair(tempCertPEM, rsaPrivatePEM)
+	if err != nil {
+		return nil, err
+	}
+
+	return &cert, nil
+}
+
 // ChallengeBlocks returns PEM blocks (certPEMBlock, keyPEMBlock) with the acmeValidation-v1 extension
 // and domain name for the `tls-alpn-01` challenge.
 func ChallengeBlocks(domain, keyAuth string) ([]byte, []byte, error) {
@@ -122,32 +137,14 @@ func ChallengeBlocks(domain, keyAuth string) ([]byte, []byte, error) {
 		return nil, nil, err
 	}
 
-	rsaPrivateKey := tempPrivateKey.(*rsa.PrivateKey)
-
 	// Generate the PEM certificate using the provided private key, domain, and extra extensions.
-	tempCertPEM, err := certcrypto.GeneratePemCert(rsaPrivateKey, domain, extensions)
+	tempCertPEM, err := certcrypto.GeneratePemCert(tempPrivateKey, domain, extensions)
 	if err != nil {
 		return nil, nil, err
 	}
 
 	// Encode the private key into a PEM format. We'll need to use it to generate the x509 keypair.
-	rsaPrivatePEM := certcrypto.PEMEncode(rsaPrivateKey)
+	rsaPrivatePEM := certcrypto.PEMEncode(tempPrivateKey)
 
 	return tempCertPEM, rsaPrivatePEM, nil
-}
-
-// ChallengeCert returns a certificate with the acmeValidation-v1 extension
-// and domain name for the `tls-alpn-01` challenge.
-func ChallengeCert(domain, keyAuth string) (*tls.Certificate, error) {
-	tempCertPEM, rsaPrivatePEM, err := ChallengeBlocks(domain, keyAuth)
-	if err != nil {
-		return nil, err
-	}
-
-	cert, err := tls.X509KeyPair(tempCertPEM, rsaPrivatePEM)
-	if err != nil {
-		return nil, err
-	}
-
-	return &cert, nil
 }

@@ -3,7 +3,6 @@ package certcrypto
 import (
 	"crypto"
 	"crypto/rand"
-	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
@@ -121,7 +120,7 @@ func ParsePEMCertificate(cert []byte) (*x509.Certificate, error) {
 	return x509.ParseCertificate(pemBlock.Bytes)
 }
 
-func GeneratePemCert(privateKey *rsa.PrivateKey, domain string, extensions []pkix.Extension) ([]byte, error) {
+func GeneratePemCert(privateKey crypto.Signer, domain string, extensions []pkix.Extension) ([]byte, error) {
 	derBytes, err := generateDerCert(privateKey, time.Time{}, domain, extensions)
 	if err != nil {
 		return nil, err
@@ -130,7 +129,7 @@ func GeneratePemCert(privateKey *rsa.PrivateKey, domain string, extensions []pki
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: derBytes}), nil
 }
 
-func generateDerCert(privateKey *rsa.PrivateKey, expiration time.Time, domain string, extensions []pkix.Extension) ([]byte, error) {
+func generateDerCert(privateKey crypto.Signer, expiration time.Time, domain string, extensions []pkix.Extension) ([]byte, error) {
 	serialNumberLimit := new(big.Int).Lsh(big.NewInt(1), 128)
 
 	serialNumber, err := rand.Int(rand.Reader, serialNumberLimit)
@@ -142,7 +141,7 @@ func generateDerCert(privateKey *rsa.PrivateKey, expiration time.Time, domain st
 		expiration = time.Now().AddDate(1, 0, 0)
 	}
 
-	template := x509.Certificate{
+	template := &x509.Certificate{
 		SerialNumber: serialNumber,
 		Subject: pkix.Name{
 			CommonName: "ACME Challenge TEMP",
@@ -162,5 +161,5 @@ func generateDerCert(privateKey *rsa.PrivateKey, expiration time.Time, domain st
 		template.DNSNames = []string{domain}
 	}
 
-	return x509.CreateCertificate(rand.Reader, &template, &template, &privateKey.PublicKey, privateKey)
+	return x509.CreateCertificate(rand.Reader, template, template, privateKey.Public(), privateKey)
 }

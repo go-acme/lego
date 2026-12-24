@@ -90,7 +90,9 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		ReplacesCertID: request.ReplacesCertID,
 	}
 
-	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiersFromDomains(request.Domains), orderOpts)
+	identifiers := identifiersFromDomains(request.Domains)
+
+	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +126,7 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		PrivateKey: certcrypto.PEMEncode(privateKey),
 	}
 
-	csr, err := createCSR(request, order, privateKey)
+	csr, err := createCSR(request, identifiers, privateKey)
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +167,7 @@ func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {
 	return certcrypto.GeneratePrivateKey(request.KeyType)
 }
 
-func createCSR(request ObtainRequest, order acme.ExtendedOrder, privateKey crypto.Signer) ([]byte, error) {
+func createCSR(request ObtainRequest, identifiers []acme.Identifier, privateKey crypto.Signer) ([]byte, error) {
 	template := &x509.CertificateRequest{}
 
 	// RFC8555 Section 7.4 "Applying for Certificate Issuance"
@@ -184,7 +186,9 @@ func createCSR(request ObtainRequest, order acme.ExtendedOrder, privateKey crypt
 		template.DNSNames = append(template.DNSNames, template.Subject.CommonName)
 	}
 
-	for _, auth := range order.Identifiers {
+	// The CSR MUST indicate the exact same set of requested identifiers as the initial newOrder request.
+	// https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4
+	for _, auth := range identifiers {
 		if auth.Value != template.Subject.CommonName {
 			if ip := net.ParseIP(auth.Value); ip != nil {
 				template.IPAddresses = append(template.IPAddresses, ip)

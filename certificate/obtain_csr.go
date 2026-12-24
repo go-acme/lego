@@ -87,7 +87,9 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 		ReplacesCertID: request.ReplacesCertID,
 	}
 
-	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiersFromCSR(request.CSR), orderOpts)
+	identifiers := identifiersFromCSR(request.CSR)
+
+	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
 	if err != nil {
 		return nil, err
 	}

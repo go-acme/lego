@@ -39,6 +39,11 @@ const (
 	EnvPropagationTimeout = envNamespace + "PROPAGATION_TIMEOUT"
 	EnvPollingInterval    = envNamespace + "POLLING_INTERVAL"
 	EnvSequenceInterval   = envNamespace + "SEQUENCE_INTERVAL"
+
+	// EnvSequential enables the sequential resolution of the challenges.
+	// Only for compatibility reasons, may be dropped in the next major version.
+	// TODO(ldez): remove in v6?
+	EnvSequential = envNamespace + "SEQUENTIAL"
 )
 
 // Environment variables names related to TSIG.
@@ -69,7 +74,10 @@ const (
 	actionInsert = "INSERT"
 )
 
-var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
+var (
+	_ challenge.ProviderTimeout = (*DNSProvider)(nil)
+	_ challenge.ProviderTimeout = (*SequentialDNSProvider)(nil)
+)
 
 // Config is used to configure the creation of the DNSProvider.
 type Config struct {
@@ -93,6 +101,10 @@ type Config struct {
 	PollingInterval    time.Duration
 	TTL                int
 	SequenceInterval   time.Duration
+
+	// Sequential enables the sequential resolution of the challenges.
+	// Only for compatibility reasons, may be dropped in the next major version.
+	Sequential bool
 }
 
 // NewDefaultConfig returns a default configuration for the DNSProvider.
@@ -109,24 +121,34 @@ func NewDefaultConfig() *Config {
 		),
 		PollingInterval:  getOrDefaultSecond(EnvPollingInterval, dns01.DefaultPollingInterval),
 		SequenceInterval: getOrDefaultSecond(EnvSequenceInterval, dns01.DefaultPropagationTimeout),
+		Sequential:       getOrDefaultBool(EnvSequential, false),
 	}
 }
 
 // DNSProvider implements the challenge.Provider interface.
+// The challenges are resolved in parallel.
 type DNSProvider struct {
 	config *Config
 }
 
-// NewDNSProvider returns a DNSProvider instance configured for dnsupdate (RFC2136)
-// dynamic update. Configured with environment variables:
-// DNSUPDATE_NAMESERVER: Network address in the form "host" or "host:port".
-// DNSUPDATE_TSIG_ALGORITHM: Defaults to hmac-md5.sig-alg.reg.int. (HMAC-MD5).
-// See https://github.com/miekg/dns/blob/master/tsig.go for supported values.
-// DNSUPDATE_TSIG_KEY: Name of the secret key as defined in DNS server configuration.
-// DNSUPDATE_TSIG_SECRET: Secret key payload.
-// DNSUPDATE_PROPAGATION_TIMEOUT: DNS propagation timeout in time.ParseDuration format. (60s)
-// To disable TSIG authentication, leave the DNSUPDATE_TSIG* variables unset.
-func NewDNSProvider() (*DNSProvider, error) {
+// SequentialDNSProvider implements the challenge.Provider interface.
+// The challenges are resolved sequentially.
+type SequentialDNSProvider struct {
+	*DNSProvider
+}
+
+// Sequential All DNS challenges for this provider will be resolved sequentially.
+// Returns the interval between each iteration.
+func (d *SequentialDNSProvider) Sequential() time.Duration {
+	return d.config.SequenceInterval
+}
+
+// NewDNSProvider returns a [DNSProvider] or [SequentialDNSProvider] instance
+// (depending on the `DNSUPDATE_SEQUENTIAL` environment variable) configured for
+// dnsupdate (RFC2136) dynamic update.
+// Configured with environment variables.
+// To disable TSIG authentication, leave the `DNSUPDATE_TSIG*` variables unset.
+func NewDNSProvider() (challenge.ProviderTimeout, error) {
 	values, err := env.GetWithFallback(
 		slices.Concat([]string{EnvNameserver}, altEnvNames(EnvNameserver)),
 	)
@@ -153,7 +175,8 @@ func NewDNSProvider() (*DNSProvider, error) {
 }
 
 // NewDNSProviderConfig return a DNSProvider instance configured for rfc2136.
-func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
+// It returns a [DNSProvider] (parallel) unless [Config.Sequential] is enabled, then a [SequentialDNSProvider].
+func NewDNSProviderConfig(config *Config) (challenge.ProviderTimeout, error) {
 	if config == nil {
 		return nil, errors.New("dnsupdate: the configuration of the DNS provider is nil")
 	}
@@ -178,19 +201,19 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return cmp.Compare(len(dns.Split(b)), len(dns.Split(a)))
 	})
 
-	return &DNSProvider{config: config}, nil
+	p := &DNSProvider{config: config}
+
+	if config.Sequential {
+		return &SequentialDNSProvider{DNSProvider: p}, nil
+	}
+
+	return p, nil
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.
 // Adjusting here to cope with spikes in propagation times.
 func (d *DNSProvider) Timeout() (timeout, interval time.Duration) {
 	return d.config.PropagationTimeout, d.config.PollingInterval
-}
-
-// Sequential All DNS challenges for this provider will be resolved sequentially.
-// Returns the interval between each iteration.
-func (d *DNSProvider) Sequential() time.Duration {
-	return d.config.SequenceInterval
 }
 
 // Present creates a TXT record using the specified parameters.
@@ -230,18 +253,9 @@ func (d *DNSProvider) changeRecord(ctx context.Context, action, fqdn, value stri
 		Txt: []string{value},
 	}}
 
-	// Create dynamic update packet
-	m := new(dns.Msg).SetUpdate(zone)
-
-	switch action {
-	case actionInsert:
-		// Always remove old challenge left over from who knows what.
-		m.RemoveRRset(rrs)
-		m.Insert(rrs)
-	case actionRemove:
-		m.Remove(rrs)
-	default:
-		return fmt.Errorf("unexpected action: %s", action)
+	m, err := createUpdatePacket(action, zone, rrs, d.config.Sequential)
+	if err != nil {
+		return err
 	}
 
 	// Setup client
@@ -336,6 +350,28 @@ func (d *DNSProvider) findZone(ctx context.Context, fqdn string) (string, error)
 	}
 
 	return "", fmt.Errorf("zone for %s not found", fqdn)
+}
+
+func createUpdatePacket(action, zone string, rrs []dns.RR, clean bool) (*dns.Msg, error) {
+	// Create dynamic update packet
+	m := new(dns.Msg).SetUpdate(zone)
+
+	switch action {
+	case actionInsert:
+		// In parallel mode, the RRset is shared between challenges, so it must be preserved.
+		if clean {
+			// Always remove old challenge left over from who knows what.
+			m.RemoveRRset(rrs)
+		}
+
+		m.Insert(rrs)
+	case actionRemove:
+		m.Remove(rrs)
+	default:
+		return nil, fmt.Errorf("unexpected action: %s", action)
+	}
+
+	return m, nil
 }
 
 func setupTSIG(config *Config) error {

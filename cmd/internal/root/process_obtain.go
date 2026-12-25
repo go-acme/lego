@@ -142,7 +142,6 @@ func newObtainForCSRRequest(certConfig *configuration.Certificate, csr *x509.Cer
 		NotAfter:                       certConfig.NotAfter,
 		Bundle:                         !certConfig.NoBundle,
 		PreferredChain:                 certConfig.PreferredChain,
-		EnableCommonName:               certConfig.EnableCommonName,
 		Profile:                        certConfig.Profile,
 		AlwaysDeactivateAuthorizations: certConfig.AlwaysDeactivateAuthorizations,
 	}

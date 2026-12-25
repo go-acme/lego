@@ -322,6 +322,9 @@ type Challenge struct {
 	// https://www.rfc-editor.org/info/rfc4086/
 	Token string `json:"token"`
 
+	// https://www.rfc-editor.org/info/rfc8555/#section-8.1
+	KeyAuthorization string `json:"keyAuthorization"`
+
 	// accounturi (required for dns-persist-01, string):
 	// A URI identifying the ACME account requesting validation.
 	// https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-3.1
@@ -331,9 +334,6 @@ type Challenge struct {
 	// A list of one or more Issuer Domain Names.
 	// https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-01#section-3.1
 	IssuerDomainNames []string `json:"issuer-domain-names,omitempty"`
-
-	// https://www.rfc-editor.org/info/rfc8555/#section-8.1
-	KeyAuthorization string `json:"keyAuthorization"`
 }
 
 func (c *Challenge) Err() error {

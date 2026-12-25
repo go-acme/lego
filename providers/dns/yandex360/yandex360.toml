@@ -4,11 +4,13 @@ URL = "https://360.yandex.ru"
 Code = "yandex360"
 Since = "v4.14.0"
 
-Example = '''
+Examples = [
+'''
 YANDEX360_OAUTH_TOKEN=<your OAuth Token> \
 YANDEX360_ORG_ID=<your organization ID> \
 lego run --dns yandex360 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

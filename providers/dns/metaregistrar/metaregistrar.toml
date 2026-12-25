@@ -4,10 +4,12 @@ URL = "https://metaregistrar.com/"
 Code = "metaregistrar"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 METAREGISTRAR_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns metaregistrar -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

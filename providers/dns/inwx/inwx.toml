@@ -4,17 +4,21 @@ URL = "https://www.inwx.de/en"
 Code = "inwx"
 Since = "v2.0.0"
 
-Example = '''
+Examples = [
+'''
 INWX_USERNAME=xxxxxxxxxx \
 INWX_PASSWORD=yyyyyyyyyy \
 lego run --dns inwx -d '*.example.com' -d example.com
+''',
+'''
+# Using 2FA
 
-# 2FA
 INWX_USERNAME=xxxxxxxxxx \
 INWX_PASSWORD=yyyyyyyyyy \
 INWX_SHARED_SECRET=zzzzzzzzzz \
 lego run --dns inwx -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

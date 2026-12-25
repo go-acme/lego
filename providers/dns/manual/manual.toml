@@ -3,9 +3,11 @@ Description = '''Solving the DNS-01 challenge using CLI prompt.'''
 Code = "manual"
 Since = "v0.3.0"
 
-Example = '''
-lego run --dns manual -d '*.example.com' -d example.com
+Examples = [
 '''
+lego run --dns manual -d '*.example.com' -d example.com
+''',
+]
 
 Additional = '''
 ## Example

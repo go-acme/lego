@@ -4,10 +4,12 @@ URL = "https://www.duckdns.org/"
 Code = "duckdns"
 Since = "v0.5.0"
 
-Example = '''
+Examples = [
+'''
 DUCKDNS_TOKEN=xxxxxx \
 lego run --dns duckdns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

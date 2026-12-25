@@ -4,10 +4,12 @@ URL = "https://ipv64.net/"
 Code = "ipv64"
 Since = "v4.13.0"
 
-Example = '''
+Examples = [
+'''
 IPV64_API_KEY=xxxxxx \
 lego run --dns ipv64 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

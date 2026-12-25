@@ -4,10 +4,12 @@ URL = "https://www.mittwald.de/"
 Code = "mittwald"
 Since = "v1.48.0"
 
-Example = '''
+Examples = [
+'''
 MITTWALD_TOKEN=my-token \
 lego run --dns mittwald -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

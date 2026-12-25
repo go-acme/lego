@@ -4,11 +4,13 @@ URL = "https://www.wedos.com"
 Code = "wedos"
 Since = "v4.4.0"
 
-Example = '''
+Examples = [
+'''
 WEDOS_USERNAME=xxxxxxxx \
 WEDOS_WAPI_PASSWORD=xxxxxxxx \
 lego run --dns wedos -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

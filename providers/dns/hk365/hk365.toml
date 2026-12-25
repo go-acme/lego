@@ -4,11 +4,13 @@ URL = "https://www.365.hk/"
 Code = "hk365"
 Since = "v5.11.0"
 
-Example = '''
+Examples = [
+'''
 HK365_USERNAME="xxx" \
 HK365_PASSWORD="yyy" \
 lego run --dns hk365 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

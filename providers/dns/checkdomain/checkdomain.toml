@@ -3,10 +3,12 @@ URL = "https://checkdomain.de/"
 Code = "checkdomain"
 Since = "v3.3.0"
 
-Example = '''
-CHECKDOMAIN_TOKEN=yoursecrettoken \
-lego run --dns checkdomain -d '*.example.com' -d example.com
+Examples = [
 '''
+CHECKDOMAIN_TOKEN="xxx" \
+lego run --dns checkdomain -d '*.example.com' -d example.com
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

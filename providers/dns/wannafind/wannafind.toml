@@ -4,11 +4,13 @@ URL = "https://www.wannafind.dk/"
 Code = "wannafind"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 WANNAFIND_CLIENT_ID="xxx" \
 WANNAFIND_CLIENT_SECRET="yyy" \
 lego run --dns wannafind -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

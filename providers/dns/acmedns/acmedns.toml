@@ -5,17 +5,22 @@ Code = "acmedns"
 Aliases = ["acme-dns"] # "acme-dns" is for compatibility with v4, must be dropped in the future.
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
+# Using a JSON account data file.
+
 ACME_DNS_API_BASE=http://10.0.0.8:4443 \
 ACME_DNS_STORAGE_PATH=/root/.lego-acme-dns-accounts.json \
 lego run  --dns "acme-dns" -d '*.example.com' -d example.com
-
-# or
+''',
+'''
+# Using a JSON account data server.
 
 ACME_DNS_API_BASE=http://10.0.0.8:4443 \
 ACME_DNS_STORAGE_BASE_URL=http://10.10.10.10:80 \
 lego run --dns "acme-dns" -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

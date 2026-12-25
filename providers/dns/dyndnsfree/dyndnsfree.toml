@@ -4,11 +4,13 @@ URL = "https://www.dyndnsfree.de"
 Code = "dyndnsfree"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 DYNDNSFREE_USERNAME="xxx" \
 DYNDNSFREE_PASSWORD="yyy" \
 lego run --dns dyndnsfree -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

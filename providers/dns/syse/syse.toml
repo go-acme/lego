@@ -4,13 +4,20 @@ URL = "https://www.syse.no/"
 Code = "syse"
 Since = "v4.30.0"
 
-Example = '''
+Examples = [
+'''
+# Using one `zone:password` credential pair
+
 SYSE_CREDENTIALS=example.com:password \
 lego run --dns syse -d '*.example.com' -d example.com
+''',
+'''
+# Using multiple `zone:password` credential pairs
 
 SYSE_CREDENTIALS=example.org:password1,example.com:password2 \
 lego run --dns syse -d '*.example.org' -d example.org -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

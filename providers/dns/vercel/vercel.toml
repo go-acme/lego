@@ -4,10 +4,12 @@ URL = "https://vercel.com"
 Code = "vercel"
 Since = "v4.7.0"
 
-Example = '''
+Examples = [
+'''
 VERCEL_API_TOKEN=xxxxxx \
 lego run --dns vercel -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,11 +4,13 @@ URL = "https://www.volcengine.com/"
 Code = "volcengine"
 Since = "v4.19.0"
 
-Example = '''
+Examples = [
+'''
 VOLC_ACCESSKEY=xxx \
 VOLC_SECRETKEY=yyy \
 lego run --dns volcengine -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

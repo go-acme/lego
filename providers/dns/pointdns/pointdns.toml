@@ -4,11 +4,13 @@ URL = "https://pointhq.com/"
 Code = "pointdns"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 POINTDNS_USERNAME="xxx" \
 POINTDNS_PASSWORD="yyy" \
 lego run --dns pointdns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

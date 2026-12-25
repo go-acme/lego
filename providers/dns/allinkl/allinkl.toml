@@ -4,11 +4,13 @@ URL = "https://all-inkl.com"
 Code = "allinkl"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 ALL_INKL_LOGIN=xxxxxxxxxxxxxxxxxxxxxxxxxx \
 ALL_INKL_PASSWORD=yyyyyyyyyyyyyyyyyyyyyyyyyy \
 lego run --dns allinkl -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

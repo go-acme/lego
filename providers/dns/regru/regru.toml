@@ -4,11 +4,13 @@ URL = "https://www.reg.ru/"
 Code = "regru"
 Since = "v3.5.0"
 
-Example = '''
+Examples = [
+'''
 REGRU_USERNAME=xxxxxx \
 REGRU_PASSWORD=yyyyyy \
 lego run --dns regru -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

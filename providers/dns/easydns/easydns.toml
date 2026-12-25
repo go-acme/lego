@@ -4,11 +4,13 @@ URL = "https://easydns.com/"
 Code = "easydns"
 Since = "v2.6.0"
 
-Example = '''
+Examples = [
+'''
 EASYDNS_TOKEN=xxx \
 EASYDNS_KEY=yyy \
 lego run --dns easydns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 To test with the sandbox environment set ```EASYDNS_ENDPOINT=https://sandbox.rest.easydns.net```

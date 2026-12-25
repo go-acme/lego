@@ -4,11 +4,13 @@ URL = "https://websupport.sk"
 Code = "websupport"
 Since = "v4.10.0"
 
-Example = '''
+Examples = [
+'''
 WEBSUPPORT_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 WEBSUPPORT_SECRET="yyyyyyyyyyyyyyyyyyyyy" \
 lego run --dns websupport -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

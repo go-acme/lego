@@ -4,11 +4,13 @@ URL = "https://sweb.ru/"
 Code = "spaceweb"
 Since = "v5.11.0"
 
-Example = '''
+Examples = [
+'''
 SPACEWEB_LOGIN="xxx" \
 SPACEWEB_PASSWORD="yyy" \
 lego run --dns spaceweb -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Two-factor authentication

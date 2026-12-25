@@ -4,10 +4,12 @@ URL = "https://site.eu/"
 Code = "siteeu"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 SITEEU_API_TOKEN="xxx" \
 lego run --dns siteeu -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

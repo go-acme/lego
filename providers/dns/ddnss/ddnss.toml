@@ -4,10 +4,12 @@ URL = "https://ddnss.de/"
 Code = "ddnss"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 DDNSS_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns ddnss -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

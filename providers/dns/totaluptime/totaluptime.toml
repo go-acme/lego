@@ -4,11 +4,13 @@ URL = "https://totaluptime.com/"
 Code = "totaluptime"
 Since = "v5.7.0"
 
-Example = '''
+Examples = [
+'''
 TOTALUPTIME_USERNAME="xxx" \
 TOTALUPTIME_PASSWORD="yyy" \
 lego run --dns totaluptime -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

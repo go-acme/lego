@@ -4,10 +4,12 @@ URL = "https://arvancloud.ir"
 Code = "arvancloud"
 Since = "v3.8.0"
 
-Example = '''
+Examples = [
+'''
 ARVANCLOUD_API_KEY="Apikey xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" \
 lego run --dns arvancloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,10 +4,12 @@ URL = "https://rimuhosting.com"
 Code = "rimuhosting"
 Since = "v0.3.5"
 
-Example = '''
+Examples = [
+'''
 RIMUHOSTING_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns rimuhosting -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

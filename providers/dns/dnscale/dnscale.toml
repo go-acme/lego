@@ -4,10 +4,12 @@ URL = "https://dnscale.eu/"
 Code = "dnscale"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 DNSCALE_API_TOKEN="xxx" \
 lego run --dns dnscale -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

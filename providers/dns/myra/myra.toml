@@ -4,11 +4,13 @@ URL = "https://www.myrasecurity.com/en/"
 Code = "myra"
 Since = "v5.5.0"
 
-Example = '''
+Examples = [
+'''
 MYRA_API_KEY="xxx" \
 MYRA_API_SECRET="xxx" \
 lego run --dns myra -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

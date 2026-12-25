@@ -4,11 +4,13 @@ URL = "https://www.active24.cz"
 Code = "active24"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 ACTIVE24_API_KEY="xxx" \
 ACTIVE24_SECRET="yyy" \
 lego run --dns active24 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

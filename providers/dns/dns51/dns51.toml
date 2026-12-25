@@ -4,11 +4,13 @@ URL = "https://www.51dns.com"
 Code = "dns51"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 DNS51_API_KEY="xxx" \
 DNS51_API_SECRET="yyy" \
 lego run --dns dns51 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,11 +4,13 @@ URL = "https://pfs.nifcloud.com/"
 Code = "nifcloud"
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
 NIFCLOUD_ACCESS_KEY_ID=xxxx \
 NIFCLOUD_SECRET_ACCESS_KEY=yyyy \
 lego run --dns nifcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

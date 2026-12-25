@@ -4,11 +4,13 @@ URL = "https://www.shellrent.com/"
 Code = "shellrentv3"
 Since = "v5.8.0"
 
-Example = '''
+Examples = [
+'''
 SHELLRENTV3_CLIENT_ID="xxxxxxxxxxxxxxxxxxxxx" \
 SHELLRENTV3_CLIENT_SECRET="yyyyyyyyyyyyyyyyyyyyy" \
 lego run --dns shellrentv3 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 The OAuth2 client requires the scopes: `purchases:read`, `domains:read` and `domains:write`.

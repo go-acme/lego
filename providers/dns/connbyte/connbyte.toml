@@ -4,10 +4,12 @@ URL = "https://connbyte.com/"
 Code = "connbyte"
 Since = "v5.1.0"
 
-Example = '''
+Examples = [
+'''
 CONNBYTE_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns connbyte -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

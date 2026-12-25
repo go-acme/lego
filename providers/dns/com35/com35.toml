@@ -4,11 +4,13 @@ URL = "https://www.35.cn/"
 Code = "com35"
 Since = "v4.31.0"
 
-Example = '''
+Examples = [
+'''
 COM35_USERNAME="xxx" \
 COM35_PASSWORD="yyy" \
 lego run --dns com35 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

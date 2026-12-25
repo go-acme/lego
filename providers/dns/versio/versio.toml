@@ -3,11 +3,13 @@ URL = "https://www.versio.nl/domeinnamen"
 Code = "versio"
 Since = "v2.7.0"
 
-Example = '''
+Examples = [
+'''
 VERSIO_USERNAME=<your login> \
 VERSIO_PASSWORD=<your password> \
 lego run --dns versio -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

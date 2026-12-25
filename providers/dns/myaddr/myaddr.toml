@@ -4,10 +4,12 @@ URL = "https://myaddr.tools/"
 Code = "myaddr"
 Since = "v4.22.0"
 
-Example = '''
+Examples = [
+'''
 MYADDR_PRIVATE_KEYS_MAPPING="example:123,test:456" \
 lego run --dns myaddr -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

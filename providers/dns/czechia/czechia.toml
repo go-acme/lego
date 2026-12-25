@@ -4,10 +4,12 @@ URL = "https://www.czechia.com/"
 Code = "czechia"
 Since = "v4.33.0"
 
-Example = '''
+Examples = [
+'''
 CZECHIA_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns czechia -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

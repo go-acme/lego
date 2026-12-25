@@ -4,10 +4,12 @@ URL = "https://gcore.com/dns/"
 Code = "gcore"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 GCORE_PERMANENT_API_TOKEN=xxxxx \
 lego run --dns gcore -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

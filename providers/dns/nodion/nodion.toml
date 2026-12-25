@@ -4,10 +4,12 @@ URL = "https://www.nodion.com"
 Code = "nodion"
 Since = "v4.11.0"
 
-Example = '''
+Examples = [
+'''
 NODION_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns nodion -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

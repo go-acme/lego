@@ -4,10 +4,12 @@ URL = "https://abion.com"
 Code = "abion"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 ABION_API_KEY="xxxxxxxxxxxx" \
 lego run --dns abion -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

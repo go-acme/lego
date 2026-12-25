@@ -4,10 +4,12 @@ URL = "https://www.epik.com/"
 Code = "epik"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 EPIK_SIGNATURE=xxxxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns epik -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

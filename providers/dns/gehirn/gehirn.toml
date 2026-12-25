@@ -4,11 +4,13 @@ URL = "https://www.gehirn.jp/"
 Code = "gehirn"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 GEHIRN_TOKEN_ID="xxx" \
 GEHIRN_TOKEN_SECRET="xxx" \
 lego run --dns gehirn -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

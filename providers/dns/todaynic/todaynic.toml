@@ -4,11 +4,13 @@ URL = "https://www.todaynic.com/"
 Code = "todaynic"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 TODAYNIC_AUTH_USER_ID="xxx" \
 TODAYNIC_API_KEY="yyy" \
 lego run --dns todaynic -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

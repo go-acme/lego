@@ -4,10 +4,12 @@ URL = "https://www.hosttech.eu/"
 Code = "hosttech"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 HOSTTECH_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns hosttech -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

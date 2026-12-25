@@ -4,11 +4,13 @@ URL = "https://dns.services/"
 Code = "dnsservices"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 DNSSERVICES_USERNAME="xxxxxxxxxxxxxxxxxxxxx" \
 DNSSERVICES_PASSWORD="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns dnsservices -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

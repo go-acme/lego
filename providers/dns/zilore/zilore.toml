@@ -4,10 +4,12 @@ URL = "https://zilore.com/en"
 Code = "zilore"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 ZILORE_ACCESS_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns zilore -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

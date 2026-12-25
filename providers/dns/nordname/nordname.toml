@@ -4,10 +4,12 @@ URL = "https://nordname.com/"
 Code = "nordname"
 Since = "v5.6.0"
 
-Example = '''
+Examples = [
+'''
 NORDNAME_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns nordname -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

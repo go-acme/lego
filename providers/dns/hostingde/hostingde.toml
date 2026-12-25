@@ -4,10 +4,12 @@ URL = "https://www.hosting.de/"
 Code = "hostingde"
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
 HOSTINGDE_API_KEY=xxxxxxxx \
 lego run --dns hostingde -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

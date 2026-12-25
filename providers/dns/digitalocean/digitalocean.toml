@@ -4,10 +4,12 @@ URL = "https://www.digitalocean.com/docs/networking/dns/"
 Code = "digitalocean"
 Since = "v0.3.0"
 
-Example = '''
+Examples = [
+'''
 DO_AUTH_TOKEN=xxxxxx \
 lego run --dns digitalocean -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

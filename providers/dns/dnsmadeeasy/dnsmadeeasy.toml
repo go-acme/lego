@@ -4,11 +4,13 @@ URL = "https://dnsmadeeasy.com/"
 Code = "dnsmadeeasy"
 Since = "v0.4.0"
 
-Example = '''
+Examples = [
+'''
 DNSMADEEASY_API_KEY=xxxxxx \
 DNSMADEEASY_API_SECRET=yyyyy \
 lego run --dns dnsmadeeasy -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

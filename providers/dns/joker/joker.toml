@@ -4,23 +4,31 @@ URL = "https://joker.com"
 Code = "joker"
 Since = "v2.6.0"
 
-Example = '''
+Examples = [
+'''
 # SVC
+
 JOKER_API_MODE=SVC \
 JOKER_USERNAME=<your email> \
 JOKER_PASSWORD=<your password> \
 lego run --dns joker -d '*.example.com' -d example.com
+''',
+'''
+# DMAPI (username and password)
 
-# DMAPI
 JOKER_API_MODE=DMAPI \
 JOKER_USERNAME=<your email> \
 JOKER_PASSWORD=<your password> \
 lego run --dns joker -d '*.example.com' -d example.com
-## or
+''',
+'''
+# DMAPI (API key)
+
 JOKER_API_MODE=DMAPI \
 JOKER_API_KEY=<your API key> \
 lego run --dns joker -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## SVC mode

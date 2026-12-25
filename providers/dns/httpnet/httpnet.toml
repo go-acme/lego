@@ -4,10 +4,12 @@ URL = "https://www.http.net/"
 Code = "httpnet"
 Since = "v4.15.0"
 
-Example = '''
+Examples = [
+'''
 HTTPNET_API_KEY=xxxxxxxx \
 lego run --dns httpnet -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

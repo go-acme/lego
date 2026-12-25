@@ -3,11 +3,13 @@ URL = "https://www.shellrent.com/"
 Code = "shellrent"
 Since = "v4.16.0"
 
-Example = '''
+Examples = [
+'''
 SHELLRENT_USERNAME=xxxx \
 SHELLRENT_TOKEN=yyyy \
 lego run --dns shellrent -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

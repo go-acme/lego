@@ -3,10 +3,12 @@ URL = "https://dnsmint.com/"
 Code = "dnsmint"
 Since = "v5.5.0"
 
-Example = '''
+Examples = [
+'''
 DNSMINT_API_KEY="xxx" \
 lego run --dns dnsmint -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

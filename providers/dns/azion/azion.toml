@@ -4,10 +4,12 @@ Code = "azion"
 Since = "v4.24.0"
 URL = "https://www.azion.com/en/products/edge-dns/"
 
-Example = '''
+Examples = [
+'''
 AZION_PERSONAL_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns azion -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

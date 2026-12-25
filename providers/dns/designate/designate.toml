@@ -4,12 +4,15 @@ URL = "https://docs.openstack.org/designate/latest/"
 Code = "designate"
 Since = "v2.2.0"
 
-Example = '''
+Examples = [
+'''
 # With a `clouds.yaml`
+
 OS_CLOUD=my_openstack \
 lego run --dns designate -d '*.example.com' -d example.com
-
-# or
+''',
+'''
+# Using username and password
 
 OS_AUTH_URL=https://openstack.example.org \
 OS_REGION_NAME=RegionOne \
@@ -17,8 +20,9 @@ OS_PROJECT_ID=23d4522a987d4ab529f722a007c27846
 OS_USERNAME=myuser \
 OS_PASSWORD=passw0rd \
 lego run --dns designate -d '*.example.com' -d example.com
-
-# or
+''',
+'''
+# Using an application credential
 
 OS_AUTH_URL=https://openstack.example.org \
 OS_REGION_NAME=RegionOne \
@@ -26,7 +30,8 @@ OS_AUTH_TYPE=v3applicationcredential \
 OS_APPLICATION_CREDENTIAL_ID=imn74uq0or7dyzz20dwo1ytls4me8dry \
 OS_APPLICATION_CREDENTIAL_SECRET=68FuSPSdQqkFQYH5X1OoriEIJOwyLtQ8QSqXZOc9XxFK1A9tzZT6He2PfPw0OMja \
 lego run --dns designate -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Description

@@ -4,12 +4,14 @@ URL = "https://cloud.ru/products/evolution-dns"
 Code = "cloudruevolution"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 CLOUDRU_EVOLUTION_KEY_ID=xxx \
 CLOUDRU_EVOLUTION_SECRET=yyy \
 CLOUDRU_EVOLUTION_PROJECT_ID=zzz \
 lego run --dns cloudruevolution -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

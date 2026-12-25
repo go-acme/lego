@@ -4,11 +4,13 @@ URL = "https://www.jdcloud.com/"
 Code = "jdcloud"
 Since = "v4.31.0"
 
-Example = '''
+Examples = [
+'''
 JDCLOUD_ACCESS_KEY_ID="xxx" \
 JDCLOUD_ACCESS_KEY_SECRET="yyy" \
 lego run --dns jdcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

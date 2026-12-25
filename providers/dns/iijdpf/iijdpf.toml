@@ -4,11 +4,13 @@ URL = "https://www.iij.ad.jp/en/biz/dns-pfm/"
 Code = "iijdpf"
 Since = "v4.7.0"
 
-Example = '''
+Examples = [
+'''
 IIJ_DPF_API_TOKEN=xxxxxxxx \
 IIJ_DPF_DPM_SERVICE_CODE=yyyyyy \
 lego run --dns iijdpf -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

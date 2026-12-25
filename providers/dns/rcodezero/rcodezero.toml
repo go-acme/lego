@@ -4,10 +4,12 @@ URL = "https://www.rcodezero.at/"
 Code = "rcodezero"
 Since = "v4.13"
 
-Example = '''
+Examples = [
+'''
 RCODEZERO_API_TOKEN=<mytoken> \
 lego run --dns rcodezero -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Description

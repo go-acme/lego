@@ -4,9 +4,11 @@ URL = "https://www.hyperone.com"
 Code = "hyperone"
 Since = "v3.9.0"
 
-Example = '''
-lego run --dns hyperone -d '*.example.com' -d example.com
+Examples = [
 '''
+lego run --dns hyperone -d '*.example.com' -d example.com
+''',
+]
 
 Additional = '''
 ## Description

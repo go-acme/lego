@@ -4,11 +4,13 @@ URL = "https://loopia.com"
 Code = "loopia"
 Since = "v4.2.0"
 
-Example = '''
+Examples = [
+'''
 LOOPIA_API_USER=xxxxxxxx \
 LOOPIA_API_PASSWORD=yyyyyyyy \
 lego run --dns loopia -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ### API user

@@ -4,13 +4,15 @@ URL = "https://efficientip.com/"
 Code = "efficientip"
 Since = "v4.13.0"
 
-Example = '''
+Examples = [
+'''
 EFFICIENTIP_USERNAME="user" \
 EFFICIENTIP_PASSWORD="secret" \
 EFFICIENTIP_HOSTNAME="ipam.example.org" \
 EFFICIENTIP_DNS_NAME="dns.smart" \
 lego run --dns efficientip -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

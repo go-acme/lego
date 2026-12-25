@@ -4,11 +4,13 @@ URL = "https://www.nonamedomain.hu/"
 Code = "nonamedomain"
 Since = "v5.11.0"
 
-Example = '''
+Examples = [
+'''
 NONAMEDOMAIN_USERNAME="xxx" \
 NONAMEDOMAIN_PASSWORD="yyy" \
 lego run --dns nonamedomain -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Description

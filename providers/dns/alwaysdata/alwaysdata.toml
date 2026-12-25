@@ -4,10 +4,12 @@ URL = "https://alwaysdata.com/"
 Code = "alwaysdata"
 Since = "v4.31.0"
 
-Example = '''
+Examples = [
+'''
 ALWAYSDATA_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns alwaysdata -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

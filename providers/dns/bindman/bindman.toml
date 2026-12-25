@@ -4,10 +4,12 @@ URL = "https://github.com/labbsr0x/bindman-dns-webhook"
 Code = "bindman"
 Since = "v2.6.0"
 
-Example = '''
+Examples = [
+'''
 BINDMAN_MANAGER_ADDRESS=<your bindman manager address> \
 lego run --dns bindman -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

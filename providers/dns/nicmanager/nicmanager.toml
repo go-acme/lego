@@ -4,7 +4,8 @@ URL = "https://www.nicmanager.com/"
 Code = "nicmanager"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 ## Login using email
 
 NICMANAGER_API_EMAIL = "you@example.com" \
@@ -14,7 +15,8 @@ NICMANAGER_API_PASSWORD = "password" \
 NICMANAGER_API_OTP = "long-secret" \
 
 lego run --dns nicmanager -d '*.example.com' -d example.com
-
+''',
+'''
 ## Login using account name + username
 
 NICMANAGER_API_LOGIN = "myaccount" \
@@ -25,7 +27,8 @@ NICMANAGER_API_PASSWORD = "password" \
 NICMANAGER_API_OTP = "long-secret" \
 
 lego run --dns nicmanager -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Description

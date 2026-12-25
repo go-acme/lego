@@ -4,28 +4,32 @@ URL = "https://www.ovh.com/"
 Code = "ovh"
 Since = "v0.4.0"
 
-Example = '''
+Examples = [
+'''
 # Application Key authentication:
 
-OVH_APPLICATION_KEY=1234567898765432 \
-OVH_APPLICATION_SECRET=b9841238feb177a84330febba8a832089 \
+OVH_APPLICATION_KEY=xxx \
+OVH_APPLICATION_SECRET=yyy \
 OVH_CONSUMER_KEY=256vfsd347245sdfg \
 OVH_ENDPOINT=ovh-eu \
 lego run --dns ovh -d '*.example.com' -d example.com
-
-# Or Access Token:
-
-OVH_ACCESS_TOKEN=xxx \
-OVH_ENDPOINT=ovh-eu \
-lego run --dns ovh -d '*.example.com' -d example.com
-
-# Or OAuth2:
-
-OVH_CLIENT_ID=yyy \
-OVH_CLIENT_SECRET=xxx \
-OVH_ENDPOINT=ovh-eu \
-lego run --dns ovh -d '*.example.com' -d example.com
+''',
 '''
+# Using Access Token:
+
+OVH_ACCESS_TOKEN=zzz \
+OVH_ENDPOINT=ovh-eu \
+lego run --dns ovh -d '*.example.com' -d example.com
+''',
+'''
+# Usind OAuth2:
+
+OVH_CLIENT_ID=aaa \
+OVH_CLIENT_SECRET=bbb \
+OVH_ENDPOINT=ovh-eu \
+lego run --dns ovh -d '*.example.com' -d example.com
+''',
+]
 
 Additional = '''
 ## Application Key and Secret

@@ -4,13 +4,13 @@ URL = "https://cloud.yandex.com"
 Code = "yandexcloud"
 Since = "v4.9.0"
 
-Example = '''
+Examples = [
+'''
 YANDEX_CLOUD_IAM_TOKEN=<base64_IAM_token> \
 YANDEX_CLOUD_FOLDER_ID=<folder/project_id> \
 lego run --dns yandexcloud -d '*.example.com' -d example.com
-
-# ---
-
+''',
+'''
 YANDEX_CLOUD_IAM_TOKEN=$(echo '{ \
   "id": "<string id>", \
   "service_account_id": "<string id>", \
@@ -21,7 +21,8 @@ YANDEX_CLOUD_IAM_TOKEN=$(echo '{ \
 }' | base64) \
 YANDEX_CLOUD_FOLDER_ID=<yandex cloud folder(project) id> \
 lego run --dns yandexcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## IAM Token

@@ -12,11 +12,13 @@ The provider is only available for resellers because the Openprovider API is onl
 {{% /callout %}}
 '''
 
-Example = '''
+Examples = [
+'''
 OPENPROVIDER_USERNAME="xxx" \
 OPENPROVIDER_PASSWORD="yyy" \
 lego run --dns openprovider -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

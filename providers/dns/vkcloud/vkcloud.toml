@@ -4,12 +4,14 @@ URL = "https://mcs.mail.ru/"
 Code = "vkcloud"
 Since = "v4.9.0"
 
-Example = '''
+Examples = [
+'''
 VK_CLOUD_PROJECT_ID="<your_project_id>" \
 VK_CLOUD_USERNAME="<your_email>" \
 VK_CLOUD_PASSWORD="<your_password>" \
 lego run --dns vkcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Credential information

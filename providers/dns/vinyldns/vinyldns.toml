@@ -4,12 +4,14 @@ URL = "https://www.vinyldns.io"
 Code = "vinyldns"
 Since = "v4.4.0"
 
-Example = '''
+Examples = [
+'''
 VINYLDNS_ACCESS_KEY=xxxxxx \
 VINYLDNS_SECRET_KEY=yyyyy \
 VINYLDNS_HOST=https://api.vinyldns.example.org:9443 \
 lego run --dns vinyldns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 The vinyldns integration makes use of dotted hostnames to ease permission management.

@@ -4,11 +4,13 @@ URL = "https://www.core-networks.de/"
 Code = "corenetworks"
 Since = "v4.20.0"
 
-Example = '''
+Examples = [
+'''
 CORENETWORKS_LOGIN="xxxx" \
 CORENETWORKS_PASSWORD="yyyy" \
 lego run --dns corenetworks -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

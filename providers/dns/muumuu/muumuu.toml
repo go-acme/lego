@@ -4,10 +4,12 @@ URL = "https://muumuu-domain.com"
 Code = "muumuu"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 MUUMUU_TOKEN="xxx" \
 lego run --dns muumuu -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

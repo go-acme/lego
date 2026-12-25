@@ -4,10 +4,12 @@ URL = "https://octenium.com/"
 Code = "octenium"
 Since = "v4.27.0"
 
-Example = '''
+Examples = [
+'''
 OCTENIUM_API_KEY="xxx" \
 lego run --dns octenium -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

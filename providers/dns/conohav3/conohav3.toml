@@ -4,12 +4,14 @@ URL = "https://www.conoha.jp/"
 Code = "conohav3"
 Since = "v4.24.0"
 
-Example = '''
+Examples = [
+'''
 CONOHAV3_TENANT_ID=487727e3921d44e3bfe7ebb337bf085e \
 CONOHAV3_API_USER_ID=xxxx \
 CONOHAV3_API_PASSWORD=yyyy \
 lego run --dns conohav3 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

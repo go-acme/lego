@@ -4,11 +4,13 @@ URL = "https://www.gname.com/"
 Code = "gname"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 GNAME_APP_ID="xxx" \
 GNAME_APP_KEY="yyy" \
 lego run --dns gname -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

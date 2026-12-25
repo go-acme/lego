@@ -5,22 +5,27 @@ Code = "dnsupdate"
 Aliases = ["rfc2136"]
 Since = "v0.3.0"
 
-Example = '''
+Examples = [
+'''
+# Using enviroment variables only
+
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_KEY=example.com \
 DNSUPDATE_TSIG_ALGORITHM=hmac-sha256. \
 DNSUPDATE_TSIG_SECRET=YWJjZGVmZGdoaWprbG1ub3BxcnN0dXZ3eHl6MTIzNDU= \
 lego run --dns dnsupdate -d '*.example.com' -d example.com
-
-## ---
+''',
+'''
+# Using a keyfile
 
 keyname=example.com; keyfile=example.com.key; tsig-keygen $keyname > $keyfile
 
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_FILE="$keyfile" \
 lego run --dns dnsupdate -d '*.example.com' -d example.com
-
-## --- TSIG-GSS / RFC3645 / Kerberos
+''',
+'''
+# TSIG-GSS / RFC3645 / Kerberos
 
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_ALGORITHM=gss-tsig. \
@@ -28,8 +33,9 @@ DNSUPDATE_TSIG_GSS_REALM=realm.example
 DNSUPDATE_TSIG_GSS_USERNAME='xxx'
 DNSUPDATE_TSIG_GSS_PASSWORD='yyy'
 lego run --dns dnsupdate -d '*.example.com' -d example.com
-
-## --- TSIG-GSS / RFC3645 / Kerberos (keytab)
+''',
+'''
+# TSIG-GSS / RFC3645 / Kerberos (keytab)
 
 DNSUPDATE_NAMESERVER="127.0.0.1" \
 DNSUPDATE_TSIG_ALGORITHM=gss-tsig. \
@@ -37,7 +43,8 @@ DNSUPDATE_TSIG_GSS_REALM=realm.example \
 DNSUPDATE_TSIG_GSS_USERNAME='xxx' \
 DNSUPDATE_TSIG_GSS_KEYTAB_FILE="/path/to/my.keytab" \
 lego run --dns dnsupdate -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## TSIG-GSS / RFC3645 / Kerberos

@@ -5,11 +5,13 @@ Code = "domeneshop"
 Aliases = ["domainnameshop"]
 Since = "v4.3.0"
 
-Example = '''
-DOMENESHOP_API_TOKEN=<token> \
-DOMENESHOP_API_SECRET=<secret> \
-lego run --dns domeneshop -d '*.example.com' -d example.com
+Examples = [
 '''
+DOMENESHOP_API_TOKEN="xxx" \
+DOMENESHOP_API_SECRET="yyy" \
+lego run --dns domeneshop -d '*.example.com' -d example.com
+''',
+]
 
 Additional = '''
 ### API credentials

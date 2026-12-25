@@ -4,10 +4,12 @@ URL = "https://www.do.de/"
 Code = "dode"
 Since = "v2.4.0"
 
-Example = '''
+Examples = [
+'''
 DODE_TOKEN=xxxxxx \
 lego run --dns dode -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

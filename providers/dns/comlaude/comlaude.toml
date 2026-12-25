@@ -4,13 +4,15 @@ URL = "https://comlaude.com/"
 Code = "comlaude"
 Since = "v5.7.0"
 
-Example = '''
+Examples = [
+'''
 COMLAUDE_USERNAME="xxx" \
 COMLAUDE_PASSWORD="yyy" \
 COMLAUDE_API_KEY="zzz" \
 COMLAUDE_GROUP_ID="abc" \
 lego run --dns comlaude -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

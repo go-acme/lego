@@ -4,11 +4,13 @@ URL = "https://www.bookmyname.com/"
 Code = "bookmyname"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 BOOKMYNAME_USERNAME="xxx" \
 BOOKMYNAME_PASSWORD="yyy" \
 lego run --dns bookmyname -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

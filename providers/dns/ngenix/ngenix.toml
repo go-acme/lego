@@ -4,12 +4,14 @@ URL = "https://ngenix.net"
 Code = "ngenix"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 NGENIX_USERNAME="xxx" \
 NGENIX_TOKEN="yyy" \
 NGENIX_CUSTOMER_ID="zzz" \
 lego run --dns ngenix -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

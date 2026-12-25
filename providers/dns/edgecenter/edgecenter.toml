@@ -4,10 +4,12 @@ URL = "https://edgecenter.ru/dns"
 Code = "edgecenter"
 Since = "v4.29.0"
 
-Example = '''
+Examples = [
+'''
 EDGECENTER_PERMANENT_API_TOKEN=xxxxx \
 lego run --dns edgecenter -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

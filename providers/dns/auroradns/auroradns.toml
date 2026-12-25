@@ -4,11 +4,13 @@ URL = "https://www.pcextreme.com/dns-health-checks"
 Code = "auroradns"
 Since = "v0.4.0"
 
-Example = '''
+Examples = [
+'''
 AURORA_API_KEY=xxxxx \
 AURORA_SECRET=yyyyyy \
 lego run --dns auroradns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

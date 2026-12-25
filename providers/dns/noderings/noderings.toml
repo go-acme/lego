@@ -4,10 +4,12 @@ URL = "https://noderings.com/"
 Code = "noderings"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 NODERINGS_TOKEN="xxx" \
 lego run --dns noderings -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -11,11 +11,13 @@ More information in the section [Enabling API Access](https://www.namecheap.com/
 (2020-08: Account balance of $50+, 20+ domains in your account, or purchases totaling $50+ within the last 2 years.)
 '''
 
-Example = '''
+Examples = [
+'''
 NAMECHEAP_API_USER=user \
 NAMECHEAP_API_KEY=key \
 lego run --dns namecheap -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

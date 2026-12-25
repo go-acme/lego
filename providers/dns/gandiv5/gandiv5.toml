@@ -4,10 +4,12 @@ URL = "https://www.gandi.net"
 Code = "gandiv5"
 Since = "v0.5.0"
 
-Example = '''
+Examples = [
+'''
 GANDIV5_PERSONAL_ACCESS_TOKEN=abcdefghijklmnopqrstuvwx \
 lego run --dns gandiv5 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

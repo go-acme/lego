@@ -4,11 +4,13 @@ URL = "https://www.ispconfig.org/"
 Code = "ispconfigddns"
 Since = "v4.31.0"
 
-Example = '''
+Examples = [
+'''
 ISPCONFIG_DDNS_SERVER_URL="https://panel.example.com:8080" \
 ISPCONFIG_DDNS_TOKEN=xxxxxx \
 lego run --dns ispconfigddns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ISPConfig DNS provider supports leveraging the [ISPConfig 3 Dynamic DNS (DDNS) Module](https://github.com/mhofer117/ispconfig-ddns-module).

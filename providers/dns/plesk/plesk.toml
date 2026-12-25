@@ -4,12 +4,14 @@ URL = "https://www.plesk.com/"
 Code = "plesk"
 Since = "v4.11.0"
 
-Example = '''
+Examples = [
+'''
 PLESK_SERVER_BASE_URL="https://plesk.myserver.com:8443" \
 PLESK_USERNAME=xxxxxx \
 PLESK_PASSWORD=yyyyyy \
 lego run --dns plesk -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

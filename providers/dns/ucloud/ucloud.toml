@@ -4,11 +4,13 @@ URL = "https://www.ucloud.cn/"
 Code = "ucloud"
 Since = "v4.34.0"
 
-Example = '''
+Examples = [
+'''
 UCLOUD_PUBLIC_KEY="xxx" \
 UCLOUD_PRIVATE_KEY="yyy" \
 lego run --dns ucloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

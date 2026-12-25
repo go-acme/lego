@@ -4,10 +4,12 @@ URL = "https://www.netlify.com"
 Code = "netlify"
 Since = "v3.7.0"
 
-Example = '''
-NETLIFY_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
-lego run --dns netlify -d '*.example.com' -d example.com
+Examples = [
 '''
+NETLIFY_TOKEN="xxx" \
+lego run --dns netlify -d '*.example.com' -d example.com
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

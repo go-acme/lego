@@ -4,13 +4,15 @@ URL = "https://selectel.ru"
 Code = "selectelv2"
 Since = "v4.17.0"
 
-Example = '''
+Examples = [
+'''
 SELECTELV2_USERNAME=trex \
 SELECTELV2_PASSWORD=xxxxx \
 SELECTELV2_ACCOUNT_ID=1234567 \
 SELECTELV2_PROJECT_ID=111a11111aaa11aa1a11aaa11111aa1a \
 lego run --dns selectelv2 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

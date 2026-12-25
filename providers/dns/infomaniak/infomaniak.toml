@@ -4,10 +4,12 @@ URL = "https://www.infomaniak.com/"
 Code = "infomaniak"
 Since = "v4.1.0"
 
-Example = '''
+Examples = [
+'''
 INFOMANIAK_ACCESS_TOKEN=1234567898765432 \
 lego run --dns infomaniak -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Access token

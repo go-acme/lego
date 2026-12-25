@@ -4,28 +4,37 @@ URL = "https://cloud.google.com"
 Code = "gcloud"
 Since = "v0.3.0"
 
-Example = '''
+Examples = [
+'''
 # Using a service account file
+
 GCE_PROJECT="gc-project-id" \
 GCE_SERVICE_ACCOUNT_FILE="/path/to/svc/account/file.json" \
 lego run --dns gcloud -d '*.example.com' -d example.com
-
+''',
+'''
 # Using an access token
+
 GCE_PROJECT="gc-project-id" \
 GCE_ACCESS_TOKEN="xxx" \
 lego run --dns gcloud -d '*.example.com' -d example.com
-
+''',
+'''
 # Using default credentials with impersonation
+
 GCE_PROJECT="gc-project-id" \
 GCE_IMPERSONATE_SERVICE_ACCOUNT="target-sa@gc-project-id.iam.gserviceaccount.com" \
 lego run --dns gcloud -d '*.example.com' -d example.com
-
+''',
+'''
 # Using service account key with impersonation
+
 GCE_PROJECT="gc-project-id" \
 GCE_SERVICE_ACCOUNT_FILE="/path/to/svc/account/file.json" \
 GCE_IMPERSONATE_SERVICE_ACCOUNT="target-sa@gc-project-id.iam.gserviceaccount.com" \
 lego run --dns gcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 Supports service account impersonation to access Google Cloud DNS resources across different projects or with restricted permissions.

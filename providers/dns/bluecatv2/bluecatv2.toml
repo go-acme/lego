@@ -4,14 +4,16 @@ URL = "https://www.bluecatnetworks.com"
 Code = "bluecatv2"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 BLUECATV2_SERVER_URL="https://example.com" \
 BLUECATV2_USERNAME="xxx" \
 BLUECATV2_PASSWORD="yyy" \
 BLUECATV2_CONFIG_NAME="myConfiguration" \
 BLUECATV2_VIEW_NAME="myView" \
 lego run --dns bluecatv2 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

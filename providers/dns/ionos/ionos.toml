@@ -4,10 +4,12 @@ URL = "https://ionos.com"
 Code = "ionos"
 Since = "v4.2.0"
 
-Example = '''
+Examples = [
+'''
 IONOS_API_KEY=xxxxxxxx \
 lego run --dns ionos -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

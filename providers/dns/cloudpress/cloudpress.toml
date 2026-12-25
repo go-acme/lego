@@ -4,11 +4,13 @@ URL = "https://cloudpress.com/"
 Code = "cloudpress"
 Since = "v5.6.0"
 
-Example = '''
+Examples = [
+'''
 CLOUDPRESS_API_KEY="xxx" \
 CLOUDPRESS_BASE_URL="https://example.org" \
 lego run --dns cloudpress -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

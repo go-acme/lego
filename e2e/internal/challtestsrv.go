@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-const persistLabel = "_validation-persist."
+const (
+	persistLabel = "_validation-persist."
+	keyHost      = "host"
+)
 
 type ChallTestSrvClient struct {
 	baseURL    *url.URL
@@ -40,7 +43,7 @@ func (c *ChallTestSrvClient) SetTXTRecord(host, value string) error {
 	endpoint := c.baseURL.JoinPath("set-txt")
 
 	payload := map[string]string{
-		"host":  host,
+		keyHost: host,
 		"value": value,
 	}
 
@@ -53,7 +56,32 @@ func (c *ChallTestSrvClient) ClearTXTRecord(host string) error {
 	endpoint := c.baseURL.JoinPath("clear-txt")
 
 	payload := map[string]string{
-		"host": host,
+		keyHost: host,
+	}
+
+	return c.post(endpoint, payload)
+}
+
+// SetCNAMERecord to add a CNAME record for a host.
+// https://github.com/letsencrypt/pebble/tree/main/cmd/pebble-challtestsrv#dns-01
+func (c *ChallTestSrvClient) SetCNAMERecord(host, target string) error {
+	endpoint := c.baseURL.JoinPath("set-cname")
+
+	payload := map[string]string{
+		keyHost:  host,
+		"target": target,
+	}
+
+	return c.post(endpoint, payload)
+}
+
+// ClearCNAMERecord to clear the CNAME record for a host.
+// https://github.com/letsencrypt/pebble/tree/main/cmd/pebble-challtestsrv#dns-01
+func (c *ChallTestSrvClient) ClearCNAMERecord(host string) error {
+	endpoint := c.baseURL.JoinPath("clear-cname")
+
+	payload := map[string]string{
+		keyHost: host,
 	}
 
 	return c.post(endpoint, payload)

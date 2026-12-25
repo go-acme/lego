@@ -18,7 +18,7 @@ type Provider struct {
 	Since         string             // First lego version
 	URL           string             // DNS provider URL
 	Description   string             // Provider summary
-	Example       string             // CLI example
+	Examples      []string           // CLI examples
 	Configuration *Configuration     // Environment variables
 	Links         *Links             // Links
 	Additional    string             // Extra documentation

@@ -42,6 +42,31 @@ func TestChallengeDNS_Run(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestChallengeDNS_Run_cname_support(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	client := internal.NewChallTestSrvClient("8555")
+
+	err := client.SetCNAMERecord("_acme-challenge.cname.localhost.", "mychallenge.target.localhost.")
+	require.NoError(t, err)
+
+	t.Cleanup(func() {
+		_ = client.ClearCNAMERecord("_acme-challenge.cname.localhost.")
+	})
+
+	err = load.RunLego(t.Context(),
+		"run",
+		"--accept-tos",
+		"--dns", "exec",
+		"--dns.resolvers", ":8553",
+		"--dns.propagation.disable-ans",
+		"--env-file", "./fixtures/.env.cname",
+		"-s", caDirectory,
+		"-d", "cname.localhost",
+	)
+	require.NoError(t, err)
+}
+
 func TestChallengeDNS_Client_Obtain(t *testing.T) {
 	t.Setenv("LEGO_CA_CERTIFICATES", "../fixtures/certs/pebble.minica.pem")
 	t.Setenv("EXEC_PATH", "../fixtures/update-dns.sh")

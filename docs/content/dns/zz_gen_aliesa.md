@@ -1,5 +1,5 @@
 ---
-title: "AlibabaCloud ESA"
+title: "Alibaba Cloud ESA"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: aliesa
@@ -14,7 +14,7 @@ dnsprovider:
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
 
-Configuration for [AlibabaCloud ESA](https://www.alibabacloud.com/en/product/esa).
+Configuration for [Alibaba Cloud ESA](https://www.alibabacloud.com/en/product/esa).
 
 
 <!--more-->
@@ -23,7 +23,7 @@ Configuration for [AlibabaCloud ESA](https://www.alibabacloud.com/en/product/esa
 - Since: v4.29.0
 
 
-Here is an example bash command using the AlibabaCloud ESA provider:
+Here is an example bash command using the Alibaba Cloud ESA provider:
 
 ```bash
 # Setup using instance RAM role

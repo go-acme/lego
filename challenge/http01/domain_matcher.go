@@ -1,7 +1,6 @@
 package http01
 
 import (
-	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
@@ -95,114 +94,6 @@ func (m *forwardedMatcher) matches(r *http.Request, domain string) bool {
 	host := fwds[0]["host"]
 
 	return matchDomain(host, domain)
-}
-
-// parsing requires some form of state machine.
-func parseForwardedHeader(s string) (elements []map[string]string, err error) {
-	cur := make(map[string]string)
-	key := ""
-	val := ""
-	inquote := false
-
-	pos := 0
-
-	l := len(s)
-	for i := 0; i < l; i++ {
-		r := rune(s[i])
-
-		if inquote {
-			if r == '"' {
-				cur[key] = s[pos:i]
-				key = ""
-				pos = i
-				inquote = false
-			}
-
-			continue
-		}
-
-		switch {
-		case r == '"': // start of quoted-string
-			if key == "" {
-				return nil, fmt.Errorf("unexpected quoted string as pos %d", i)
-			}
-
-			inquote = true
-			pos = i + 1
-
-		case r == ';': // end of forwarded-pair
-			cur[key] = s[pos:i]
-			key = ""
-			i = skipWS(s, i)
-			pos = i + 1
-
-		case r == '=' && key != "": // '=' inside a value
-			// This is case is ambiguous because this is not a valid value for at least `for`, and `by`.
-			// https://www.rfc-editor.org/info/rfc7239/#section-5
-			// https://www.rfc-editor.org/info/rfc7239/#section-6
-			continue
-
-		case r == '=': // end of token
-			key = strings.ToLower(strings.TrimFunc(s[pos:i], isWS))
-			i = skipWS(s, i)
-			pos = i + 1
-
-		case r == ',': // end of forwarded-element
-			if key != "" {
-				val = s[pos:i]
-				cur[key] = val
-			}
-
-			elements = append(elements, cur)
-			cur = make(map[string]string)
-			key = ""
-			val = ""
-
-			i = skipWS(s, i)
-			pos = i + 1
-		case tchar(r) || isWS(r): // valid token character or whitespace
-			continue
-		default:
-			return nil, fmt.Errorf("invalid token character at pos %d: %c", i, r)
-		}
-	}
-
-	if inquote {
-		return nil, fmt.Errorf("unterminated quoted-string at pos %d", len(s))
-	}
-
-	if key != "" {
-		if pos < len(s) {
-			val = s[pos:]
-		}
-
-		cur[key] = val
-	}
-
-	if len(cur) > 0 {
-		elements = append(elements, cur)
-	}
-
-	return elements, nil
-}
-
-func tchar(r rune) bool {
-	return strings.ContainsRune("!#$%&'*+-.^_`|~", r) ||
-		'0' <= r && r <= '9' ||
-		'a' <= r && r <= 'z' ||
-		'A' <= r && r <= 'Z'
-}
-
-func skipWS(s string, i int) int {
-	for i+1 < len(s) && isWS(rune(s[i+1])) {
-		i++
-	}
-
-	return i
-}
-
-func isWS(r rune) bool {
-	return strings.ContainsRune(" \t\v\r\n", r)
 }
 
 func matchDomain(src, domain string) bool {

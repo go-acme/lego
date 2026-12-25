@@ -110,7 +110,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "aliesa":
 		// generated from: providers/dns/aliesa/aliesa.toml
-		ew.writeln(`Configuration for AlibabaCloud ESA.`)
+		ew.writeln(`Configuration for Alibaba Cloud ESA.`)
 		ew.writeln(`Code:	'aliesa'`)
 		ew.writeln(`Since:	'v4.29.0'`)
 		ew.writeln()
@@ -3212,7 +3212,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 		// generated from: providers/dns/mythicbeasts/mythicbeasts.toml
 		ew.writeln(`Configuration for MythicBeasts.`)
 		ew.writeln(`Code:	'mythicbeasts'`)
-		ew.writeln(`Since:	'v0.3.7'`)
+		ew.writeln(`Since:	'v3.7.0'`)
 		ew.writeln()
 
 		ew.writeln(`Credentials:`)

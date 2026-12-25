@@ -2,7 +2,7 @@ Name = "MythicBeasts"
 Description = ''''''
 URL = "https://www.mythic-beasts.com/"
 Code = "mythicbeasts"
-Since = "v0.3.7"
+Since = "v3.7.0"
 
 Example = '''
 MYTHICBEASTS_CLIENT_ID=xxx \

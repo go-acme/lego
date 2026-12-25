@@ -13,10 +13,12 @@ dnsprovider:
 <!-- providers/dns/checkdomain/checkdomain.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-From the Checkdomain support: the API is no longer available.
+{{% callout style="warning" title="Deprecation Notice" %}}
+  From the Checkdomain support: the API is no longer available.
 
-https://github.com/go-acme/lego/discussions/2780
-
+  https://github.com/go-acme/lego/discussions/2780
+  
+{{% /callout %}}
 
 
 <!--more-->

@@ -1,5 +1,5 @@
 ---
-title: "Shellrent (DEPRECATED)"
+title: "Shellrent"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: shellrent
@@ -13,8 +13,9 @@ dnsprovider:
 <!-- providers/dns/shellrent/shellrent.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-Deprecated: use `shellrentv3` instead.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+Use [`shellrentv3`]({{% ref "dns/zz_gen_shellrentv3" %}}) instead.
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +24,7 @@ Deprecated: use `shellrentv3` instead.
 - Since: v4.16.0
 
 
-Here is an example bash command using the Shellrent (DEPRECATED) provider:
+Here is an example bash command using the Shellrent provider:
 
 ```bash
 SHELLRENT_USERNAME=xxxx \

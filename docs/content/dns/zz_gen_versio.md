@@ -13,8 +13,10 @@ dnsprovider:
 <!-- providers/dns/versio/versio.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-The Versio DNS provider shut down in 2021.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+  Versio ceased its operations in 2021.
+  
+{{% /callout %}}
 
 
 <!--more-->

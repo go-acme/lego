@@ -1,5 +1,5 @@
 ---
-title: "Go Daddy (DEPRECATED)"
+title: "Go Daddy"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: godaddy
@@ -13,8 +13,9 @@ dnsprovider:
 <!-- providers/dns/godaddy/godaddy.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-Deprecated: use `godaddyv3` instead.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+Use [`godaddyv3`]({{% ref "dns/zz_gen_godaddyv3" %}}) instead.
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +24,7 @@ Deprecated: use `godaddyv3` instead.
 - Since: v0.5.0
 
 
-Here is an example bash command using the Go Daddy (DEPRECATED) provider:
+Here is an example bash command using the Go Daddy provider:
 
 ```bash
 GODADDY_API_KEY=xxxxxxxx \

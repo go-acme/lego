@@ -1,5 +1,5 @@
 ---
-title: "Selectel (DEPRECATED)"
+title: "Selectel"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: selectel
@@ -13,8 +13,9 @@ dnsprovider:
 <!-- providers/dns/selectel/selectel.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-Deprecated: use `selectelv2` instead.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+Use [`selectelv2`]({{% ref "dns/zz_gen_selectelv2" %}}) instead.
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +24,7 @@ Deprecated: use `selectelv2` instead.
 - Since: v1.2.0
 
 
-Here is an example bash command using the Selectel (DEPRECATED) provider:
+Here is an example bash command using the Selectel provider:
 
 ```bash
 SELECTEL_API_TOKEN=xxxxx \

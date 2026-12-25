@@ -563,6 +563,12 @@ func displayDNSHelp(w io.Writer, name string) error {
 	case "checkdomain":
 		// generated from: providers/dns/checkdomain/checkdomain.toml
 		ew.writeln(`Configuration for Checkdomain.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`From the Checkdomain support: the API is no longer available.
+
+  https://github.com/go-acme/lego/discussions/2780`)
+		ew.writeln()
 		ew.writeln(`Code:	'checkdomain'`)
 		ew.writeln(`Since:	'v3.3.0'`)
 		ew.writeln()
@@ -697,7 +703,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "cloudru":
 		// generated from: providers/dns/cloudru/cloudru.toml
-		ew.writeln(`Configuration for Cloud.ru (DEPRECATED).`)
+		ew.writeln(`Configuration for Cloud.ru.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Use 'cloudruevolution' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'cloudru'`)
 		ew.writeln(`Since:	'v4.14.0'`)
 		ew.writeln()
@@ -1302,7 +1312,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "dnsmint":
 		// generated from: providers/dns/dnsmint/dnsmint.toml
-		ew.writeln(`Configuration for DNSMint (DEPRECATED).`)
+		ew.writeln(`Configuration for DNSMint.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`DNSMint ceased its operations in 2026.`)
+		ew.writeln()
 		ew.writeln(`Code:	'dnsmint'`)
 		ew.writeln(`Since:	'v5.5.0'`)
 		ew.writeln()
@@ -2151,7 +2165,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "godaddy":
 		// generated from: providers/dns/godaddy/godaddy.toml
-		ew.writeln(`Configuration for Go Daddy (DEPRECATED).`)
+		ew.writeln(`Configuration for Go Daddy.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Use 'godaddyv3' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'godaddy'`)
 		ew.writeln(`Since:	'v0.5.0'`)
 		ew.writeln()
@@ -3404,6 +3422,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 	case "netcup":
 		// generated from: providers/dns/netcup/netcup.toml
 		ew.writeln(`Configuration for Netcup (Legacy API).`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`This implementation use the legacy Netcup API.`)
+		ew.writeln(`Use 'netcupv1' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'netcup'`)
 		ew.writeln(`Since:	'v1.1.0'`)
 		ew.writeln()
@@ -4371,7 +4394,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "selectel":
 		// generated from: providers/dns/selectel/selectel.toml
-		ew.writeln(`Configuration for Selectel (DEPRECATED).`)
+		ew.writeln(`Configuration for Selectel.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Use 'selectelv2' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'selectel'`)
 		ew.writeln(`Since:	'v1.2.0'`)
 		ew.writeln()
@@ -4418,7 +4445,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "selfhostde":
 		// generated from: providers/dns/selfhostde/selfhostde.toml
-		ew.writeln(`Configuration for SelfHost.(de|eu) (DEPRECATED).`)
+		ew.writeln(`Configuration for SelfHost.(de|eu).`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Use 'selfhostdev2' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'selfhostde'`)
 		ew.writeln(`Since:	'v4.19.0'`)
 		ew.writeln()
@@ -4482,7 +4513,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "shellrent":
 		// generated from: providers/dns/shellrent/shellrent.toml
-		ew.writeln(`Configuration for Shellrent (DEPRECATED).`)
+		ew.writeln(`Configuration for Shellrent.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Use 'shellrentv3' instead.`)
+		ew.writeln()
 		ew.writeln(`Code:	'shellrent'`)
 		ew.writeln(`Since:	'v4.16.0'`)
 		ew.writeln()
@@ -4627,7 +4662,11 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 	case "stackpath":
 		// generated from: providers/dns/stackpath/stackpath.toml
-		ew.writeln(`Configuration for Stackpath (DEPRECATED).`)
+		ew.writeln(`Configuration for Stackpath.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Stackpath ceased its operations in 2024.`)
+		ew.writeln()
 		ew.writeln(`Code:	'stackpath'`)
 		ew.writeln(`Since:	'v1.1.0'`)
 		ew.writeln()
@@ -5028,6 +5067,10 @@ func displayDNSHelp(w io.Writer, name string) error {
 	case "versio":
 		// generated from: providers/dns/versio/versio.toml
 		ew.writeln(`Configuration for Versio.[nl|eu|uk].`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`Versio ceased its operations in 2021.`)
+		ew.writeln()
 		ew.writeln(`Code:	'versio'`)
 		ew.writeln(`Since:	'v2.7.0'`)
 		ew.writeln()

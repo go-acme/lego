@@ -1,5 +1,5 @@
 ---
-title: "Stackpath (DEPRECATED)"
+title: "Stackpath"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: stackpath
@@ -13,8 +13,10 @@ dnsprovider:
 <!-- providers/dns/stackpath/stackpath.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-Stackpath ceased its operations in 2024.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+  Stackpath ceased its operations in 2024.
+  
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +25,7 @@ Stackpath ceased its operations in 2024.
 - Since: v1.1.0
 
 
-Here is an example bash command using the Stackpath (DEPRECATED) provider:
+Here is an example bash command using the Stackpath provider:
 
 ```bash
 STACKPATH_CLIENT_ID=xxxxx \

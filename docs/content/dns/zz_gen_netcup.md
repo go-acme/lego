@@ -13,8 +13,12 @@ dnsprovider:
 <!-- providers/dns/netcup/netcup.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-This implementation use the legacy API, please use 'netcupv1' instead for Netcup CloudDNS API.
+{{% callout style="warning" title="Deprecation Notice" %}}
+  This implementation use the legacy Netcup API.
+  
 
+Use [`netcupv1`]({{% ref "dns/zz_gen_netcupv1" %}}) instead.
+{{% /callout %}}
 
 
 <!--more-->

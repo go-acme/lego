@@ -3212,7 +3212,7 @@ func displayDNSHelp(w io.Writer, name string) error {
 		// generated from: providers/dns/mythicbeasts/mythicbeasts.toml
 		ew.writeln(`Configuration for MythicBeasts.`)
 		ew.writeln(`Code:	'mythicbeasts'`)
-		ew.writeln(`Since:	'v0.3.7'`)
+		ew.writeln(`Since:	'v3.7.0'`)
 		ew.writeln()
 
 		ew.writeln(`Credentials:`)

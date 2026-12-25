@@ -176,7 +176,6 @@ Don't hesitate to share your hook scripts with [the community](https://github.co
 The hooks must be a system-executable: binary or script with a proper shebang (e.g. `#!/bin/bash` and `chmod +x my-hook.sh`).
 
 There is neither subshell nor shell interpretation.
-Arguments are allowed, but there is no shell-escaping support (spaces inside arguments or paths are not supported).
 
 The hooks run in the same environment as lego, augmented with `LEGO_HOOK_*` variables.
 

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html id="R-html" lang="en-us" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.172.4">
+    <meta name="generator" content="Relearn 9.6.0+5b1f0c9839ab663dca05b606daf98cf5c018ac53">
+    <meta name="description" content="Binaries To get the binary, download the latest release for your OS/Arch from the release page and put the binary somewhere convenient.
+lego does not assume anything about the location you run it from.
+Download From Docker docker run goacme/lego -h Link to the Docker Hub From package managers ​ Arch AUR Snap FreeBSD (Ports) Gentoo Homebrew OpenBSD (Ports) pacman -S lego Link to the package
+yay -S lego-bin Link to the package
+sudo snap install lego Note: The snap can only write to the /var/snap/lego/common/.lego directory.
+Link to the package
+pkg install lego Link to the package
+You can enable GURU repository and then:
+emerge app-crypt/lego Link to the package
+brew install lego or
+pkg install lego Link to the package
+pkg_add lego Link to the package">
+    <meta name="author" content="Lego Team">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Installation :: ACME client and library written in Go.">
+    <meta name="twitter:description" content="Binaries To get the binary, download the latest release for your OS/Arch from the release page and put the binary somewhere convenient.
+lego does not assume anything about the location you run it from.
+Download From Docker docker run goacme/lego -h Link to the Docker Hub From package managers ​ Arch AUR Snap FreeBSD (Ports) Gentoo Homebrew OpenBSD (Ports) pacman -S lego Link to the package
+yay -S lego-bin Link to the package
+sudo snap install lego Note: The snap can only write to the /var/snap/lego/common/.lego directory.
+Link to the package
+pkg install lego Link to the package
+You can enable GURU repository and then:
+emerge app-crypt/lego Link to the package
+brew install lego or
+pkg install lego Link to the package
+pkg_add lego Link to the package">
+    <meta property="og:url" content="https://go-acme.github.io/lego/install/index.html">
+    <meta property="og:site_name" content="ACME client and library written in Go.">
+    <meta property="og:title" content="Installation :: ACME client and library written in Go.">
+    <meta property="og:description" content="Binaries To get the binary, download the latest release for your OS/Arch from the release page and put the binary somewhere convenient.
+lego does not assume anything about the location you run it from.
+Download From Docker docker run goacme/lego -h Link to the Docker Hub From package managers ​ Arch AUR Snap FreeBSD (Ports) Gentoo Homebrew OpenBSD (Ports) pacman -S lego Link to the package
+yay -S lego-bin Link to the package
+sudo snap install lego Note: The snap can only write to the /var/snap/lego/common/.lego directory.
+Link to the package
+pkg install lego Link to the package
+You can enable GURU repository and then:
+emerge app-crypt/lego Link to the package
+brew install lego or
+pkg install lego Link to the package
+pkg_add lego Link to the package">
+    <meta property="og:locale" content="en_us">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="Installation :: ACME client and library written in Go.">
+    <meta itemprop="description" content="Binaries To get the binary, download the latest release for your OS/Arch from the release page and put the binary somewhere convenient.
+lego does not assume anything about the location you run it from.
+Download From Docker docker run goacme/lego -h Link to the Docker Hub From package managers ​ Arch AUR Snap FreeBSD (Ports) Gentoo Homebrew OpenBSD (Ports) pacman -S lego Link to the package
+yay -S lego-bin Link to the package
+sudo snap install lego Note: The snap can only write to the /var/snap/lego/common/.lego directory.
+Link to the package
+pkg install lego Link to the package
+You can enable GURU repository and then:
+emerge app-crypt/lego Link to the package
+brew install lego or
+pkg install lego Link to the package
+pkg_add lego Link to the package">
+    <meta itemprop="datePublished" content="2019-03-03T16:39:46+01:00">
+    <meta itemprop="dateModified" content="2026-12-25T22:28:21+01:00">
+    <meta itemprop="wordCount" content="179">
+    <title>Installation :: ACME client and library written in Go.</title>
+    <link href="/lego/install/index.print.html" rel="alternate" type="text/html" title="Installation :: ACME client and library written in Go.">
+    <link href="/lego/images/favicon.2cfdad03c8c058c3869374864cb41f11d1b12af6fc0399df397a20322a9bc2a5.svg" rel="icon" type="image/svg&#43;xml">
+    <link href="/lego/images/favicon.9457e125175e1e78c361719ef75580817bbdbb99bb2695c033990a469ed116d4.png" rel="icon" type="image/png">
+    <link href="/lego/css/search.19b8eb7faa53e727a407aa2d781e21185a35cfc9330628acc11df190f919f003.css" rel="stylesheet">
+    <script src="/lego/js/search.en.661900ab99185fb007841035fd2f47cddd246121af9d7b26365710a5d2d83a6a.js" defer></script>
+    <script type="application/json" id="R-search-config">{
+      "indexFile": "searchindex.en.min.6edda6bee4c4c4f0ec1679a8b2d4a3c20958b5d0218d6d4d1ece8c2c4be7aecb.js"
+    }</script>
+    <link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet" media="print" class="R-async-style"><noscript><link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet"></noscript>
+    <link href="/lego/css/theme.min.ccc1a87fe954817ce46da5eec1c8215a1565b7e3f1cdec4996feb89c6cb80474.css" rel="stylesheet">
+    <link href="/lego/css/format-html.min.c0cfd152e30b9e12cf209af2d56cc4c1b121dc4b470965564e4c65c95afd3218.css" rel="stylesheet" id="R-format-style">
+    <script type="application/json" id="R-theme-config">{
+      "disableInlineCopyToClipboard": false,
+      "enableBlockCodeWrap": true,
+      "path": "/install/index.html",
+      "relBasePath": "..",
+      "relBaseUri": "../.."
+    }</script>
+    <script src="/lego/js/theme-head.68f6aebb22ad483e9c0b5d01a018daf0.min.3eaedd34780ac69fb77a8a7e0f624e9bee6e2a7ab7b9fa4ad9687e9a9271f6b5.js"></script>
+    <link href="/lego/css/custom.min.5586943093ae468e42a621600649336a26346bd93b3c11447296fb890a17aadc.css" rel="stylesheet">
+  </head>
+  <body class="mobile-support html" data-origin="/lego/install/index.html">
+    <a id="R-skiplink" href="#R-main">Skip to main content</a>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation"><a id="logo" href="/lego"><img src="/lego/images/lego-logo-white.min.svg" alt="lego logo" width="80%"></a>
+
+        <search><form action="/lego/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Open search page" aria-label="Open search page"><i class="fas fa-fw fa-search" aria-hidden="true"></i></button>
+            <input data-search-input name="search-by" class="search-by" type="search" aria-label="Search" placeholder="Search..." title="Search (CTRL+ALT+f)">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search" aria-label="Clear search"><i class="fas fa-fw fa-times" aria-hidden="true" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks default-animation">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols default-animation">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+      </div>
+      <nav id="R-content-wrapper" class="highlightable" aria-label="Menu">
+        <div id="R-scrollbar" aria-hidden="true"><div id="R-scrollbar-thumb"></div></div>
+        <div class="R-sidebarmenu R-shortcutmenu-main default-animation">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="active " data-nav-id="/lego/install/index.html"><a class="padding" href="/lego/install/index.html" aria-current="page"><i class="fa-solid fa-box-archive"></i> Installation<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="/lego/obtain/index.html"><a class="padding default-animation" href="/lego/obtain/index.html"><i class="fa-solid fa-shield-halved"></i> Obtain or renew certificates<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/dns/index.html"><a class="padding default-animation" href="/lego/dns/index.html"><i class="fa-solid fa-globe"></i> DNS Providers<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/http/index.html"><a class="padding default-animation" href="/lego/http/index.html"><i class="fa-solid fa-server"></i> HTTP Providers<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/advanced/index.html"><a class="padding default-animation" href="/lego/advanced/index.html"><i class="fa-solid fa-gears"></i> Advanced usages<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/references/index.html"><a class="padding default-animation" href="/lego/references/index.html"><i class="fa-regular fa-bookmark"></i> References<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/library/index.html"><a class="padding default-animation" href="/lego/library/index.html"><i class="fa-solid fa-code"></i> Library<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/migration/index.html"><a class="padding default-animation" href="/lego/migration/index.html"><i class="fa-solid fa-recycle"></i> Migration from v4 to v5<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts default-animation">
+          <div class="nav-title padding">More</div>
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-id="https://github.com/go-acme/lego"><a class="padding" href="https://github.com/go-acme/lego" rel="external"><i class='fab fa-fw fa-github'></i> GitHub repo<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/go-acme/lego/issues"><a class="padding" href="https://github.com/go-acme/lego/issues" rel="external"><i class='fas fa-fw fa-bug'></i> Issues<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/go-acme/lego/discussions"><a class="padding" href="https://github.com/go-acme/lego/discussions" rel="external"><i class='fas fa-fw fa-comments'></i> Discussions<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/sponsors/go-acme"><a class="padding" href="https://github.com/sponsors/go-acme" rel="external"><i class='fas fa-fw fa-heart red cstyle'></i> Donate<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+        <div id="R-footer-margin" class="default-animation"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols default-animation">
+          <ul class="">
+            <li class="R-historyclearer">
+              <div class="padding menu-control">
+                <i class="fa-fw fas fa-history" aria-hidden="true"></i>
+                <span>&nbsp;</span>
+                <div class="control-style">
+                  <button>Clear History</button>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+<div id="R-footer" class="default-animation"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart" aria-hidden="true"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </nav>
+    </aside>
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <header id="R-topbar" class="default-animation">
+        <div class="topbar-wrapper default-animation">
+          <div class="topbar-sidebar-divider default-animation"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar default-animation" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-nav" type="button" title="Menu (CTRL&#43;ALT&#43;n)" aria-expanded="false"><i class="fa-fw fas fa-bars" aria-hidden="true"></i> <span class="title">Menu</span></button></span>
+            </div>
+            <div class="topbar-button topbar-button-toc default-animation" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-flyout" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)" aria-expanded="false"><i class="fa-fw fas fa-table-list" aria-hidden="true"></i> <span class="title">Table of Contents</span></button></span>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents" aria-label="Table of Contents">
+  <ul>
+    <li><a href="#binaries">Binaries</a></li>
+    <li><a href="#from-docker">From Docker</a></li>
+    <li><a href="#from-package-managers">From package managers</a></li>
+    <li><a href="#from-sources">From sources</a></li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="topbar-area topbar-area-middle" data-area="middle">
+            <nav class="topbar-breadcrumbs breadcrumbs highlightable" aria-label="Breadcrumbs" data-overflow-title="Lego &gt; Installation">
+              <ol itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/lego/index.html"><span itemprop="name">Lego</span></a><meta itemprop="position" content="1"><span class="breadcrumbs-separator">&nbsp;>&nbsp;</span></li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class="" aria-current="page"><span itemprop="name">Installation</span><meta itemprop="position" content="2"></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-print default-animation" data-content-empty="disable" data-width-s="area-more" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/install/index.print.html" title="Print whole chapter (CTRL&#43;ALT&#43;p)"><i class="fa-fw fas fa-print" aria-hidden="true"></i> <span class="title">Print whole chapter</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-prev default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/index.html" title="Lego (🡐)"><i class="fa-fw fas fa-chevron-left" aria-hidden="true"></i> <span class="title">Previous page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-next default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/obtain/index.html" title="Obtain or renew certificates (🡒)"><i class="fa-fw fas fa-chevron-right" aria-hidden="true"></i> <span class="title">Next page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-more default-animation" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-flyout" type="button" title="More" aria-expanded="false"><i class="fa-fw fas fa-ellipsis-v" aria-hidden="true"></i> <span class="title">More</span></button></span>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="R-main-overlay"></div>
+      <main id="R-main" class="highlightable install">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="installation">Installation</h1>
+
+<h2 id="binaries">Binaries<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<p>To get the binary, download the latest release for your OS/Arch from <span class="btn cstyle button transparent interactive"><a href="https://github.com/go-acme/lego/releases" rel="external"><i class="fa-fw fas fa-download" aria-hidden="true"></i> <span class="title">the release page</span></a></span> and put the binary somewhere convenient.</p>
+<p>lego does not assume anything about the location you run it from.</p>
+<span class="btn cstyle button primary interactive"><a href="https://github.com/go-acme/lego/releases" rel="external"><i class="fa-fw fas fa-download" aria-hidden="true"></i> <span class="title">Download</span></a></span>
+<h2 id="from-docker">From Docker<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>docker run goacme/lego -h</span></span></code></pre></div>
+<span class="btn cstyle button transparent interactive"><a href="https://hub.docker.com/r/goacme/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the Docker Hub</span></a></span>
+<h2 id="from-package-managers">From package managers<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<div class="tab-panel" data-tab-group="R-tabs-63731b3dbc3fe2f8aec517dc8b12ef31">
+  <div class="tab-nav">
+    <div class="tab-nav-title">&#8203;</div>
+    <div class="tab-nav-list" role="tablist">
+      <button
+        role="tab" id="R-tab-id-ef6117d2ac8fc8a28e7ef9887bc7d7f4-tab" aria-controls="R-tab-id-ef6117d2ac8fc8a28e7ef9887bc7d7f4" aria-selected="true"
+        data-tab-item="R-tab-efd717440ab790091beef4a125935a73"
+        class="tab-nav-button tab-panel-style cstyle initial active" tabindex="0"
+      >
+        <span class="tab-nav-text">Arch</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-3707b70a9746b6f81102a5397a3a3a02-tab" aria-controls="R-tab-id-3707b70a9746b6f81102a5397a3a3a02" aria-selected="false"
+        data-tab-item="R-tab-dc07dbd15cb59b30b35946bc78d3822a"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">AUR</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-5f4a71affa1bf781010d076b531847e1-tab" aria-controls="R-tab-id-5f4a71affa1bf781010d076b531847e1" aria-selected="false"
+        data-tab-item="R-tab-9ad09a90c3dbf80bdf18cf666f9d323e"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">Snap</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-9a2ac14bf79cee36d34af6acf2410e9b-tab" aria-controls="R-tab-id-9a2ac14bf79cee36d34af6acf2410e9b" aria-selected="false"
+        data-tab-item="R-tab-9f8c37bdd83cf7849a4378d7da9f1e4f"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">FreeBSD (Ports)</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-2b766ba932a7e0980495b6dab3651a77-tab" aria-controls="R-tab-id-2b766ba932a7e0980495b6dab3651a77" aria-selected="false"
+        data-tab-item="R-tab-082eda1d37f29113d8bb80656ebee192"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">Gentoo</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-d67b2c64bff10114600a561c1513d9a4-tab" aria-controls="R-tab-id-d67b2c64bff10114600a561c1513d9a4" aria-selected="false"
+        data-tab-item="R-tab-3da481d133f45d1d7590bfa6cbb66587"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">Homebrew</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-203ac3bde723e79f0c43401ad7b16e1b-tab" aria-controls="R-tab-id-203ac3bde723e79f0c43401ad7b16e1b" aria-selected="false"
+        data-tab-item="R-tab-df336bbc8ab1d221c97baaa1f388d989"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">OpenBSD (Ports)</span>
+      </button>
+    </div>
+  </div>
+  <div class="tab-content-container">
+    <div
+      id="R-tab-id-ef6117d2ac8fc8a28e7ef9887bc7d7f4" role="tabpanel" aria-labelledby="R-tab-id-ef6117d2ac8fc8a28e7ef9887bc7d7f4-tab"
+      data-tab-item="R-tab-efd717440ab790091beef4a125935a73"
+      class="tab-content tab-panel-style cstyle initial active">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pacman -S lego</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://archlinux.org/packages/extra/x86_64/lego/" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-3707b70a9746b6f81102a5397a3a3a02" role="tabpanel" aria-labelledby="R-tab-id-3707b70a9746b6f81102a5397a3a3a02-tab"
+      data-tab-item="R-tab-dc07dbd15cb59b30b35946bc78d3822a"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>yay -S lego-bin</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://aur.archlinux.org/packages/lego-bin" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-5f4a71affa1bf781010d076b531847e1" role="tabpanel" aria-labelledby="R-tab-id-5f4a71affa1bf781010d076b531847e1-tab"
+      data-tab-item="R-tab-9ad09a90c3dbf80bdf18cf666f9d323e"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sudo snap install lego</span></span></code></pre></div>
+<p>Note: The snap can only write to the <code>/var/snap/lego/common/.lego</code> directory.</p>
+<p><span class="btn cstyle button transparent interactive"><a href="https://snapcraft.io/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-9a2ac14bf79cee36d34af6acf2410e9b" role="tabpanel" aria-labelledby="R-tab-id-9a2ac14bf79cee36d34af6acf2410e9b-tab"
+      data-tab-item="R-tab-9f8c37bdd83cf7849a4378d7da9f1e4f"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pkg install lego</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://www.freshports.org/security/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-2b766ba932a7e0980495b6dab3651a77" role="tabpanel" aria-labelledby="R-tab-id-2b766ba932a7e0980495b6dab3651a77-tab"
+      data-tab-item="R-tab-082eda1d37f29113d8bb80656ebee192"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<p>You can <a class="print-url" href="https://wiki.gentoo.org/wiki/Project:GURU/Information_for_End_Users" rel="external">enable GURU</a> repository and then:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>emerge app-crypt/lego</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://gitweb.gentoo.org/repo/proj/guru.git/tree/app-crypt/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-d67b2c64bff10114600a561c1513d9a4" role="tabpanel" aria-labelledby="R-tab-id-d67b2c64bff10114600a561c1513d9a4-tab"
+      data-tab-item="R-tab-3da481d133f45d1d7590bfa6cbb66587"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>brew install lego</span></span></code></pre></div>
+<p>or</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pkg install lego</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://formulae.brew.sh/formula/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-203ac3bde723e79f0c43401ad7b16e1b" role="tabpanel" aria-labelledby="R-tab-id-203ac3bde723e79f0c43401ad7b16e1b-tab"
+      data-tab-item="R-tab-df336bbc8ab1d221c97baaa1f388d989"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pkg_add lego</span></span></code></pre></div>
+<p><span class="btn cstyle button transparent interactive"><a href="https://openports.pl/path/security/lego" rel="external"><i class="fa-fw fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span class="title">Link to the package</span></a></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+<p>The lego maintainers are only maintaining the AUR and Snap packages, the other packages are community maintained.</p>
+<h2 id="from-sources">From sources<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<p>Requirements:</p>
+<ul>
+<li>go1.25+.</li>
+</ul>
+<p>To install the latest version from sources, just run:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>go install github.com/go-acme/lego/v5@latest</span></span></code></pre></div>
+<p>or</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>git clone git@github.com:go-acme/lego.git
+</span></span><span style="display:flex;"><span>cd lego
+</span></span><span style="display:flex;"><span>make        <span style="color:#75715e"># tests + doc + build</span>
+</span></span><span style="display:flex;"><span>make build  <span style="color:#75715e"># only build</span></span></span></code></pre></div>
+
+  <footer class="footline">
+              <i class='fa-fw fas fa-calendar-days' aria-hidden="true"></i> Dec 25, 2026
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <script src="/lego/js/theme.min.ffa3bac670039962d58487a584307dddd4f68aaeced69ef86823442fcaa2a7b0.js" defer></script>
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="false" aria-label="Notifications" popover="manual"></div>
+  </body>
+</html>

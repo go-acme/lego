@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html id="R-html" lang="en-us" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.172.4">
+    <meta name="generator" content="Relearn 9.6.0+5b1f0c9839ab663dca05b606daf98cf5c018ac53">
+    <meta name="description" content="This guide explains how to use an existing, running web server to serve the HTTP-01 challenge tokens written by lego.">
+    <meta name="author" content="Lego Team">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="External Web Server :: ACME client and library written in Go.">
+    <meta name="twitter:description" content="This guide explains how to use an existing, running web server to serve the HTTP-01 challenge tokens written by lego.">
+    <meta property="og:url" content="https://go-acme.github.io/lego/http/webroot/index.html">
+    <meta property="og:site_name" content="ACME client and library written in Go.">
+    <meta property="og:title" content="External Web Server :: ACME client and library written in Go.">
+    <meta property="og:description" content="This guide explains how to use an existing, running web server to serve the HTTP-01 challenge tokens written by lego.">
+    <meta property="og:locale" content="en_us">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="HTTP Providers">
+    <meta property="article:published_time" content="2019-03-03T16:39:46+01:00">
+    <meta property="article:modified_time" content="2026-12-25T22:28:21+01:00">
+    <meta itemprop="name" content="External Web Server :: ACME client and library written in Go.">
+    <meta itemprop="description" content="This guide explains how to use an existing, running web server to serve the HTTP-01 challenge tokens written by lego.">
+    <meta itemprop="datePublished" content="2019-03-03T16:39:46+01:00">
+    <meta itemprop="dateModified" content="2026-12-25T22:28:21+01:00">
+    <meta itemprop="wordCount" content="202">
+    <title>External Web Server :: ACME client and library written in Go.</title>
+    <link href="/lego/http/webroot/index.print.html" rel="alternate" type="text/html" title="External Web Server :: ACME client and library written in Go.">
+    <link href="/lego/images/favicon.2cfdad03c8c058c3869374864cb41f11d1b12af6fc0399df397a20322a9bc2a5.svg" rel="icon" type="image/svg&#43;xml">
+    <link href="/lego/images/favicon.9457e125175e1e78c361719ef75580817bbdbb99bb2695c033990a469ed116d4.png" rel="icon" type="image/png">
+    <link href="/lego/css/search.19b8eb7faa53e727a407aa2d781e21185a35cfc9330628acc11df190f919f003.css" rel="stylesheet">
+    <script src="/lego/js/search.en.661900ab99185fb007841035fd2f47cddd246121af9d7b26365710a5d2d83a6a.js" defer></script>
+    <script type="application/json" id="R-search-config">{
+      "indexFile": "searchindex.en.min.6edda6bee4c4c4f0ec1679a8b2d4a3c20958b5d0218d6d4d1ece8c2c4be7aecb.js"
+    }</script>
+    <link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet" media="print" class="R-async-style"><noscript><link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet"></noscript>
+    <link href="/lego/css/theme.min.ccc1a87fe954817ce46da5eec1c8215a1565b7e3f1cdec4996feb89c6cb80474.css" rel="stylesheet">
+    <link href="/lego/css/format-html.min.c0cfd152e30b9e12cf209af2d56cc4c1b121dc4b470965564e4c65c95afd3218.css" rel="stylesheet" id="R-format-style">
+    <script type="application/json" id="R-theme-config">{
+      "disableInlineCopyToClipboard": false,
+      "enableBlockCodeWrap": true,
+      "path": "/http/webroot/index.html",
+      "relBasePath": "../..",
+      "relBaseUri": "../../.."
+    }</script>
+    <script src="/lego/js/theme-head.68f6aebb22ad483e9c0b5d01a018daf0.min.3eaedd34780ac69fb77a8a7e0f624e9bee6e2a7ab7b9fa4ad9687e9a9271f6b5.js"></script>
+    <link href="/lego/css/custom.min.5586943093ae468e42a621600649336a26346bd93b3c11447296fb890a17aadc.css" rel="stylesheet">
+  </head>
+  <body class="mobile-support html" data-origin="/lego/http/webroot/index.html">
+    <a id="R-skiplink" href="#R-main">Skip to main content</a>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation"><a id="logo" href="/lego"><img src="/lego/images/lego-logo-white.min.svg" alt="lego logo" width="80%"></a>
+
+        <search><form action="/lego/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Open search page" aria-label="Open search page"><i class="fas fa-fw fa-search" aria-hidden="true"></i></button>
+            <input data-search-input name="search-by" class="search-by" type="search" aria-label="Search" placeholder="Search..." title="Search (CTRL+ALT+f)">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search" aria-label="Clear search"><i class="fas fa-fw fa-times" aria-hidden="true" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks default-animation">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols default-animation">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+      </div>
+      <nav id="R-content-wrapper" class="highlightable" aria-label="Menu">
+        <div id="R-scrollbar" aria-hidden="true"><div id="R-scrollbar-thumb"></div></div>
+        <div class="R-sidebarmenu R-shortcutmenu-main default-animation">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-id="/lego/install/index.html"><a class="padding" href="/lego/install/index.html"><i class="fa-solid fa-box-archive"></i> Installation<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="/lego/obtain/index.html"><a class="padding default-animation" href="/lego/obtain/index.html"><i class="fa-solid fa-shield-halved"></i> Obtain or renew certificates<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/dns/index.html"><a class="padding default-animation" href="/lego/dns/index.html"><i class="fa-solid fa-globe"></i> DNS Providers<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-id="/lego/http/index.html"><a class="padding default-animation" href="/lego/http/index.html"><i class="fa-solid fa-server"></i> HTTP Providers<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu">
+            <li class="" data-nav-id="/lego/http/builtin/index.html"><a class="padding" href="/lego/http/builtin/index.html">Built-in Web Server<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="active " data-nav-id="/lego/http/webroot/index.html"><a class="padding" href="/lego/http/webroot/index.html" aria-current="page">External Web Server<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="/lego/http/stateless/index.html"><a class="padding" href="/lego/http/stateless/index.html">Stateless Mode<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="/lego/http/s3/index.html"><a class="padding" href="/lego/http/s3/index.html">Amazon S3<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="/lego/http/memcached/index.html"><a class="padding" href="/lego/http/memcached/index.html">Memcached<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li></ul></li>
+            <li class="" data-nav-id="/lego/advanced/index.html"><a class="padding default-animation" href="/lego/advanced/index.html"><i class="fa-solid fa-gears"></i> Advanced usages<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/references/index.html"><a class="padding default-animation" href="/lego/references/index.html"><i class="fa-regular fa-bookmark"></i> References<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/library/index.html"><a class="padding default-animation" href="/lego/library/index.html"><i class="fa-solid fa-code"></i> Library<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+            <li class="" data-nav-id="/lego/migration/index.html"><a class="padding default-animation" href="/lego/migration/index.html"><i class="fa-solid fa-recycle"></i> Migration from v4 to v5<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a><ul class="collapsible-menu"></ul></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts default-animation">
+          <div class="nav-title padding">More</div>
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-id="https://github.com/go-acme/lego"><a class="padding" href="https://github.com/go-acme/lego" rel="external"><i class='fab fa-fw fa-github'></i> GitHub repo<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/go-acme/lego/issues"><a class="padding" href="https://github.com/go-acme/lego/issues" rel="external"><i class='fas fa-fw fa-bug'></i> Issues<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/go-acme/lego/discussions"><a class="padding" href="https://github.com/go-acme/lego/discussions" rel="external"><i class='fas fa-fw fa-comments'></i> Discussions<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+            <li class="" data-nav-id="https://github.com/sponsors/go-acme"><a class="padding" href="https://github.com/sponsors/go-acme" rel="external"><i class='fas fa-fw fa-heart red cstyle'></i> Donate<i class="fa-fw fas fa-check read-icon" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+        <div id="R-footer-margin" class="default-animation"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding default-animation">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols default-animation">
+          <ul class="">
+            <li class="R-historyclearer">
+              <div class="padding menu-control">
+                <i class="fa-fw fas fa-history" aria-hidden="true"></i>
+                <span>&nbsp;</span>
+                <div class="control-style">
+                  <button>Clear History</button>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+<div id="R-footer" class="default-animation"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart" aria-hidden="true"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </nav>
+    </aside>
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <header id="R-topbar" class="default-animation">
+        <div class="topbar-wrapper default-animation">
+          <div class="topbar-sidebar-divider default-animation"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar default-animation" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-nav" type="button" title="Menu (CTRL&#43;ALT&#43;n)" aria-expanded="false"><i class="fa-fw fas fa-bars" aria-hidden="true"></i> <span class="title">Menu</span></button></span>
+            </div>
+          </div>
+          <div class="topbar-area topbar-area-middle" data-area="middle">
+            <nav class="topbar-breadcrumbs breadcrumbs highlightable" aria-label="Breadcrumbs" data-overflow-title="Lego &gt; HTTP Providers &gt; External Web Server">
+              <ol itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/lego/index.html"><span itemprop="name">Lego</span></a><meta itemprop="position" content="1"><span class="breadcrumbs-separator">&nbsp;>&nbsp;</span></li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/lego/http/index.html"><span itemprop="name">HTTP Providers</span></a><meta itemprop="position" content="2"><span class="breadcrumbs-separator">&nbsp;>&nbsp;</span></li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class="" aria-current="page"><span itemprop="name">External Web Server</span><meta itemprop="position" content="3"></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-print default-animation" data-content-empty="disable" data-width-s="area-more" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/http/webroot/index.print.html" title="Print whole chapter (CTRL&#43;ALT&#43;p)"><i class="fa-fw fas fa-print" aria-hidden="true"></i> <span class="title">Print whole chapter</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-prev default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/http/builtin/index.html" title="Built-in Web Server (🡐)"><i class="fa-fw fas fa-chevron-left" aria-hidden="true"></i> <span class="title">Previous page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-next default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/http/stateless/index.html" title="Stateless Mode (🡒)"><i class="fa-fw fas fa-chevron-right" aria-hidden="true"></i> <span class="title">Next page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-more default-animation" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-flyout" type="button" title="More" aria-expanded="false"><i class="fa-fw fas fa-ellipsis-v" aria-hidden="true"></i> <span class="title">More</span></button></span>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="R-main-overlay"></div>
+      <main id="R-main" class="highlightable http">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="external-web-server">External Web Server</h1>
+
+<p>This guide explains how to use an existing, running web server to serve the HTTP-01 challenge tokens written by lego.</p>
+<p>If you have an existing server running on port 80, the <code>--http</code> option also requires the <code>--http.webroot</code> option.
+This just writes the http-01 challenge token to the given directory in the folder <code>.well-known/acme-challenge</code> and does not start a server.</p>
+<p>The given directory <strong>should</strong> be publicly served as <code>/</code> on the domain(s) for the validation to complete.</p>
+<p>If the given directory is not publicly served, you will have to support rewriting the request to the directory;</p>
+<p>You could also implement a rewrite to rewrite <code>.well-known/acme-challenge</code> to the given directory <code>.well-known/acme-challenge</code>.</p>
+<p>You should be able to run an existing webserver on port 80 and have lego write the token file with the HTTP-01 challenge key authorization to <code>&lt;webroot dir&gt;/.well-known/acme-challenge/</code> by running something like:</p>
+<div class="tab-panel" data-tab-group="R-tabs-48b2327216a8c8325495e1dbc9ef40b4">
+  <div class="tab-nav">
+    <div class="tab-nav-title">&#8203;</div>
+    <div class="tab-nav-list" role="tablist">
+      <button
+        role="tab" id="R-tab-id-8069677b948529b5df88746d1f2927f2-tab" aria-controls="R-tab-id-8069677b948529b5df88746d1f2927f2" aria-selected="true"
+        data-tab-item="R-tab-37fe9424033504d3b5b97695d72e7997"
+        class="tab-nav-button tab-panel-style cstyle initial active" tabindex="0"
+      >
+        <span class="tab-nav-text">Classic Way</span>
+      </button>
+      <button
+        role="tab" id="R-tab-id-2034f80873b50c42d0f1a9febb9248f5-tab" aria-controls="R-tab-id-2034f80873b50c42d0f1a9febb9248f5" aria-selected="false"
+        data-tab-item="R-tab-de92ec79f6a16919fe493e313ff88356"
+        class="tab-nav-button tab-panel-style cstyle initial" tabindex="-1"
+      >
+        <span class="tab-nav-text">With a Configuration File</span>
+      </button>
+    </div>
+  </div>
+  <div class="tab-content-container">
+    <div
+      id="R-tab-id-8069677b948529b5df88746d1f2927f2" role="tabpanel" aria-labelledby="R-tab-id-8069677b948529b5df88746d1f2927f2-tab"
+      data-tab-item="R-tab-37fe9424033504d3b5b97695d72e7997"
+      class="tab-content tab-panel-style cstyle initial active">
+      <div class="tab-content-text">
+<p>Execute the following command:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>lego run -d <span style="color:#e6db74">&#39;example.com&#39;</span> --http --http.webroot /path/to/webroot</span></span></code></pre></div>
+<p>To know the available options, read the documentation: <a class="print-url" href="https://go-acme.github.io/lego/references/ref-flags/#lego-run" rel="external">run</a> and <a class="print-url" href="https://go-acme.github.io/lego/references/ref-flags/#flags-related-to-the-http-01-challenge" rel="external">HTTP01 flags</a>.</p>
+      </div>
+    </div>
+    <div
+      id="R-tab-id-2034f80873b50c42d0f1a9febb9248f5" role="tabpanel" aria-labelledby="R-tab-id-2034f80873b50c42d0f1a9febb9248f5-tab"
+      data-tab-item="R-tab-de92ec79f6a16919fe493e313ff88356"
+      class="tab-content tab-panel-style cstyle initial" hidden="until-found">
+      <div class="tab-content-text">
+<p>Create a <code>.lego.yml</code> file with the following content:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">challenges</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">mychallenge</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">http</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">webroot</span>: <span style="color:#ae81ff">/tmp/webroot</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">certificates</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">foo</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">challenge</span>: <span style="color:#ae81ff">mychallenge</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">domains</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#ae81ff">example.com</span></span></span></code></pre></div>
+<p>And execute:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>lego</span></span></code></pre></div>
+<p>To know the available options, read the <a class="print-url" href="https://go-acme.github.io/lego/references/ref-file/#challenges" rel="external">documentation</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <footer class="footline">
+              <i class='fa-fw fas fa-calendar-days' aria-hidden="true"></i> Dec 25, 2026
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <script src="/lego/js/theme.min.ffa3bac670039962d58487a584307dddd4f68aaeced69ef86823442fcaa2a7b0.js" defer></script>
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="false" aria-label="Notifications" popover="manual"></div>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html id="R-html" lang="en-us" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="print">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.172.4">
+    <meta name="generator" content="Relearn 9.6.0+5b1f0c9839ab663dca05b606daf98cf5c018ac53">
+    <meta name="description" content="Configuration for TodayNIC/时代互联.">
+    <meta name="author" content="Lego Team">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="TodayNIC/时代互联 :: ACME client and library written in Go.">
+    <meta name="twitter:description" content="Configuration for TodayNIC/时代互联.">
+    <meta property="og:url" content="https://go-acme.github.io/lego/dns/todaynic/index.html">
+    <meta property="og:site_name" content="ACME client and library written in Go.">
+    <meta property="og:title" content="TodayNIC/时代互联 :: ACME client and library written in Go.">
+    <meta property="og:description" content="Configuration for TodayNIC/时代互联.">
+    <meta property="og:locale" content="en_us">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="DNS Providers">
+    <meta property="article:published_time" content="2019-03-03T16:39:46+01:00">
+    <meta property="article:modified_time" content="2026-12-25T22:28:21+01:00">
+    <meta itemprop="name" content="TodayNIC/时代互联 :: ACME client and library written in Go.">
+    <meta itemprop="description" content="Configuration for TodayNIC/时代互联.">
+    <meta itemprop="datePublished" content="2019-03-03T16:39:46+01:00">
+    <meta itemprop="dateModified" content="2026-12-25T22:28:21+01:00">
+    <meta itemprop="wordCount" content="135">
+    <title>TodayNIC/时代互联 :: ACME client and library written in Go.</title>
+    <link href="https://go-acme.github.io/lego/dns/todaynic/index.html" rel="canonical" type="text/html" title="TodayNIC/时代互联 :: ACME client and library written in Go.">
+    <link href="/lego/images/favicon.2cfdad03c8c058c3869374864cb41f11d1b12af6fc0399df397a20322a9bc2a5.svg" rel="icon" type="image/svg&#43;xml">
+    <link href="/lego/images/favicon.9457e125175e1e78c361719ef75580817bbdbb99bb2695c033990a469ed116d4.png" rel="icon" type="image/png">
+    <link href="/lego/css/search.19b8eb7faa53e727a407aa2d781e21185a35cfc9330628acc11df190f919f003.css" rel="stylesheet">
+    <script src="/lego/js/search.en.661900ab99185fb007841035fd2f47cddd246121af9d7b26365710a5d2d83a6a.js" defer></script>
+    <script type="application/json" id="R-search-config">{
+      "indexFile": "searchindex.en.min.6edda6bee4c4c4f0ec1679a8b2d4a3c20958b5d0218d6d4d1ece8c2c4be7aecb.js"
+    }</script>
+    <link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet" media="print" class="R-async-style"><noscript><link href="/lego/fonts/fontawesome/css/all.min.e0b69df26e19596d4b81bf7eb0c54b6047e7221ec18d5d4d40c11eefd3ef8a4b.css" rel="stylesheet"></noscript>
+    <link href="/lego/css/theme.min.ccc1a87fe954817ce46da5eec1c8215a1565b7e3f1cdec4996feb89c6cb80474.css" rel="stylesheet">
+    <link href="/lego/css/format-print.min.86633289425331ed82d13581777480f66db22a2cdad84f2c88fbe08aa661ffe3.css" rel="stylesheet" id="R-format-style">
+    <script type="application/json" id="R-theme-config">{
+      "disableInlineCopyToClipboard": false,
+      "enableBlockCodeWrap": true,
+      "path": "/dns/todaynic/index.html",
+      "relBasePath": "../..",
+      "relBaseUri": "../../.."
+    }</script>
+    <script src="/lego/js/theme-head.68f6aebb22ad483e9c0b5d01a018daf0.min.3eaedd34780ac69fb77a8a7e0f624e9bee6e2a7ab7b9fa4ad9687e9a9271f6b5.js"></script>
+    <link href="/lego/css/custom.min.5586943093ae468e42a621600649336a26346bd93b3c11447296fb890a17aadc.css" rel="stylesheet">
+  </head>
+  <body class="mobile-support print" data-origin="/lego/dns/todaynic/index.html">
+    <a id="R-skiplink" href="#R-main">Skip to main content</a>
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <header id="R-topbar" class="default-animation"><a id="logo" href="/lego"><img src="/lego/images/lego-logo-white.min.svg" alt="lego logo" width="80%"></a>
+
+        <div class="topbar-wrapper default-animation">
+          <div class="topbar-sidebar-divider default-animation"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar default-animation" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-nav" type="button" title="Menu (CTRL&#43;ALT&#43;n)" aria-expanded="false"><i class="fa-fw fas fa-bars" aria-hidden="true"></i> <span class="title">Menu</span></button></span>
+            </div>
+            <div class="topbar-button topbar-button-toc default-animation" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-flyout" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)" aria-expanded="false"><i class="fa-fw fas fa-table-list" aria-hidden="true"></i> <span class="title">Table of Contents</span></button></span>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents" aria-label="Table of Contents">
+  <ul>
+    <li><a href="#credentials">Credentials</a></li>
+    <li><a href="#additional-configuration">Additional Configuration</a></li>
+    <li><a href="#more-information">More information</a></li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="topbar-area topbar-area-middle" data-area="middle">
+            <nav class="topbar-breadcrumbs breadcrumbs highlightable" aria-label="Breadcrumbs">
+              <ol itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/lego/index.html"><span itemprop="name">Lego</span></a><meta itemprop="position" content="1"><span class="breadcrumbs-separator">&nbsp;>&nbsp;</span></li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/lego/dns/index.html"><span itemprop="name">DNS Providers</span></a><meta itemprop="position" content="2"><span class="breadcrumbs-separator">&nbsp;>&nbsp;</span></li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class="" aria-current="page"><span itemprop="name">TodayNIC/时代互联</span><meta itemprop="position" content="3"></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-print default-animation" data-content-empty="disable" data-width-s="area-more" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/dns/todaynic/index.print.html" title="Print whole chapter (CTRL&#43;ALT&#43;p)"><i class="fa-fw fas fa-print" aria-hidden="true"></i> <span class="title">Print whole chapter</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-prev default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/dns/tldsafrica/index.html" title="TLDS.Africa (🡐)"><i class="fa-fw fas fa-chevron-left" aria-hidden="true"></i> <span class="title">Previous page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-next default-animation" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><a href="/lego/dns/totaluptime/index.html" title="Total Uptime (🡒)"><i class="fa-fw fas fa-chevron-right" aria-hidden="true"></i> <span class="title">Next page</span></a></span>
+            </div>
+            <div class="topbar-button topbar-button-more default-animation" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show" data-title-width-s="hide" data-title-width-m="hide" data-title-width-l="hide">
+<span class="btn cstyle button link noborder interactive"><button data-button-action="toggle-flyout" type="button" title="More" aria-expanded="false"><i class="fa-fw fas fa-ellipsis-v" aria-hidden="true"></i> <span class="title">More</span></button></span>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="R-main-overlay"></div>
+      <main id="R-main" class="highlightable dns">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <div class="article-breadcrumbs">Lego &gt; DNS Providers</div>
+  <header class="headline">
+  </header>
+
+<h1 id="todaynic时代互联">TodayNIC/时代互联</h1>
+
+<!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
+<!-- providers/dns/todaynic/todaynic.toml -->
+<!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
+<p>Configuration for <a class="print-url" href="https://www.todaynic.com/" rel="external">TodayNIC/时代互联</a>.</p>
+<ul>
+<li>Code: <code>todaynic</code></li>
+<li>Since: v4.32.0</li>
+</ul>
+<p>Here is an example bash command using the TodayNIC/时代互联 provider:</p>
+<div class="highlight actionbar-wrapper wrap-code" dir="auto"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>TODAYNIC_AUTH_USER_ID<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;xxx&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>TODAYNIC_API_KEY<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;yyy&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>lego run --dns todaynic -d <span style="color:#e6db74">&#39;*.example.com&#39;</span> -d example.com</span></span></code></pre></div>
+<h2 id="credentials">Credentials<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<table>
+  <thead>
+    <tr>
+      <th>Environment Variable Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TODAYNIC_API_KEY</code></td>
+      <td>API key</td>
+    </tr>
+    <tr>
+      <td><code>TODAYNIC_AUTH_USER_ID</code></td>
+      <td>account ID</td>
+    </tr>
+  </tbody>
+</table>
+<p>The environment variable names can be suffixed by <code>_FILE</code> to reference a file instead of a value.
+More information <a class="print-url" href="https://go-acme.github.io/lego/dns/#configuration-and-credentials" rel="external">here</a>.</p>
+<h2 id="additional-configuration">Additional Configuration<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<table>
+  <thead>
+    <tr>
+      <th>Environment Variable Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TODAYNIC_HTTP_TIMEOUT</code></td>
+      <td>API request timeout in seconds (Default: 30)</td>
+    </tr>
+    <tr>
+      <td><code>TODAYNIC_POLLING_INTERVAL</code></td>
+      <td>Time between DNS propagation check in seconds (Default: 2)</td>
+    </tr>
+    <tr>
+      <td><code>TODAYNIC_PROPAGATION_TIMEOUT</code></td>
+      <td>Maximum waiting time for DNS propagation in seconds (Default: 60)</td>
+    </tr>
+    <tr>
+      <td><code>TODAYNIC_TTL</code></td>
+      <td>The TTL of the TXT record used for the DNS challenge in seconds (Default: 600)</td>
+    </tr>
+  </tbody>
+</table>
+<p>The environment variable names can be suffixed by <code>_FILE</code> to reference a file instead of a value.
+More information <a class="print-url" href="https://go-acme.github.io/lego/dns/#configuration-and-credentials" rel="external">here</a>.</p>
+<h2 id="more-information">More information<span class="btn cstyle anchor copyanchor scrollanchor link noborder notitle interactive"><button type="button" title="Copy link to clipboard" aria-label="Copy link to clipboard"><i class="fa-fw fas fa-link fa-lg" aria-hidden="true"></i></button></span></h2>
+<ul>
+<li><a class="print-url" href="https://www.todaynic.com/partner/mode_Http_Api_detail.php" rel="external">API documentation</a></li>
+</ul>
+<!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
+<!-- providers/dns/todaynic/todaynic.toml -->
+<!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
+  <footer class="footline">
+              <i class='fa-fw fas fa-calendar-days' aria-hidden="true"></i> Dec 25, 2026
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <script src="/lego/js/theme.min.ffa3bac670039962d58487a584307dddd4f68aaeced69ef86823442fcaa2a7b0.js" defer></script>
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="false" aria-label="Notifications" popover="manual"></div>
+  </body>
+</html>

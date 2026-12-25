@@ -204,7 +204,7 @@ linters:
         linters:
           - goconst
       - path: certcrypto/ocsp.go
-        text: (tlsFeatureExtensionOID|ocspMustStapleFeature) is a global variable
+        text: (oidTLSFeatureExtension|ocspMustStapleFeature) is a global variable
         linters:
           - gochecknoglobals
       # The complexity is related to HTTP calls, and so we don't need to reduce the complexity for now.
@@ -212,16 +212,8 @@ linters:
         text: "cyclomatic complexity \\d+ of func `\\(\\*Certifier\\)\\.GetOCSP` is high"
         linters:
           - gocyclo
-      - path: challenge/http01/domain_matcher.go
-        text: cyclomatic complexity \d+ of func `parseForwardedHeader` is high
-        linters:
-          - gocyclo
-      - path: challenge/http01/domain_matcher.go
-        text: Function 'parseForwardedHeader' has too many statements
-        linters:
-          - funlen
       - path: challenge/tlsalpn01/tls_alpn_challenge.go
-        text: idPeAcmeIdentifierV1 is a global variable
+        text: oidAcmeIdentifier is a global variable
         linters:
           - gochecknoglobals
       - path: log/logger.go

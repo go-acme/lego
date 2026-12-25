@@ -16,9 +16,9 @@ import (
 	"github.com/go-acme/lego/v5/log"
 )
 
-// idPeAcmeIdentifierV1 is the SMI Security for PKIX Certification Extension OID referencing the ACME extension.
+// oidAcmeIdentifier is the SMI Security for PKIX Certification Extension OID referencing the ACME extension.
 // Reference: https://www.rfc-editor.org/info/rfc8737/#section-6.1
-var idPeAcmeIdentifierV1 = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 31}
+var oidAcmeIdentifier = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 31}
 
 type ValidateFunc func(ctx context.Context, core *api.Core, domain string, chlng acme.Challenge) error
 
@@ -125,7 +125,7 @@ func ChallengeBlocks(domain, keyAuth string) ([]byte, []byte, error) {
 	// Reference: https://www.rfc-editor.org/info/rfc8737/#section-3
 	extensions := []pkix.Extension{
 		{
-			Id:       idPeAcmeIdentifierV1,
+			Id:       oidAcmeIdentifier,
 			Critical: true,
 			Value:    value,
 		},

@@ -20,13 +20,14 @@ const (
 
 // Constants for OCSP must staple.
 var (
-	tlsFeatureExtensionOID = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 24}
+	// https://www.rfc-editor.org/info/rfc7633/#section-4
+	oidTLSFeatureExtension = asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 1, 24}
 	ocspMustStapleFeature  = []byte{0x30, 0x03, 0x02, 0x01, 0x05}
 )
 
 func OCSPMustStapleExtension() pkix.Extension {
 	return pkix.Extension{
-		Id:    tlsFeatureExtensionOID,
+		Id:    oidTLSFeatureExtension,
 		Value: ocspMustStapleFeature,
 	}
 }

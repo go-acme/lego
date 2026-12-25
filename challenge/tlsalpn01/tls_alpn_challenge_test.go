@@ -45,7 +45,7 @@ func TestChallenge(t *testing.T) {
 		idx := -1
 
 		for i, ext := range remoteCert.Extensions {
-			if idPeAcmeIdentifierV1.Equal(ext.Id) {
+			if oidAcmeIdentifier.Equal(ext.Id) {
 				idx = i
 				break
 			}
@@ -153,7 +153,7 @@ func TestChallengeIPaddress(t *testing.T) {
 		)
 
 		for _, ext := range remoteCert.Extensions {
-			if idPeAcmeIdentifierV1.Equal(ext.Id) {
+			if oidAcmeIdentifier.Equal(ext.Id) {
 				assert.True(t, ext.Critical, "Expected the challenge certificate id-pe-acmeIdentifier extension to be marked as critical")
 
 				foundAcmeIdentifier = true

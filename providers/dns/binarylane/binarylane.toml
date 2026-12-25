@@ -4,10 +4,12 @@ URL = "https://www.binarylane.com.au/"
 Code = "binarylane"
 Since = "v4.26.0"
 
-Example = '''
+Examples = [
+'''
 BINARYLANE_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns binarylane -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

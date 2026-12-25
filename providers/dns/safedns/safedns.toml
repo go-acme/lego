@@ -4,10 +4,12 @@ URL = "https://www.ans.co.uk/"
 Code = "safedns"
 Since = "v4.6.0"
 
-Example = '''
+Examples = [
+'''
 SAFEDNS_AUTH_TOKEN=xxxxxx \
 lego run --dns safedns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

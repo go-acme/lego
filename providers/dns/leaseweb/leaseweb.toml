@@ -4,10 +4,12 @@ URL = "https://www.leaseweb.com/en/"
 Code = "leaseweb"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 LEASEWEB_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns leaseweb -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

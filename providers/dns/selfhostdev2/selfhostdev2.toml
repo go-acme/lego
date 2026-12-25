@@ -4,11 +4,13 @@ URL = "https://www.selfhost.de"
 Code = "selfhostdev2"
 Since = "v5.6.0"
 
-Example = '''
+Examples = [
+'''
 SELFHOSTDEV2_API_KEYS="example.com:xx.yy,example.org:ww.zz" \
 SELFHOSTDEV2_RECORDS_MAPPING=my.example.com:123 \
 lego run --dns selfhostdev2 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 SelfHost.de has a complex API to create or delete TXT records:

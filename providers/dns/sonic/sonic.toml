@@ -4,11 +4,13 @@ URL = "https://www.sonic.com/"
 Code = "sonic"
 Since = "v4.4.0"
 
-Example = '''
+Examples = [
+'''
 SONIC_USER_ID=12345 \
 SONIC_API_KEY=4d6fbf2f9ab0fa11697470918d37625851fc0c51 \
 lego run --dns sonic -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## API keys

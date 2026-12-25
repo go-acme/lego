@@ -4,11 +4,13 @@ URL = "https://cloud.tencent.com/product/dns"
 Code = "tencentcloud"
 Since = "v4.6.0"
 
-Example = '''
+Examples = [
+'''
 TENCENTCLOUD_SECRET_ID=abcdefghijklmnopqrstuvwx \
 TENCENTCLOUD_SECRET_KEY=your-secret-key \
 lego run --dns tencentcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

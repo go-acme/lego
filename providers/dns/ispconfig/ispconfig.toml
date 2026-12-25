@@ -4,12 +4,14 @@ URL = "https://www.ispconfig.org/"
 Code = "ispconfig"
 Since = "v4.31.0"
 
-Example = '''
+Examples = [
+'''
 ISPCONFIG_SERVER_URL="https://example.com:8080/remote/json.php" \
 ISPCONFIG_USERNAME="xxx" \
 ISPCONFIG_PASSWORD="yyy" \
 lego run --dns ispconfig -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

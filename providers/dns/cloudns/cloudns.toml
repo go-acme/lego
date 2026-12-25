@@ -4,11 +4,13 @@ URL = "https://www.cloudns.net"
 Code = "cloudns"
 Since = "v2.3.0"
 
-Example = '''
+Examples = [
+'''
 CLOUDNS_AUTH_ID=xxxx \
 CLOUDNS_AUTH_PASSWORD=yyyy \
 lego run --dns cloudns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -5,11 +5,13 @@ URL = "https://porkbun.com/"
 Code = "porkbun"
 Since = "v4.4.0"
 
-Example = '''
+Examples = [
+'''
 PORKBUN_SECRET_API_KEY=xxxxxx \
 PORKBUN_API_KEY=yyyyyy \
 lego run --dns porkbun -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

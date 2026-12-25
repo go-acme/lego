@@ -4,16 +4,21 @@ URL = "https://www.cloudflare.com/dns/"
 Code = "cloudflare"
 Since = "v0.3.0"
 
-Example = '''
-CLOUDFLARE_EMAIL=you@example.com \
-CLOUDFLARE_API_KEY=b9841238feb177a84330febba8a83208921177bffe733 \
-lego run --dns cloudflare -d '*.example.com' -d example.com
-
-# or
-
-CLOUDFLARE_DNS_API_TOKEN=1234567890abcdefghijklmnopqrstuvwxyz \
-lego run --dns cloudflare -d '*.example.com' -d example.com
+Examples = [
 '''
+# API keys
+
+CLOUDFLARE_EMAIL=you@example.com \
+CLOUDFLARE_API_KEY="xxx" \
+lego run --dns cloudflare -d '*.example.com' -d example.com
+''',
+'''
+# API tokens
+
+CLOUDFLARE_DNS_API_TOKEN="xxx" \
+lego run --dns cloudflare -d '*.example.com' -d example.com
+''',
+]
 
 Additional = '''
 ## Description

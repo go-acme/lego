@@ -4,10 +4,12 @@ URL = "https://www.opusdns.com"
 Code = "opusdns"
 Since = "v5.2.0"
 
-Example = '''
+Examples = [
+'''
 OPUSDNS_API_KEY=opk_xxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns opusdns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

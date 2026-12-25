@@ -4,10 +4,12 @@ URL = "/dns/exec"
 Code = "exec"
 Since = "v0.5.0"
 
-Example = '''
+Examples = [
+'''
 EXEC_PATH=/the/path/to/myscript.sh \
 lego run --dns exec -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 

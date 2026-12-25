@@ -4,11 +4,13 @@ URL = "https://regnames.ua/"
 Code = "regnames"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 REGNAMES_LOGIN="xxx" \
 REGNAMES_PASSWORD="yyy" \
 lego run --dns regnames -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

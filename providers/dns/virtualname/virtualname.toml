@@ -4,10 +4,12 @@ URL = "https://www.virtualname.es/"
 Code = "virtualname"
 Since = "v4.30.0"
 
-Example = '''
+Examples = [
+'''
 VIRTUALNAME_TOKEN=xxxxxx \
 lego run --dns virtualname -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

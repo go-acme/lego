@@ -4,10 +4,12 @@ URL = "https://www.united-domains.de/"
 Code = "uniteddomains"
 Since = "v4.29.0"
 
-Example = '''
+Examples = [
+'''
 UNITEDDOMAINS_API_KEY=xxxxxxxx \
 lego run --dns uniteddomains -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

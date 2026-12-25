@@ -4,11 +4,13 @@ URL = "https://www.webnames.ca/"
 Code = "webnamesca"
 Since = "v4.28.0"
 
-Example = '''
+Examples = [
+'''
 WEBNAMESCA_API_USER="xxx" \
 WEBNAMESCA_API_KEY="yyy" \
 lego run --dns webnamesca -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

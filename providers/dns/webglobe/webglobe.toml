@@ -4,11 +4,13 @@ URL = "https://www.webglobe.com/"
 Code = "webglobe"
 Since = "v5.5.0"
 
-Example = '''
+Examples = [
+'''
 WEBGLOBE_LOGIN="xxx" \
 WEBGLOBE_TOKEN="yyy" \
 lego run --dns webglobe -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

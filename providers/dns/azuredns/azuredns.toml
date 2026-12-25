@@ -4,40 +4,45 @@ URL = "https://azure.microsoft.com/services/dns/"
 Code = "azuredns"
 Since = "v4.13.0"
 
-Example = '''
+Examples = [
+'''
 ### Using client secret
 
 AZURE_CLIENT_ID=<your service principal client ID> \
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_CLIENT_SECRET=<your service principal client secret> \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
+''',
+'''
 ### Using client certificate
 
 AZURE_CLIENT_ID=<your service principal client ID> \
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_CLIENT_CERTIFICATE_PATH=<your service principal certificate path> \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
+''',
+'''
 ### Using Azure CLI
 
 az login \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
+''',
+'''
 ### Using Managed Identity (Azure VM)
 
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_RESOURCE_GROUP=<your target zone resource group name> \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
+''',
+'''
 ### Using Managed Identity (Azure Arc)
 
 AZURE_TENANT_ID=<your service principal tenant ID> \
 IMDS_ENDPOINT=http://localhost:40342 \
 IDENTITY_ENDPOINT=http://localhost:40342/metadata/identity/oauth2/token \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
-'''
+''',
+]
 
 Additional = '''
 ## Description

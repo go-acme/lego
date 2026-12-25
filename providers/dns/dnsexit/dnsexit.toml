@@ -4,10 +4,12 @@ URL = "https://dnsexit.com"
 Code = "dnsexit"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 DNSEXIT_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns dnsexit -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

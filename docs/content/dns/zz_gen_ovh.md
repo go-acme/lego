@@ -23,27 +23,31 @@ Configuration for [OVH](https://www.ovh.com/).
 - Since: v0.4.0
 
 
-Here is an example bash command using the OVH provider:
+Here are some examples of bash commands using the OVH provider:
 
 ```bash
 # Application Key authentication:
 
-OVH_APPLICATION_KEY=1234567898765432 \
-OVH_APPLICATION_SECRET=b9841238feb177a84330febba8a832089 \
+OVH_APPLICATION_KEY=xxx \
+OVH_APPLICATION_SECRET=yyy \
 OVH_CONSUMER_KEY=256vfsd347245sdfg \
 OVH_ENDPOINT=ovh-eu \
 lego run --dns ovh -d '*.example.com' -d example.com
+```
 
-# Or Access Token:
+```bash
+# Using Access Token:
 
-OVH_ACCESS_TOKEN=xxx \
+OVH_ACCESS_TOKEN=zzz \
 OVH_ENDPOINT=ovh-eu \
 lego run --dns ovh -d '*.example.com' -d example.com
+```
 
-# Or OAuth2:
+```bash
+# Usind OAuth2:
 
-OVH_CLIENT_ID=yyy \
-OVH_CLIENT_SECRET=xxx \
+OVH_CLIENT_ID=aaa \
+OVH_CLIENT_SECRET=bbb \
 OVH_ENDPOINT=ovh-eu \
 lego run --dns ovh -d '*.example.com' -d example.com
 ```

@@ -4,12 +4,14 @@ URL = "https://mailinabox.email"
 Code = "mailinabox"
 Since = "v4.16.0"
 
-Example = '''
+Examples = [
+'''
 MAILINABOX_EMAIL=user@example.com \
 MAILINABOX_PASSWORD=yyyy \
 MAILINABOX_BASE_URL=https://box.example.com \
 lego run --dns mailinabox -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

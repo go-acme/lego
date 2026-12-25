@@ -23,17 +23,21 @@ Configuration for [Alibaba Cloud ESA](https://www.alibabacloud.com/en/product/es
 - Since: v4.29.0
 
 
-Here is an example bash command using the Alibaba Cloud ESA provider:
+Here are some examples of bash commands using the Alibaba Cloud ESA provider:
 
 ```bash
 # Setup using instance RAM role
+
 ALIESA_RAM_ROLE=lego \
 lego run --dns aliesa -d '*.example.com' -d example.com
+```
 
-# Or, using credentials
-ALIESA_ACCESS_KEY=abcdefghijklmnopqrstuvwx \
-ALIESA_SECRET_KEY=your-secret-key \
-ALIESA_SECURITY_TOKEN=your-sts-token \
+```bash
+# Using credentials
+
+ALIESA_ACCESS_KEY="xxx" \
+ALIESA_SECRET_KEY="yyy" \
+ALIESA_SECURITY_TOKEN="zzz" \
 lego run --dns aliesa - -d '*.example.com' -d example.com
 ```
 

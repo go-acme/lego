@@ -4,10 +4,12 @@ URL = "https://hetzner.com"
 Code = "hetzner"
 Since = "v3.7.0"
 
-Example = '''
+Examples = [
+'''
 HETZNER_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns hetzner -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

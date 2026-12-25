@@ -4,13 +4,15 @@ URL = "https://nic.ru/"
 Code = "nicru"
 Since = "v4.24.0"
 
-Example = '''
+Examples = [
+'''
 NICRU_USER="<your_user>" \
 NICRU_PASSWORD="<your_password>" \
 NICRU_SERVICE_ID="<service_id>" \
 NICRU_SECRET="<service_secret>" \
 lego run --dns nicru -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Credential information

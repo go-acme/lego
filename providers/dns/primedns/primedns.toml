@@ -4,10 +4,12 @@ URL = "https://primedns.net/"
 Code = "primedns"
 Since = "v5.6.0"
 
-Example = '''
+Examples = [
+'''
 PRIMEDNS_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns primedns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

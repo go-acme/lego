@@ -4,11 +4,13 @@ URL = "https://nearlyfreespeech.net/"
 Code = "nearlyfreespeech"
 Since = "v4.8.0"
 
-Example = '''
+Examples = [
+'''
 NEARLYFREESPEECH_API_KEY=xxxxxx \
 NEARLYFREESPEECH_LOGIN=xxxx \
 lego run --dns nearlyfreespeech -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,10 +4,12 @@ URL = "https://feno.no/"
 Code = "feno"
 Since = "v5.5.0"
 
-Example = '''
+Examples = [
+'''
 FENO_API_KEY="feno_live_xxx" \
 lego run --dns feno -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 The API key should have the `acme:write` scope only, and the domain must use the FENO nameservers.

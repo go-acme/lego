@@ -3,12 +3,14 @@ URL = "https://cloud.ru"
 Code = "cloudru"
 Since = "v4.14.0"
 
-Example = '''
+Examples = [
+'''
 CLOUDRU_SERVICE_INSTANCE_ID=ppp \
 CLOUDRU_KEY_ID=xxx \
 CLOUDRU_SECRET=yyy \
 lego run --dns cloudru -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

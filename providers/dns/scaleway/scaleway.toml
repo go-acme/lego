@@ -4,10 +4,12 @@ URL = "https://developers.scaleway.com/"
 Code = "scaleway"
 Since = "v3.4.0"
 
-Example = '''
+Examples = [
+'''
 SCW_SECRET_KEY=xxxxxxx-xxxxx-xxxx-xxx-xxxxxx \
 lego run --dns scaleway -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

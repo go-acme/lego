@@ -4,11 +4,13 @@ URL = "https://www.eurodns.com/"
 Code = "eurodns"
 Since = "v4.33.0"
 
-Example = '''
+Examples = [
+'''
 EURODNS_APP_ID="xxx" \
 EURODNS_API_KEY="yyy" \
 lego run --dns eurodns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

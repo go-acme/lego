@@ -4,10 +4,12 @@ URL = "https://www.hostinger.com/"
 Code = "hostinger"
 Since = "v4.27.0"
 
-Example = '''
+Examples = [
+'''
 HOSTINGER_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns hostinger -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

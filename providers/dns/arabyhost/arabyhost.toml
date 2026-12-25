@@ -4,10 +4,12 @@ URL = "https://arabyhost.com/en/"
 Code = "arabyhost"
 Since = "v5.11.0"
 
-Example = '''
+Examples = [
+'''
 ARABYHOST_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns arabyhost -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

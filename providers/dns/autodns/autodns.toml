@@ -4,11 +4,13 @@ URL = "https://www.internetx.com/domains/autodns/"
 Code = "autodns"
 Since = "v3.2.0"
 
-Example = '''
+Examples = [
+'''
 AUTODNS_API_USER=username \
 AUTODNS_API_PASSWORD=supersecretpassword \
 lego run --dns autodns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

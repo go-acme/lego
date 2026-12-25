@@ -4,11 +4,13 @@ URL = "https://www.west.cn"
 Code = "westcn"
 Since = "v4.21.0"
 
-Example = '''
+Examples = [
+'''
 WESTCN_USERNAME="xxx" \
 WESTCN_PASSWORD="yyy" \
 lego run --dns westcn -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

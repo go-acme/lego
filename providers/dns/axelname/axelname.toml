@@ -4,11 +4,13 @@ URL = "https://axelname.ru"
 Code = "axelname"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 AXELNAME_NICKNAME="yyy" \
 AXELNAME_TOKEN="xxx" \
 lego run --dns axelname -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

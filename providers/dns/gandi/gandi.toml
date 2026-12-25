@@ -4,10 +4,12 @@ URL = "https://www.gandi.net"
 Code = "gandi"
 Since = "v0.3.0"
 
-Example = '''
+Examples = [
+'''
 GANDI_API_KEY=abcdefghijklmnopqrstuvwx \
 lego run --dns gandi -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

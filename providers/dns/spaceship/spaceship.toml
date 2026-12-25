@@ -4,11 +4,13 @@ URL = "https://www.spaceship.com/"
 Code = "spaceship"
 Since = "v4.22.0"
 
-Example = '''
+Examples = [
+'''
 SPACESHIP_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 SPACESHIP_API_SECRET="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns spaceship -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

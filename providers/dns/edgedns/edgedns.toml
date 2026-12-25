@@ -7,13 +7,15 @@ Code = "edgedns"
 Aliases = ["fastdns"] # "fastdns" is for compatibility with v3, must be dropped in the future.
 Since = "v3.9.0"
 
-Example = '''
+Examples = [
+'''
 AKAMAI_CLIENT_SECRET=abcdefghijklmnopqrstuvwxyz1234567890ABCDEFG= \
 AKAMAI_CLIENT_TOKEN=akab-mnbvcxzlkjhgfdsapoiuytrewq1234567 \
 AKAMAI_HOST=akab-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.luna.akamaiapis.net \
 AKAMAI_ACCESS_TOKEN=akab-1234567890qwerty-asdfghjklzxcvtnu \
 lego run --dns edgedns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 Akamai's credentials are automatically detected in the following locations and prioritized in the following order:

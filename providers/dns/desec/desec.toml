@@ -4,10 +4,12 @@ URL = "https://desec.io"
 Code = "desec"
 Since = "v3.7.0"
 
-Example = '''
+Examples = [
+'''
 DESEC_TOKEN=x-xxxxxxxxxxxxxxxxxxxxxxxxxx \
 lego run --dns desec -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

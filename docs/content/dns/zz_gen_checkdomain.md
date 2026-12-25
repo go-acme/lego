@@ -30,7 +30,7 @@ dnsprovider:
 Here is an example bash command using the Checkdomain provider:
 
 ```bash
-CHECKDOMAIN_TOKEN=yoursecrettoken \
+CHECKDOMAIN_TOKEN="xxx" \
 lego run --dns checkdomain -d '*.example.com' -d example.com
 ```
 

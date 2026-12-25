@@ -4,10 +4,12 @@ URL = "https://hostup.se/en/"
 Code = "hostup"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 HOSTUP_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns hostup -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

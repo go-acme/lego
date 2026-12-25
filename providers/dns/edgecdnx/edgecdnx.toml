@@ -4,11 +4,13 @@ URL = "https://edgecdnx.com/"
 Code = "edgecdnx"
 Since = "v5.7.0"
 
-Example = '''
+Examples = [
+'''
 EDGECDNX_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 EDGECDNX_PROJECT_ID="project-id" \
 lego run --dns edgecdnx -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -23,14 +23,17 @@ Configuration for [Designate DNSaaS for Openstack](https://docs.openstack.org/de
 - Since: v2.2.0
 
 
-Here is an example bash command using the Designate DNSaaS for Openstack provider:
+Here are some examples of bash commands using the Designate DNSaaS for Openstack provider:
 
 ```bash
 # With a `clouds.yaml`
+
 OS_CLOUD=my_openstack \
 lego run --dns designate -d '*.example.com' -d example.com
+```
 
-# or
+```bash
+# Using username and password
 
 OS_AUTH_URL=https://openstack.example.org \
 OS_REGION_NAME=RegionOne \
@@ -38,8 +41,10 @@ OS_PROJECT_ID=23d4522a987d4ab529f722a007c27846
 OS_USERNAME=myuser \
 OS_PASSWORD=passw0rd \
 lego run --dns designate -d '*.example.com' -d example.com
+```
 
-# or
+```bash
+# Using an application credential
 
 OS_AUTH_URL=https://openstack.example.org \
 OS_REGION_NAME=RegionOne \

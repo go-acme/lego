@@ -23,7 +23,7 @@ Configuration for [Nicmanager](https://www.nicmanager.com/).
 - Since: v4.5.0
 
 
-Here is an example bash command using the Nicmanager provider:
+Here are some examples of bash commands using the Nicmanager provider:
 
 ```bash
 ## Login using email
@@ -35,7 +35,9 @@ NICMANAGER_API_PASSWORD = "password" \
 NICMANAGER_API_OTP = "long-secret" \
 
 lego run --dns nicmanager -d '*.example.com' -d example.com
+```
 
+```bash
 ## Login using account name + username
 
 NICMANAGER_API_LOGIN = "myaccount" \

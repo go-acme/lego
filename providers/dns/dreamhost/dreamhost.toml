@@ -4,10 +4,12 @@ URL = "https://www.dreamhost.com"
 Code = "dreamhost"
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
 DREAMHOST_API_KEY="xxx" \
 lego run --dns dreamhost -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

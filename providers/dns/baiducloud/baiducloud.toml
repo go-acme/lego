@@ -4,11 +4,13 @@ URL = "https://cloud.baidu.com"
 Code = "baiducloud"
 Since = "v4.23.0"
 
-Example = '''
+Examples = [
+'''
 BAIDUCLOUD_ACCESS_KEY_ID="xxx" \
 BAIDUCLOUD_SECRET_ACCESS_KEY="yyy" \
 lego run --dns baiducloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

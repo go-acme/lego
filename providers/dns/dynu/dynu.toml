@@ -4,10 +4,12 @@ URL = "https://www.dynu.com/"
 Code = "dynu"
 Since = "v3.5.0"
 
-Example = '''
+Examples = [
+'''
 DYNU_API_KEY=1234567890abcdefghijklmnopqrstuvwxyz \
 lego run --dns dynu -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,11 +4,13 @@ URL = "https://g-hosting.rs/en/"
 Code = "ghostingrs"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 GHOSTINGRS_LOGIN="xxx" \
 GHOSTINGRS_PASSWORD="yyy" \
 lego run --dns ghostingrs -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

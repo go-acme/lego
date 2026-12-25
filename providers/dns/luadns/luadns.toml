@@ -4,11 +4,13 @@ URL = "https://luadns.com"
 Code = "luadns"
 Since = "v3.7.0"
 
-Example = '''
+Examples = [
+'''
 LUADNS_API_USERNAME=youremail \
 LUADNS_API_TOKEN=xxxxxxxx \
 lego run --dns luadns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

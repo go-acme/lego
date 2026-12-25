@@ -4,11 +4,13 @@ URL = "https://edgeone.ai"
 Code = "edgeone"
 Since = "v4.26.0"
 
-Example = '''
+Examples = [
+'''
 EDGEONE_SECRET_ID=abcdefghijklmnopqrstuvwx \
 EDGEONE_SECRET_KEY=your-secret-key \
 lego run --dns edgeone -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

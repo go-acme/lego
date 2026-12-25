@@ -4,11 +4,13 @@ URL = "https://dondominio.dev"
 Code = "dondominio"
 Since = "v5.7.0"
 
-Example = '''
+Examples = [
+'''
 DONDOMINIO_API_USER="xxx" \
 DONDOMINIO_API_PASSWORD="yyy" \
 lego run --dns dondominio -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

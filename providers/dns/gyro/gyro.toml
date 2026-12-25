@@ -4,10 +4,12 @@ URL = "https://www.gyrohosting.com/"
 Code = "gyro"
 Since = "v5.7.0"
 
-Example = '''
+Examples = [
+'''
 GYRO_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns gyro -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

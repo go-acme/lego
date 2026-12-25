@@ -26,9 +26,9 @@ Configuration for [CloudDNS](https://vshosting.eu/).
 Here is an example bash command using the CloudDNS provider:
 
 ```bash
-CLOUDDNS_CLIENT_ID=bLsdFAks23429841238feb177a572aX \
-CLOUDDNS_EMAIL=you@example.com \
-CLOUDDNS_PASSWORD=b9841238feb177a84330f \
+CLOUDDNS_CLIENT_ID="xxx" \
+CLOUDDNS_EMAIL="you@example.com" \
+CLOUDDNS_PASSWORD="yyy" \
 lego run --dns clouddns -d '*.example.com' -d example.com
 ```
 

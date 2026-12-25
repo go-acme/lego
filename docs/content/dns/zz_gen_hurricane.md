@@ -23,11 +23,17 @@ Configuration for [Hurricane Electric DNS](https://dns.he.net/).
 - Since: v4.3.0
 
 
-Here is an example bash command using the Hurricane Electric DNS provider:
+Here are some examples of bash commands using the Hurricane Electric DNS provider:
 
 ```bash
+# Using one record:token pair
+
 HURRICANE_TOKENS=example.org:token \
 lego run --dns hurricane -d '*.example.com' -d example.com
+```
+
+```bash
+# Using multiple record:token pairs
 
 HURRICANE_TOKENS=my.example.org:token1,demo.example.org:token2 \
 lego run --dns hurricane -d my.example.org -d demo.example.org

@@ -4,11 +4,13 @@ URL = "https://www.artfiles.de/extras/domains/"
 Code = "artfiles"
 Since = "v4.32.0"
 
-Example = '''
+Examples = [
+'''
 ARTFILES_USERNAME="xxx" \
 ARTFILES_PASSWORD="yyy" \
 lego run --dns artfiles -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,11 +4,13 @@ URL = "https://rage4.com/"
 Code = "rage4"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 RAGE4_USERNAME="xxx" \
 RAGE4_PASSWORD="yyy" \
 lego run --dns rage4 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

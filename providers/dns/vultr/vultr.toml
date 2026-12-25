@@ -4,10 +4,12 @@ URL = "https://www.vultr.com/"
 Code = "vultr"
 Since = "v0.3.1"
 
-Example = '''
+Examples = [
+'''
 VULTR_API_KEY=xxxxx \
 lego run --dns vultr -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

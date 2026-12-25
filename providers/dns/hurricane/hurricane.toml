@@ -4,13 +4,20 @@ URL = "https://dns.he.net/"
 Code = "hurricane"
 Since = "v4.3.0"
 
-Example = '''
+Examples = [
+'''
+# Using one record:token pair
+
 HURRICANE_TOKENS=example.org:token \
 lego run --dns hurricane -d '*.example.com' -d example.com
+''',
+'''
+# Using multiple record:token pairs
 
 HURRICANE_TOKENS=my.example.org:token1,demo.example.org:token2 \
 lego run --dns hurricane -d my.example.org -d demo.example.org
-'''
+''',
+]
 
 Additional = '''
 Before using lego to request a certificate for a given domain or wildcard (such as `my.example.org` or `*.my.example.org`),

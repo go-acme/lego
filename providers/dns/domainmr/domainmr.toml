@@ -4,11 +4,13 @@ URL = "https://domain.mr/"
 Code = "domainmr"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 DOMAINMR_LOGIN="xxx" \
 DOMAINMR_PASSWORD="yyy" \
 lego run --dns domainmr -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

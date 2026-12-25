@@ -4,10 +4,12 @@ URL = "https://www.nederhost.nl/"
 Code = "nederhost"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 NEDERHOST_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns nederhost -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

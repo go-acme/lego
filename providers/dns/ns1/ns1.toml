@@ -4,10 +4,12 @@ URL = "https://ns1.com"
 Code = "ns1"
 Since = "v0.4.0"
 
-Example = '''
+Examples = [
+'''
 NS1_API_KEY=xxxx \
 lego run --dns ns1 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

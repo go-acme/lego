@@ -4,10 +4,12 @@ URL = "https://freemyip.com/"
 Code = "freemyip"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 FREEMYIP_TOKEN=xxxxxx \
 lego run --dns freemyip -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

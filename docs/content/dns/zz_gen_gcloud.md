@@ -23,25 +23,35 @@ Configuration for [Google Cloud](https://cloud.google.com).
 - Since: v0.3.0
 
 
-Here is an example bash command using the Google Cloud provider:
+Here are some examples of bash commands using the Google Cloud provider:
 
 ```bash
 # Using a service account file
+
 GCE_PROJECT="gc-project-id" \
 GCE_SERVICE_ACCOUNT_FILE="/path/to/svc/account/file.json" \
 lego run --dns gcloud -d '*.example.com' -d example.com
+```
 
+```bash
 # Using an access token
+
 GCE_PROJECT="gc-project-id" \
 GCE_ACCESS_TOKEN="xxx" \
 lego run --dns gcloud -d '*.example.com' -d example.com
+```
 
+```bash
 # Using default credentials with impersonation
+
 GCE_PROJECT="gc-project-id" \
 GCE_IMPERSONATE_SERVICE_ACCOUNT="target-sa@gc-project-id.iam.gserviceaccount.com" \
 lego run --dns gcloud -d '*.example.com' -d example.com
+```
 
+```bash
 # Using service account key with impersonation
+
 GCE_PROJECT="gc-project-id" \
 GCE_SERVICE_ACCOUNT_FILE="/path/to/svc/account/file.json" \
 GCE_IMPERSONATE_SERVICE_ACCOUNT="target-sa@gc-project-id.iam.gserviceaccount.com" \

@@ -4,12 +4,14 @@ URL = "https://www.directadmin.com"
 Code = "directadmin"
 Since = "v4.18.0"
 
-Example = '''
+Examples = [
+'''
 DIRECTADMIN_API_URL="http://example.com:2222" \
 DIRECTADMIN_USERNAME=xxxx \
 DIRECTADMIN_PASSWORD=yyy \
 lego run --dns directadmin -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

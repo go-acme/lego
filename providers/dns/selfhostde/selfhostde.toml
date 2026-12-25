@@ -3,12 +3,14 @@ URL = "https://www.selfhost.de"
 Code = "selfhostde"
 Since = "v4.19.0"
 
-Example = '''
+Examples = [
+'''
 SELFHOSTDE_USERNAME=xxx \
 SELFHOSTDE_PASSWORD=yyy \
 SELFHOSTDE_RECORDS_MAPPING=my.example.com:123 \
 lego run --dns selfhostde -d '*.example.com' -d example.com
-'''
+''',
+]
 
 
 Additional = '''

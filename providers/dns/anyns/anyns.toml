@@ -4,10 +4,12 @@ URL = "https://anyns.io"
 Code = "anyns"
 Since = "v5.11.0"
 
-Example = '''
+Examples = [
+'''
 ANYNS_TOKEN="xxx" \
 lego run --dns anyns -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -4,13 +4,15 @@ URL = "https://www.t-cloud-public.com/"
 Code = "otc"
 Since = "v0.4.1"
 
-Example = '''
+Examples = [
+'''
 OTC_DOMAIN_NAME=domain_name \
 OTC_USER_NAME=user_name \
 OTC_PASSWORD=password \
 OTC_PROJECT_NAME=project_name \
 lego run --dns otc -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

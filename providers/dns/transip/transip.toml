@@ -4,11 +4,13 @@ URL = "https://www.transip.nl/"
 Code = "transip"
 Since = "v2.0.0"
 
-Example = '''
+Examples = [
+'''
 TRANSIP_ACCOUNT_NAME = "Account name" \
 TRANSIP_PRIVATE_KEY_PATH = "transip.key" \
 lego run --dns transip -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

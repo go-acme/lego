@@ -23,24 +23,30 @@ Configuration for [DNS Update (RFC2136)](https://www.rfc-editor.org/info/rfc2136
 - Since: v0.3.0
 
 
-Here is an example bash command using the DNS Update (RFC2136) provider:
+Here are some examples of bash commands using the DNS Update (RFC2136) provider:
 
 ```bash
+# Using enviroment variables only
+
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_KEY=example.com \
 DNSUPDATE_TSIG_ALGORITHM=hmac-sha256. \
 DNSUPDATE_TSIG_SECRET=YWJjZGVmZGdoaWprbG1ub3BxcnN0dXZ3eHl6MTIzNDU= \
 lego run --dns dnsupdate -d '*.example.com' -d example.com
+```
 
-## ---
+```bash
+# Using a keyfile
 
 keyname=example.com; keyfile=example.com.key; tsig-keygen $keyname > $keyfile
 
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_FILE="$keyfile" \
 lego run --dns dnsupdate -d '*.example.com' -d example.com
+```
 
-## --- TSIG-GSS / RFC3645 / Kerberos
+```bash
+# TSIG-GSS / RFC3645 / Kerberos
 
 DNSUPDATE_NAMESERVER=127.0.0.1 \
 DNSUPDATE_TSIG_ALGORITHM=gss-tsig. \
@@ -48,8 +54,10 @@ DNSUPDATE_TSIG_GSS_REALM=realm.example
 DNSUPDATE_TSIG_GSS_USERNAME='xxx'
 DNSUPDATE_TSIG_GSS_PASSWORD='yyy'
 lego run --dns dnsupdate -d '*.example.com' -d example.com
+```
 
-## --- TSIG-GSS / RFC3645 / Kerberos (keytab)
+```bash
+# TSIG-GSS / RFC3645 / Kerberos (keytab)
 
 DNSUPDATE_NAMESERVER="127.0.0.1" \
 DNSUPDATE_TSIG_ALGORITHM=gss-tsig. \

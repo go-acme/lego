@@ -23,16 +23,20 @@ Configuration for [Cloudflare](https://www.cloudflare.com/dns/).
 - Since: v0.3.0
 
 
-Here is an example bash command using the Cloudflare provider:
+Here are some examples of bash commands using the Cloudflare provider:
 
 ```bash
+# API keys
+
 CLOUDFLARE_EMAIL=you@example.com \
-CLOUDFLARE_API_KEY=b9841238feb177a84330febba8a83208921177bffe733 \
+CLOUDFLARE_API_KEY="xxx" \
 lego run --dns cloudflare -d '*.example.com' -d example.com
+```
 
-# or
+```bash
+# API tokens
 
-CLOUDFLARE_DNS_API_TOKEN=1234567890abcdefghijklmnopqrstuvwxyz \
+CLOUDFLARE_DNS_API_TOKEN="xxx" \
 lego run --dns cloudflare -d '*.example.com' -d example.com
 ```
 

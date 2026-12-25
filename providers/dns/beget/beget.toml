@@ -4,11 +4,13 @@ URL = "https://beget.com/"
 Code = "beget"
 Since = "v4.27.0"
 
-Example = '''
+Examples = [
+'''
 BEGET_USERNAME=xxxxxx \
 BEGET_PASSWORD=yyyyyy \
 lego run --dns beget -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

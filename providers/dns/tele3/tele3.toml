@@ -4,11 +4,13 @@ URL = "https://www.tele3.cz"
 Code = "tele3"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 TELE3_KEY="xxx" \
 TELE3_SECRET="yyy" \
 lego run --dns tele3 -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

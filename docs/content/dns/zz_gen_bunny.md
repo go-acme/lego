@@ -26,7 +26,7 @@ Configuration for [Bunny](https://bunny.net).
 Here is an example bash command using the Bunny provider:
 
 ```bash
-BUNNY_API_KEY=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxxxxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
+BUNNY_API_KEY="xxx" \
 lego run --dns bunny -d '*.example.com' -d example.com
 ```
 

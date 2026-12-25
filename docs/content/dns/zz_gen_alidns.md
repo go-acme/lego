@@ -23,14 +23,18 @@ Configuration for [Alibaba Cloud DNS](https://www.alibabacloud.com/product/dns).
 - Since: v1.1.0
 
 
-Here is an example bash command using the Alibaba Cloud DNS provider:
+Here are some examples of bash commands using the Alibaba Cloud DNS provider:
 
 ```bash
 # Setup using instance RAM role
+
 ALICLOUD_RAM_ROLE=lego \
 lego run --dns alidns -d '*.example.com' -d example.com
+```
 
-# Or, using credentials
+```bash
+# Using credentials
+
 ALICLOUD_ACCESS_KEY=abcdefghijklmnopqrstuvwx \
 ALICLOUD_SECRET_KEY=your-secret-key \
 ALICLOUD_SECURITY_TOKEN=your-sts-token \

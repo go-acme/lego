@@ -4,7 +4,8 @@ URL = "https://www.bluecatnetworks.com"
 Code = "bluecat"
 Since = "v0.5.0"
 
-Example = '''
+Examples = [
+'''
 BLUECAT_PASSWORD=mypassword \
 BLUECAT_DNS_VIEW=myview \
 BLUECAT_USER_NAME=myusername \
@@ -12,7 +13,8 @@ BLUECAT_CONFIG_NAME=myconfig \
 BLUECAT_SERVER_URL=https://bam.example.com \
 BLUECAT_TTL=30 \
 lego run --dns bluecat -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

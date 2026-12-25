@@ -4,16 +4,21 @@ URL = "https://gigahost.no/"
 Code = "gigahostno"
 Since = "v4.29.0"
 
-Example = '''
+Examples = [
+'''
+# Using username and password
+
 GIGAHOSTNO_USERNAME="xxx" \
 GIGAHOSTNO_PASSWORD="yyy" \
 lego run --dns gigahostno -d '*.example.com' -d example.com
-
-# or with API key:
+''',
+'''
+# Using API key
 
 GIGAHOSTNO_API_KEY="zzz" \
 lego run --dns gigahostno -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

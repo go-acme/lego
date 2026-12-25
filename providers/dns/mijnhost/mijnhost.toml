@@ -4,10 +4,12 @@ URL = "https://mijn.host/"
 Code = "mijnhost"
 Since = "v4.18.0"
 
-Example = '''
+Examples = [
+'''
 MIJNHOST_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns mijnhost -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

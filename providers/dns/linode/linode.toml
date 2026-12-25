@@ -5,10 +5,12 @@ Code = "linode"
 Aliases = ["linodev4"] # "linodev4" is for compatibility with v3, must be dropped in the future.
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
 LINODE_TOKEN=xxxxx \
 lego run --dns linode -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

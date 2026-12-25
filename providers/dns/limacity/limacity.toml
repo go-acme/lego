@@ -4,10 +4,12 @@ URL = "https://www.lima-city.de"
 Code = "limacity"
 Since = "v4.18.0"
 
-Example = '''
+Examples = [
+'''
 LIMACITY_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns limacity -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

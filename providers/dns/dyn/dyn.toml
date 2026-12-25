@@ -4,12 +4,14 @@ URL = "https://dyn.com/"
 Code = "dyn"
 Since = "v0.3.0"
 
-Example = '''
+Examples = [
+'''
 DYN_CUSTOMER_NAME=xxxxxx \
 DYN_USER_NAME=yyyyy \
 DYN_PASSWORD=zzzz \
 lego run --dns dyn -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

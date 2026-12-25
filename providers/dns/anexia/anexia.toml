@@ -4,10 +4,12 @@ URL = "https://www.anexia-it.com/"
 Code = "anexia"
 Since = "v4.28.0"
 
-Example = '''
+Examples = [
+'''
 ANEXIA_TOKEN=xxx \
 lego run --dns anexia -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 ## Description

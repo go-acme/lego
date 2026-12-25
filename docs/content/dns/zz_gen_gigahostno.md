@@ -23,14 +23,18 @@ Configuration for [Gigahost.no](https://gigahost.no/).
 - Since: v4.29.0
 
 
-Here is an example bash command using the Gigahost.no provider:
+Here are some examples of bash commands using the Gigahost.no provider:
 
 ```bash
+# Using username and password
+
 GIGAHOSTNO_USERNAME="xxx" \
 GIGAHOSTNO_PASSWORD="yyy" \
 lego run --dns gigahostno -d '*.example.com' -d example.com
+```
 
-# or with API key:
+```bash
+# Using API key
 
 GIGAHOSTNO_API_KEY="zzz" \
 lego run --dns gigahostno -d '*.example.com' -d example.com

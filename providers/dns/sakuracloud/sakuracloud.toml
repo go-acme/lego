@@ -4,11 +4,13 @@ URL = "https://cloud.sakura.ad.jp/"
 Code = "sakuracloud"
 Since = "v1.1.0"
 
-Example = '''
+Examples = [
+'''
 SAKURACLOUD_ACCESS_TOKEN=xxxxx \
 SAKURACLOUD_ACCESS_TOKEN_SECRET=yyyyy \
 lego run --dns sakuracloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

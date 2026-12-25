@@ -23,11 +23,17 @@ Configuration for [Syse](https://www.syse.no/).
 - Since: v4.30.0
 
 
-Here is an example bash command using the Syse provider:
+Here are some examples of bash commands using the Syse provider:
 
 ```bash
+# Using one `zone:password` credential pair
+
 SYSE_CREDENTIALS=example.com:password \
 lego run --dns syse -d '*.example.com' -d example.com
+```
+
+```bash
+# Using multiple `zone:password` credential pairs
 
 SYSE_CREDENTIALS=example.org:password1,example.com:password2 \
 lego run --dns syse -d '*.example.org' -d example.org -d '*.example.com' -d example.com

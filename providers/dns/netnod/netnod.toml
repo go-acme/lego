@@ -4,10 +4,12 @@ URL = "https://www.netnod.se/dns/"
 Code = "netnod"
 Since = "v4.34.0"
 
-Example = '''
+Examples = [
+'''
 NETNOD_TOKEN="xxx" \
 lego run --dns netnod -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

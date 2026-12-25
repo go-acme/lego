@@ -4,10 +4,12 @@ URL = "https://www.rainyun.com"
 Code = "rainyun"
 Since = "v4.21.0"
 
-Example = '''
+Examples = [
+'''
 RAINYUN_API_KEY="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns rainyun -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

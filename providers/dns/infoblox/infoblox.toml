@@ -4,12 +4,14 @@ URL = "https://www.infoblox.com/"
 Code = "infoblox"
 Since = "v4.4.0"
 
-Example = '''
+Examples = [
+'''
 INFOBLOX_USERNAME=api-user-529 \
 INFOBLOX_PASSWORD=b9841238feb177a84330febba8a83208921177bffe733 \
 INFOBLOX_HOST=infoblox.example.org
 lego run --dns infoblox -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 When creating an API's user ensure it has the proper permissions for the view you are working with.

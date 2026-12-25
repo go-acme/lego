@@ -4,12 +4,14 @@ URL = "https://huaweicloud.com"
 Code = "huaweicloud"
 Since = "v4.19"
 
-Example = '''
+Examples = [
+'''
 HUAWEICLOUD_ACCESS_KEY_ID=your-access-key-id \
 HUAWEICLOUD_SECRET_ACCESS_KEY=your-secret-access-key \
 HUAWEICLOUD_REGION=cn-south-1 \
 lego run --dns huaweicloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

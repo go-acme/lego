@@ -4,11 +4,13 @@ URL = "https://veesp.com"
 Code = "veesp"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 VEESP_USERNAME="xxxxxxxxxxxxxxxxxxxxx" \
 VEESP_PASSWORD="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns vessp -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

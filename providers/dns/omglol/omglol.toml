@@ -4,10 +4,12 @@ URL = "https://home.omg.lol/"
 Code = "omglol"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 OMGLOL_API_KEY="xx" \
 lego run --dns omglol -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

@@ -3,11 +3,13 @@ URL = "https://godaddy.com"
 Code = "godaddy"
 Since = "v0.5.0"
 
-Example = '''
+Examples = [
+'''
 GODADDY_API_KEY=xxxxxxxx \
 GODADDY_API_SECRET=yyyyyyyy \
 lego run --dns godaddy -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 GoDaddy has recently (2024-04) updated the account requirements to access parts of their production Domains API:

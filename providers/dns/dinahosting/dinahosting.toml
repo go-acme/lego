@@ -4,11 +4,13 @@ URL = "https://en.dinahosting.com"
 Code = "dinahosting"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 DINAHOSTING_USERNAME="xxx" \
 DINAHOSTING_PASSWORD="yyy" \
 lego run --dns dinahosting -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

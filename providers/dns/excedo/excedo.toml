@@ -4,11 +4,13 @@ URL = "https://excedo.se/"
 Code = "excedo"
 Since = "v4.33.0"
 
-Example = '''
+Examples = [
+'''
 EXCEDO_API_KEY=your-api-key \
 EXCEDO_API_URL=your-base-url \
 lego run --dns excedo -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

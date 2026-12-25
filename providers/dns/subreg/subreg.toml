@@ -4,10 +4,12 @@ URL = "https://subreg.cz/en/"
 Code = "subreg"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 SUBREG_TOKEN="xxx" \
 lego run --dns subreg -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

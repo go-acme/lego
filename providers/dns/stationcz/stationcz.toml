@@ -4,11 +4,13 @@ URL = "https://station.cz/en/"
 Code = "stationcz"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 STATIONCZ_LOGIN="xxx" \
 STATIONCZ_PASSWORD="yyy" \
 lego run --dns stationcz -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

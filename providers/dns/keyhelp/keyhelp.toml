@@ -4,11 +4,13 @@ URL = "https://www.keyweb.de/en/keyhelp/keyhelp/"
 Code = "keyhelp"
 Since = "v4.26.0"
 
-Example = '''
+Examples = [
+'''
 KEYHELP_BASE_URL="https://keyhelp.example.com" \
 KEYHELP_API_KEY="xxx" \
 lego run --dns keyhelp -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

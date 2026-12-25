@@ -4,11 +4,13 @@ URL = "https://clouddns.manageengine.com"
 Code = "manageengine"
 Since = "v4.21.0"
 
-Example = '''
+Examples = [
+'''
 MANAGEENGINE_CLIENT_ID="xxx" \
 MANAGEENGINE_CLIENT_SECRET="yyy" \
 lego run --dns manageengine -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

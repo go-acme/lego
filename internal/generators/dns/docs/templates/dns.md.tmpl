@@ -35,12 +35,15 @@ Configuration for [{{ .Name }}]({{ .URL }}).
 - Code: `{{ .Code }}`
 - Since: {{ .Since }}
 
-{{if .Example }}
-Here is an example bash command using the {{ .Name }} provider:
-
+{{if .Examples }}
+Here {{ if gt (len .Examples) 1 }}are some examples of bash commands{{ else }}is an example bash command{{ end }} using the {{ .Name }} provider:
+{{range $i, $e := .Examples }}
+{{ if $i }}
+{{ end -}}
 ```bash
-{{ .Example -}}
+{{ $e -}}
 ```
+{{- end}}
 {{else}}
 {{ "{{" }}% callout note %}}
 _Please contribute by adding a CLI example._

@@ -26,7 +26,7 @@ Configuration for [Netlify](https://www.netlify.com).
 Here is an example bash command using the Netlify provider:
 
 ```bash
-NETLIFY_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
+NETLIFY_TOKEN="xxx" \
 lego run --dns netlify -d '*.example.com' -d example.com
 ```
 

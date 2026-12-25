@@ -4,11 +4,13 @@ URL = "https://internetbs.net"
 Code = "internetbs"
 Since = "v4.5.0"
 
-Example = '''
+Examples = [
+'''
 INTERNET_BS_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxx \
 INTERNET_BS_PASSWORD=yyyyyyyyyyyyyyyyyyyyyyyyyy \
 lego run --dns internetbs -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

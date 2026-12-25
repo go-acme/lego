@@ -4,10 +4,12 @@ URL = "https://timeweb.cloud/"
 Code = "timewebcloud"
 Since = "v4.20.0"
 
-Example = '''
+Examples = [
+'''
 TIMEWEBCLOUD_AUTH_TOKEN=xxxxxx \
 lego run --dns timewebcloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

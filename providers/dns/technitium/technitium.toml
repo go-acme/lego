@@ -4,11 +4,13 @@ URL = "https://technitium.com/"
 Code = "technitium"
 Since = "v4.20.0"
 
-Example = '''
+Examples = [
+'''
 TECHNITIUM_SERVER_BASE_URL="https://localhost:5380" \
 TECHNITIUM_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns technitium -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 Technitium DNS Server supports Dynamic Updates (RFC2136) for primary zones,

@@ -4,10 +4,12 @@ URL = "https://regtons.com/en/"
 Code = "regtons"
 Since = "v5.9.0"
 
-Example = '''
+Examples = [
+'''
 REGTONS_TOKEN="xxx" \
 lego run --dns regtons -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

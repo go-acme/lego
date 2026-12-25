@@ -4,11 +4,13 @@ URL = "https://www.mythic-beasts.com/"
 Code = "mythicbeasts"
 Since = "v3.7.0"
 
-Example = '''
+Examples = [
+'''
 MYTHICBEASTS_CLIENT_ID=xxx \
 MYTHICBEASTS_CLIENT_SECRET=yyy \
 lego run --dns mythicbeasts -d '*.example.com' -d example.com
-'''
+''',
+]
 
 Additional = '''
 If you are using specific API keys, then the client ID is the API ID for your API key, and the client secret is the API secret.

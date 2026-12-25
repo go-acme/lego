@@ -4,12 +4,14 @@ URL = "https://www.euserv.com/en/"
 Code = "euserv"
 Since = "v5.0.0"
 
-Example = '''
+Examples = [
+'''
 EUSERV_EMAIL="user@example.com" \
 EUSERV_PASSWORD="xxx" \
 EUSERV_ORDER_ID="yyy" \
 lego run --email you@example.com --dns euserv -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

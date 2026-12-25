@@ -4,10 +4,12 @@ URL = "https://cloud.ionos.de/network/cloud-dns"
 Code = "ionoscloud"
 Since = "v4.30.0"
 
-Example = '''
+Examples = [
+'''
 IONOSCLOUD_API_TOKEN="xxxxxxxxxxxxxxxxxxxxx" \
 lego run --dns ionoscloud -d '*.example.com' -d example.com
-'''
+''',
+]
 
 [Configuration]
   [Configuration.Credentials]

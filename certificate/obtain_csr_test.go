@@ -102,7 +102,7 @@ func TestCertifier_checkResponse(t *testing.T) {
 
 	certRes := &Resource{}
 
-	valid, err := certifier.checkResponse(t.Context(), certRes, order, true, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
 	require.NoError(t, err)
 	assert.True(t, valid)
 	assert.NotNil(t, certRes)
@@ -138,7 +138,7 @@ func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
 
 	certRes := &Resource{}
 
-	valid, err := certifier.checkResponse(t.Context(), certRes, order, true, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
 	require.NoError(t, err)
 	assert.True(t, valid)
 	assert.NotNil(t, certRes)
@@ -174,7 +174,7 @@ func TestCertifier_checkResponse_no_bundle(t *testing.T) {
 
 	certRes := &Resource{}
 
-	valid, err := certifier.checkResponse(t.Context(), certRes, order, false, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, false, "")
 	require.NoError(t, err)
 	assert.True(t, valid)
 	assert.NotNil(t, certRes)
@@ -220,7 +220,7 @@ func TestCertifier_checkResponse_alternate(t *testing.T) {
 		Domains: []string{"example.com"},
 	}
 
-	valid, err := certifier.checkResponse(t.Context(), certRes, order, true, "DST Root CA X3")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "DST Root CA X3")
 	require.NoError(t, err)
 
 	assert.True(t, valid)

@@ -1,7 +1,7 @@
 Name = "SelfHost.(de|eu) (DEPRECATED)"
-Description = """
+Description = '''
 Deprecated: use `selfhostdev2` instead.
-"""
+'''
 URL = "https://www.selfhost.de"
 Code = "selfhostde"
 Since = "v4.19.0"

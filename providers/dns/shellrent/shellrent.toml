@@ -1,7 +1,7 @@
 Name = "Shellrent (DEPRECATED)"
-Description = """
+Description = '''
 Deprecated: use `shellrentv3` instead.
-"""
+'''
 URL = "https://www.shellrent.com/"
 Code = "shellrent"
 Since = "v4.16.0"

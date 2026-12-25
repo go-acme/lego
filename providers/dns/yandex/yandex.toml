@@ -1,6 +1,5 @@
 Name = "Yandex PDD"
-Description = '''
-'''
+Description = ''''''
 URL = "https://pdd.yandex.com"
 Code = "yandex"
 Since = "v3.7.0"

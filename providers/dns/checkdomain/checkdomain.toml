@@ -1,9 +1,4 @@
 Name = "Checkdomain"
-Description = '''
-From the Checkdomain support: the API is no longer available.
-
-https://github.com/go-acme/lego/discussions/2780
-'''
 URL = "https://checkdomain.de/"
 Code = "checkdomain"
 Since = "v3.3.0"
@@ -27,3 +22,11 @@ lego run --dns checkdomain -d '*.example.com' -d example.com
   API = "https://web.archive.org/web/20220330060314/https://developer.checkdomain.de/reference/"
   Guide = "https://web.archive.org/web/20211130220054/https://developer.checkdomain.de/guide/"
   Settings = "https://www.checkdomain.net/en/login/data/api/"
+
+[Deprecation]
+  Replacment = "netcupv1"
+  Description = '''
+  From the Checkdomain support: the API is no longer available.
+
+  https://github.com/go-acme/lego/discussions/2780
+  '''

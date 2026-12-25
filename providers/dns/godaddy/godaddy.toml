@@ -1,7 +1,4 @@
-Name = "Go Daddy (DEPRECATED)"
-Description = """
-Deprecated: use `godaddyv3` instead.
-"""
+Name = "Go Daddy"
 URL = "https://godaddy.com"
 Code = "godaddy"
 Since = "v0.5.0"
@@ -33,3 +30,6 @@ https://community.letsencrypt.org/t/getting-unauthorized-url-error-while-trying-
 
 [Links]
   API = "https://developer.godaddy.com/doc/endpoint/domains"
+
+[Deprecation]
+  Replacement = "godaddyv3"

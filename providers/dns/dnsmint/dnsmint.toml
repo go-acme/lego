@@ -1,7 +1,4 @@
-Name = "DNSMint (DEPRECATED)"
-Description = '''
-DNSMint ceased its operations in 2026.
-'''
+Name = "DNSMint"
 URL = "https://dnsmint.com/"
 Code = "dnsmint"
 Since = "v5.5.0"
@@ -22,3 +19,8 @@ lego run --dns dnsmint -d '*.example.com' -d example.com
 
 [Links]
   API = "https://dnsmint.com/api-reference"
+
+[Deprecation]
+  Description = '''
+  DNSMint ceased its operations in 2026.
+  '''

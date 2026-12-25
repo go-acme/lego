@@ -1,6 +1,5 @@
 Name = "Yandex 360"
-Description = '''
-'''
+Description = ''''''
 URL = "https://360.yandex.ru"
 Code = "yandex360"
 Since = "v4.14.0"

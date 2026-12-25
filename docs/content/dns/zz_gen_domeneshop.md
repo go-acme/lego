@@ -26,8 +26,8 @@ Configuration for [Domeneshop](https://domene.shop).
 Here is an example bash command using the Domeneshop provider:
 
 ```bash
-DOMENESHOP_API_TOKEN=<token> \
-DOMENESHOP_API_SECRET=<secret> \
+DOMENESHOP_API_TOKEN="xxx" \
+DOMENESHOP_API_SECRET="yyy" \
 lego run --dns domeneshop -d '*.example.com' -d example.com
 ```
 

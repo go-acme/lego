@@ -26,7 +26,7 @@ Configuration for [DNSimple](https://dnsimple.com/).
 Here is an example bash command using the DNSimple provider:
 
 ```bash
-DNSIMPLE_OAUTH_TOKEN=1234567890abcdefghijklmnopqrstuvwxyz \
+DNSIMPLE_OAUTH_TOKEN="xxx" \
 lego run --dns dnsimple -d '*.example.com' -d example.com
 ```
 

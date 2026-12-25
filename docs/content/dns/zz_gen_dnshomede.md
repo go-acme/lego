@@ -23,11 +23,17 @@ Configuration for [dnsHome.de](https://www.dnshome.de).
 - Since: v4.10.0
 
 
-Here is an example bash command using the dnsHome.de provider:
+Here are some examples of bash commands using the dnsHome.de provider:
 
 ```bash
+# Using one domain:password pair
+
 DNSHOMEDE_CREDENTIALS=example.org:password \
 lego run --dns dnshomede -d '*.example.com' -d example.com
+```
+
+```bash
+# Using multiple domain:password pairs
 
 DNSHOMEDE_CREDENTIALS=my.example.org:password1,demo.example.org:password2 \
 lego run --dns dnshomede -d my.example.org -d demo.example.org

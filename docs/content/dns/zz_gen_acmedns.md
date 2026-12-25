@@ -23,14 +23,18 @@ Configuration for [Joohoi's ACME-DNS](https://github.com/joohoi/acme-dns).
 - Since: v1.1.0
 
 
-Here is an example bash command using the Joohoi's ACME-DNS provider:
+Here are some examples of bash commands using the Joohoi's ACME-DNS provider:
 
 ```bash
+# Using a JSON account data file.
+
 ACME_DNS_API_BASE=http://10.0.0.8:4443 \
 ACME_DNS_STORAGE_PATH=/root/.lego-acme-dns-accounts.json \
 lego run  --dns "acme-dns" -d '*.example.com' -d example.com
+```
 
-# or
+```bash
+# Using a JSON account data server.
 
 ACME_DNS_API_BASE=http://10.0.0.8:4443 \
 ACME_DNS_STORAGE_BASE_URL=http://10.10.10.10:80 \

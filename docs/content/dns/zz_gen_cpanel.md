@@ -23,7 +23,7 @@ Configuration for [CPanel/WHM](https://cpanel.net/).
 - Since: v4.16.0
 
 
-Here is an example bash command using the CPanel/WHM provider:
+Here are some examples of bash commands using the CPanel/WHM provider:
 
 ```bash
 ### CPANEL (default)
@@ -32,7 +32,9 @@ CPANEL_USERNAME="yyyy" \
 CPANEL_TOKEN="xxxx" \
 CPANEL_BASE_URL="https://example.com:2083" \
 lego run --dns cpanel -d '*.example.com' -d example.com
+```
 
+```bash
 ## WHM
 
 CPANEL_MODE=whm \

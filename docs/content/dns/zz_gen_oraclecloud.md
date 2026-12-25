@@ -23,7 +23,7 @@ Configuration for [Oracle Cloud](https://cloud.oracle.com/home).
 - Since: v2.3.0
 
 
-Here is an example bash command using the Oracle Cloud provider:
+Here are some examples of bash commands using the Oracle Cloud provider:
 
 ```bash
 # Using API Key authentication:
@@ -36,14 +36,18 @@ OCI_FINGERPRINT="00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00" \
 OCI_REGION="us-phoenix-1" \
 OCI_COMPARTMENT_OCID="ocid1.tenancy.oc1..secret" \
 lego run --dns oraclecloud -d '*.example.com' -d example.com
+```
 
+```bash
 # Using Instance Principal authentication (when running on OCI compute instances):
 # https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm
 
 OCI_AUTH_TYPE="instance_principal" \
 OCI_COMPARTMENT_OCID="ocid1.tenancy.oc1..secret" \
 lego run --dns oraclecloud -d '*.example.com' -d example.com
+```
 
+```bash
 # Using profile session token:
 
 OCI_AUTH_TYPE="user_principal" \

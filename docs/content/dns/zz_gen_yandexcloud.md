@@ -23,15 +23,15 @@ Configuration for [Yandex Cloud](https://cloud.yandex.com).
 - Since: v4.9.0
 
 
-Here is an example bash command using the Yandex Cloud provider:
+Here are some examples of bash commands using the Yandex Cloud provider:
 
 ```bash
 YANDEX_CLOUD_IAM_TOKEN=<base64_IAM_token> \
 YANDEX_CLOUD_FOLDER_ID=<folder/project_id> \
 lego run --dns yandexcloud -d '*.example.com' -d example.com
+```
 
-# ---
-
+```bash
 YANDEX_CLOUD_IAM_TOKEN=$(echo '{ \
   "id": "<string id>", \
   "service_account_id": "<string id>", \

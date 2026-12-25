@@ -23,7 +23,7 @@ Configuration for [Azure DNS](https://azure.microsoft.com/services/dns/).
 - Since: v4.13.0
 
 
-Here is an example bash command using the Azure DNS provider:
+Here are some examples of bash commands using the Azure DNS provider:
 
 ```bash
 ### Using client secret
@@ -32,32 +32,39 @@ AZURE_CLIENT_ID=<your service principal client ID> \
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_CLIENT_SECRET=<your service principal client secret> \
 lego run --dns azuredns -d '*.example.com' -d example.com
+```
 
+```bash
 ### Using client certificate
 
 AZURE_CLIENT_ID=<your service principal client ID> \
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_CLIENT_CERTIFICATE_PATH=<your service principal certificate path> \
 lego run --dns azuredns -d '*.example.com' -d example.com
+```
 
+```bash
 ### Using Azure CLI
 
 az login \
 lego run --dns azuredns -d '*.example.com' -d example.com
+```
 
+```bash
 ### Using Managed Identity (Azure VM)
 
 AZURE_TENANT_ID=<your service principal tenant ID> \
 AZURE_RESOURCE_GROUP=<your target zone resource group name> \
 lego run --dns azuredns -d '*.example.com' -d example.com
+```
 
+```bash
 ### Using Managed Identity (Azure Arc)
 
 AZURE_TENANT_ID=<your service principal tenant ID> \
 IMDS_ENDPOINT=http://localhost:40342 \
 IDENTITY_ENDPOINT=http://localhost:40342/metadata/identity/oauth2/token \
 lego run --dns azuredns -d '*.example.com' -d example.com
-
 ```
 
 

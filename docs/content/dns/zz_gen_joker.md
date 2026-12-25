@@ -23,21 +23,29 @@ Configuration for [Joker](https://joker.com).
 - Since: v2.6.0
 
 
-Here is an example bash command using the Joker provider:
+Here are some examples of bash commands using the Joker provider:
 
 ```bash
 # SVC
+
 JOKER_API_MODE=SVC \
 JOKER_USERNAME=<your email> \
 JOKER_PASSWORD=<your password> \
 lego run --dns joker -d '*.example.com' -d example.com
+```
 
-# DMAPI
+```bash
+# DMAPI (username and password)
+
 JOKER_API_MODE=DMAPI \
 JOKER_USERNAME=<your email> \
 JOKER_PASSWORD=<your password> \
 lego run --dns joker -d '*.example.com' -d example.com
-## or
+```
+
+```bash
+# DMAPI (API key)
+
 JOKER_API_MODE=DMAPI \
 JOKER_API_KEY=<your API key> \
 lego run --dns joker -d '*.example.com' -d example.com

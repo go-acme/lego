@@ -1,7 +1,4 @@
-Name = "Selectel (DEPRECATED)"
-Description = """
-Deprecated: use `selectelv2` instead.
-"""
+Name = "Selectel"
 URL = "https://kb.selectel.com/"
 Code = "selectel"
 Since = "v1.2.0"
@@ -22,3 +19,6 @@ lego run --dns selectel -d '*.example.com' -d example.com
 
 [Links]
   API = "https://kb.selectel.com/23136054.html"
+
+[Deprecation]
+  Replacement = "selectelv2"

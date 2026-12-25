@@ -1,7 +1,4 @@
 Name = "Versio.[nl|eu|uk]"
-Description = '''
-The Versio DNS provider shut down in 2021.
-'''
 URL = "https://www.versio.nl/domeinnamen"
 Code = "versio"
 Since = "v2.7.0"
@@ -23,3 +20,8 @@ lego run --dns versio -d '*.example.com' -d example.com
     VERSIO_SEQUENCE_INTERVAL = "Time between sequential requests in seconds (Default: 60)"
     VERSIO_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 300)"
     VERSIO_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Deprecation]
+  Description = '''
+  Versio ceased its operations in 2021.
+  '''

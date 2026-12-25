@@ -13,7 +13,18 @@ dnsprovider:
 <!-- {{ .GeneratedFrom }} -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-{{if .Description -}}
+{{if .Deprecation -}}
+{{ "{{" }}% callout style="warning" title="Deprecation Notice" %}}
+{{- if .Deprecation.Description }}
+{{ .Deprecation.Description }}
+{{- end }}
+{{- if .Deprecation.Replacement }}
+{{- if .Deprecation.Description }}
+{{ end }}
+Use [`{{ .Deprecation.Replacement }}`]({{ "{{" }}% ref "dns/zz_gen_{{ .Deprecation.Replacement }}" %}}) instead.
+{{- end }}
+{{ "{{" }}% /callout %}}
+{{else if .Description -}}
 {{ .Description }}
 {{else}}
 Configuration for [{{ .Name }}]({{ .URL }}).

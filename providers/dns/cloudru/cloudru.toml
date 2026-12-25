@@ -1,7 +1,4 @@
-Name = "Cloud.ru (DEPRECATED)"
-Description = """
-Deprecated: use `cloudruevolution` instead.
-"""
+Name = "Cloud.ru"
 URL = "https://cloud.ru"
 Code = "cloudru"
 Since = "v4.14.0"
@@ -27,3 +24,6 @@ lego run --dns cloudru -d '*.example.com' -d example.com
 
 [Links]
   API = "https://cloud.ru/ru/docs/clouddns/ug/topics/api-ref.html"
+
+[Deprecation]
+  Replacement = "cloudruevolution"

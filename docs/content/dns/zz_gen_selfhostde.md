@@ -1,5 +1,5 @@
 ---
-title: "SelfHost.(de|eu) (DEPRECATED)"
+title: "SelfHost.(de|eu)"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: selfhostde
@@ -13,8 +13,9 @@ dnsprovider:
 <!-- providers/dns/selfhostde/selfhostde.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-Deprecated: use `selfhostdev2` instead.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+Use [`selfhostdev2`]({{% ref "dns/zz_gen_selfhostdev2" %}}) instead.
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +24,7 @@ Deprecated: use `selfhostdev2` instead.
 - Since: v4.19.0
 
 
-Here is an example bash command using the SelfHost.(de|eu) (DEPRECATED) provider:
+Here is an example bash command using the SelfHost.(de|eu) provider:
 
 ```bash
 SELFHOSTDE_USERNAME=xxx \

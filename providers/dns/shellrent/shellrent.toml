@@ -1,7 +1,4 @@
-Name = "Shellrent (DEPRECATED)"
-Description = """
-Deprecated: use `shellrentv3` instead.
-"""
+Name = "Shellrent"
 URL = "https://www.shellrent.com/"
 Code = "shellrent"
 Since = "v4.16.0"
@@ -24,3 +21,6 @@ lego run --dns shellrent -d '*.example.com' -d example.com
 
 [Links]
   API = "https://api.shellrent.com/section/api2"
+
+[Deprecation]
+  Replacement = "shellrentv3"

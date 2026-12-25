@@ -1,5 +1,5 @@
 Name = "Gandi"
-Description = """"""
+Description = ''''''
 URL = "https://www.gandi.net"
 Code = "gandi"
 Since = "v0.3.0"

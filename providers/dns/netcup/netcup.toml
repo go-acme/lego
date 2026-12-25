@@ -1,7 +1,4 @@
 Name = "Netcup (Legacy API)"
-Description = """
-This implementation use the legacy API, please use 'netcupv1' instead for Netcup CloudDNS API.
-"""
 URL = "https://www.netcup.eu/"
 Code = "netcup"
 Since = "v1.1.0"
@@ -25,3 +22,9 @@ lego run --dns netcup -d '*.example.com' -d example.com
 
 [Links]
   API = "https://www.netcup-wiki.de/wiki/DNS_API"
+
+[Deprecation]
+  Replacement = "netcupv1"
+  Description = '''
+  This implementation use the legacy Netcup API.
+  '''

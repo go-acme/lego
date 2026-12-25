@@ -1,7 +1,4 @@
-Name = "SelfHost.(de|eu) (DEPRECATED)"
-Description = """
-Deprecated: use `selfhostdev2` instead.
-"""
+Name = "SelfHost.(de|eu)"
 URL = "https://www.selfhost.de"
 Code = "selfhostde"
 Since = "v4.19.0"
@@ -55,3 +52,6 @@ The resulting environment variable would then be: `SELFHOSTDE_RECORDS_MAPPING=my
     SELFHOSTDE_PROPAGATION_TIMEOUT = "Maximum waiting time for DNS propagation in seconds (Default: 240)"
     SELFHOSTDE_TTL = "The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)"
     SELFHOSTDE_HTTP_TIMEOUT = "API request timeout in seconds (Default: 30)"
+
+[Deprecation]
+  Replacement = "selfhostdev2"

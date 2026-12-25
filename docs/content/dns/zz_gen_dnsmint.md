@@ -1,5 +1,5 @@
 ---
-title: "DNSMint (DEPRECATED)"
+title: "DNSMint"
 date: 2019-03-03T16:39:46+01:00
 draft: false
 slug: dnsmint
@@ -13,8 +13,10 @@ dnsprovider:
 <!-- providers/dns/dnsmint/dnsmint.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-DNSMint ceased its operations in 2026.
-
+{{% callout style="warning" title="Deprecation Notice" %}}
+  DNSMint ceased its operations in 2026.
+  
+{{% /callout %}}
 
 
 <!--more-->
@@ -23,7 +25,7 @@ DNSMint ceased its operations in 2026.
 - Since: v5.5.0
 
 
-Here is an example bash command using the DNSMint (DEPRECATED) provider:
+Here is an example bash command using the DNSMint provider:
 
 ```bash
 DNSMINT_API_KEY="xxx" \

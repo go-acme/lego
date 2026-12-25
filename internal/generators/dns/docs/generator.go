@@ -137,6 +137,7 @@ func generateCLIHelp(models *descriptors.Providers) error {
 
 	err = template.Must(
 		template.New(filepath.Base(cliTemplate)).Funcs(map[string]any{
+			"trim": strings.TrimSpace,
 			"safe": func(src string) string {
 				return strings.ReplaceAll(src, "`", "'")
 			},

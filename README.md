@@ -102,9 +102,9 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/bookmyname/">BookMyName</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/bunny/">Bunny</a></td>
 </tr><tr>
-  <td><a href="https://go-acme.github.io/lego/dns/checkdomain/">Checkdomain</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/checkdomain/"><s>Checkdomain</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/civo/">Civo</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/cloudru/">Cloud.ru (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/cloudru/"><s>Cloud.ru</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/cloudruevolution/">Cloud.ru Evolution</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/clouddns/">CloudDNS</a></td>
@@ -144,7 +144,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/dnshomede/">dnsHome.de</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/dnsimple/">DNSimple</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/dnsmint/">DNSMint (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/dnsmint/"><s>DNSMint</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/domainchief/">Domain Chief</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/dode/">Domain Offensive (do.de)</a></td>
@@ -189,7 +189,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/glesys/">Glesys</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/gname/">Gname</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/godaddy/">Go Daddy (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/godaddy/"><s>Go Daddy</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/godaddyv3/">Go Daddy v3</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/gcloud/">Google Cloud</a></td>
@@ -263,7 +263,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/nederhost/">NederHost</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/neodigit/">Neodigit</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/netcup/">Netcup (Legacy API)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/netcup/"><s>Netcup (Legacy API)</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/netcupv1/">Netcup v1</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/netlify/">Netlify</a></td>
 </tr><tr>
@@ -315,14 +315,14 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/sakuracloud/">Sakura Cloud</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/scaleway/">Scaleway</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/scannet/">ScanNet</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/selectel/">Selectel (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/selectel/"><s>Selectel</s></a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/selectelv2/">Selectel v2</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/selfhostde/">SelfHost.(de|eu) (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/selfhostde/"><s>SelfHost.(de|eu)</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/selfhostdev2/">SelfHost.(de|eu) v2</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/servercow/">Servercow</a></td>
 </tr><tr>
-  <td><a href="https://go-acme.github.io/lego/dns/shellrent/">Shellrent (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/shellrent/"><s>Shellrent</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/shellrentv3/">Shellrent v3</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/simply/">Simply.com</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/siteeu/">Site.eu</a></td>
@@ -330,7 +330,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/sonic/">Sonic</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/spaceship/">Spaceship</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/spaceweb/">SpaceWeb</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/stackpath/">Stackpath (DEPRECATED)</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/stackpath/"><s>Stackpath</s></a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/stationcz/">Station</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/subreg/">Subreg</a></td>
@@ -355,7 +355,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/veesp/">Veesp</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/vegadns/">VegaDNS</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/vercel/">Vercel</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/versio/">Versio.[nl|eu|uk]</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/versio/"><s>Versio.[nl|eu|uk]</s></a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/vinyldns/">VinylDNS</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/virtualname/">Virtualname</a></td>

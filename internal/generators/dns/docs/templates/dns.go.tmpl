@@ -27,6 +27,17 @@ func displayDNSHelp(w io.Writer, name string) error {
 	case "{{ $provider.Code }}":
 		// generated from: {{ .GeneratedFrom }}
 		ew.writeln(`Configuration for {{ $provider.Name }}.`)
+{{- if $provider.Deprecation }}
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+{{- if $provider.Deprecation.Description }}
+		ew.writeln(`{{ safe (trim $provider.Deprecation.Description) }}`)
+{{- end }}
+{{- if $provider.Deprecation.Replacement }}
+		ew.writeln(`Use '{{ $provider.Deprecation.Replacement }}' instead.`)
+{{- end }}
+		ew.writeln()
+{{- end }}
 		ew.writeln(`Code:	'{{ $provider.Code }}'`)
 		ew.writeln(`Since:	'{{ $provider.Since }}'`)
 		ew.writeln()

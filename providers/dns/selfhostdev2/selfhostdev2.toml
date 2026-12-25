@@ -10,7 +10,7 @@ SELFHOSTDEV2_RECORDS_MAPPING=my.example.com:123 \
 lego run --dns selfhostdev2 -d '*.example.com' -d example.com
 '''
 
-Additional = """
+Additional = '''
 SelfHost.de has a complex API to create or delete TXT records:
 
 before using lego to request a certificate for a given domain or wildcard (such as `my.example.org` or `*.my.example.org`),
@@ -48,7 +48,7 @@ You must prepare the `SELFHOSTDE_API_KEYS` environment variable with the followi
 
 The API key format is `<key_id>.<secret>`, where `key_id` is numeric (no leading zero), `secret` is lowercase hex characters.
 
-"""
+'''
 
 [Configuration]
   [Configuration.Credentials]

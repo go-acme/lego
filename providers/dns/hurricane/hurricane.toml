@@ -12,7 +12,7 @@ HURRICANE_TOKENS=my.example.org:token1,demo.example.org:token2 \
 lego run --dns hurricane -d my.example.org -d demo.example.org
 '''
 
-Additional = """
+Additional = '''
 Before using lego to request a certificate for a given domain or wildcard (such as `my.example.org` or `*.my.example.org`),
 create a TXT record named `_acme-challenge.my.example.org`, and enable dynamic updates on it.
 Generate a token for each URL with Hurricane Electric's UI, and copy it down.
@@ -33,7 +33,7 @@ you should not have repeat entries for that name, as both will use the same cred
 ```
 HURRICANE_TOKENS=example.org:token
 ```
-"""
+'''
 
 [Configuration]
   [Configuration.Credentials]

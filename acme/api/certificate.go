@@ -17,7 +17,6 @@ const maxBodySize = 1024 * 1024
 type CertificateService service
 
 // Get Returns the certificate and the issuer certificate.
-// 'bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) Get(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, error) {
 	cert, _, err := c.get(ctx, certURL, bundle)
 	if err != nil {
@@ -28,7 +27,6 @@ func (c *CertificateService) Get(ctx context.Context, certURL string, bundle boo
 }
 
 // GetWithHeader Returns the certificate and the issuer certificate, and the HTTP headers.
-// 'bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) GetWithHeader(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, acme.ExtendedHeader, error) {
 	cert, headers, err := c.get(ctx, certURL, bundle)
 	if err != nil {
@@ -39,7 +37,6 @@ func (c *CertificateService) GetWithHeader(ctx context.Context, certURL string, 
 }
 
 // GetAll the certificates and the alternate certificates.
-// bundle' is only applied if the issuer is provided by the 'up' link.
 func (c *CertificateService) GetAll(ctx context.Context, certURL string, bundle bool) (map[string]*acme.RawCertificate, error) {
 	cert, header, err := c.GetWithHeader(ctx, certURL, bundle)
 	if err != nil {

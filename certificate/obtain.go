@@ -15,7 +15,13 @@ import (
 	"github.com/go-acme/lego/v5/internal/wait"
 )
 
-func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request ObtainForCSRRequest, certRes *Resource) (*Resource, error) {
+type certData struct {
+	Certificate []byte
+	Issuer      []byte
+	CertURL     string
+}
+
+func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request ObtainForCSRRequest) (*certData, error) {
 	if request.CSR == nil {
 		return nil, errors.New("CSR is missing")
 	}
@@ -58,7 +64,7 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getCertificateData(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
+	cert, err := c.getCertificateData(ctx, logger, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -72,11 +78,13 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 	return cert, failures.Join()
 }
 
-func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
+func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*certData, error) {
 	respOrder, err := c.core.Orders.UpdateForCSR(ctx, order.Finalize, csr)
 	if err != nil {
 		return nil, err
 	}
+
+	certRes := &certData{}
 
 	if respOrder.Status == acme.StatusValid {
 		// if the certificate is available right away, shortcut!
@@ -134,7 +142,7 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 // The certRes input should already have the Domain (common name) field populated.
 //
 // If bundle is true, the certificate will be bundled with the issuer's cert.
-func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, bundle bool, preferredChain string) (bool, error) {
+func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, certRes *certData, order acme.ExtendedOrder, bundle bool, preferredChain string) (bool, error) {
 	valid, err := checkOrderStatus(order)
 	if err != nil || !valid {
 		return valid, err
@@ -146,10 +154,9 @@ func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, cert
 	}
 
 	// Set the default certificate
-	certRes.IssuerCertificate = certs[order.Certificate].Issuer
+	certRes.Issuer = certs[order.Certificate].Issuer
 	certRes.Certificate = certs[order.Certificate].Cert
 	certRes.CertURL = order.Certificate
-	certRes.CertStableURL = order.Certificate
 
 	if preferredChain == "" {
 		logger.Info("Server responded with a certificate.")
@@ -168,10 +175,9 @@ func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, cert
 				slog.String("preferredChain", preferredChain),
 			)
 
-			certRes.IssuerCertificate = cert.Issuer
+			certRes.Issuer = cert.Issuer
 			certRes.Certificate = cert.Cert
 			certRes.CertURL = link
-			certRes.CertStableURL = link
 
 			return true, nil
 		}

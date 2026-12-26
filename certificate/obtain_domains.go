@@ -119,7 +119,17 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	logger := log.Default().With(log.DomainsAttr(request.Domains))
 
-	return c.obtain(ctx, logger, requestCSR, certRes)
+	cert, err := c.obtain(ctx, logger, requestCSR)
+	if err != nil {
+		return nil, err
+	}
+
+	certRes.Certificate = cert.Certificate
+	certRes.IssuerCertificate = cert.Issuer
+	certRes.CertURL = cert.CertURL
+	certRes.CertStableURL = cert.CertURL
+
+	return certRes, err
 }
 
 func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {

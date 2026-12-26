@@ -72,7 +72,7 @@ func TestCertifier_getCertificateData_orderProcessingRetryAfter(t *testing.T) {
 		Location: server.URL + "/order",
 	}
 
-	_, err = certifier.getCertificateData(t.Context(), log.Default(), &Resource{}, order, []byte("test-csr"), false, "")
+	_, err = certifier.getCertificateData(t.Context(), log.Default(), order, []byte("test-csr"), false, "")
 	require.NoError(t, err)
 
 	assert.Equal(t, 3, int(counter.Load()))
@@ -100,20 +100,17 @@ func TestCertifier_checkResponse(t *testing.T) {
 		},
 	}
 
-	certRes := &Resource{}
+	certRes := &certData{}
 
 	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
 	require.NoError(t, err)
+
 	assert.True(t, valid)
+
 	assert.NotNil(t, certRes)
-	assert.Empty(t, certRes.ID)
-	assert.Empty(t, certRes.Domains)
-	assert.Contains(t, certRes.CertStableURL, "/certificate")
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Nil(t, certRes.CSR)
-	assert.Nil(t, certRes.PrivateKey)
 	assert.Equal(t, certResponseMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.IssuerCertificate), "IssuerCertificate")
+	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
@@ -136,20 +133,17 @@ func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
 		},
 	}
 
-	certRes := &Resource{}
+	certRes := &certData{}
 
 	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
 	require.NoError(t, err)
+
 	assert.True(t, valid)
+
 	assert.NotNil(t, certRes)
-	assert.Empty(t, certRes.ID)
-	assert.Empty(t, certRes.Domains)
-	assert.Contains(t, certRes.CertStableURL, "/certificate")
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Nil(t, certRes.CSR)
-	assert.Nil(t, certRes.PrivateKey)
 	assert.Equal(t, certResponseMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.IssuerCertificate), "IssuerCertificate")
+	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_no_bundle(t *testing.T) {
@@ -172,20 +166,17 @@ func TestCertifier_checkResponse_no_bundle(t *testing.T) {
 		},
 	}
 
-	certRes := &Resource{}
+	certRes := &certData{}
 
 	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, false, "")
 	require.NoError(t, err)
+
 	assert.True(t, valid)
+
 	assert.NotNil(t, certRes)
-	assert.Empty(t, certRes.ID)
-	assert.Empty(t, certRes.Domains)
-	assert.Contains(t, certRes.CertStableURL, "/certificate")
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Nil(t, certRes.CSR)
-	assert.Nil(t, certRes.PrivateKey)
 	assert.Equal(t, certResponseNoBundleMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.IssuerCertificate), "IssuerCertificate")
+	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_alternate(t *testing.T) {
@@ -215,24 +206,17 @@ func TestCertifier_checkResponse_alternate(t *testing.T) {
 		},
 	}
 
-	certRes := &Resource{
-		ID:      "example.com",
-		Domains: []string{"example.com"},
-	}
+	certRes := &certData{}
 
 	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "DST Root CA X3")
 	require.NoError(t, err)
 
 	assert.True(t, valid)
+
 	assert.NotNil(t, certRes)
-	assert.Equal(t, "example.com", certRes.ID)
-	assert.Equal(t, []string{"example.com"}, certRes.Domains)
-	assert.Contains(t, certRes.CertStableURL, "/certificate/1")
 	assert.Contains(t, certRes.CertURL, "/certificate/1")
-	assert.Nil(t, certRes.CSR)
-	assert.Nil(t, certRes.PrivateKey)
 	assert.Equal(t, certResponseMock2, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock2, string(certRes.IssuerCertificate), "IssuerCertificate")
+	assert.Equal(t, issuerMock2, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func Test_checkOrderStatus(t *testing.T) {

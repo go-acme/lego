@@ -91,5 +91,15 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 
 	logger := log.Default().With(log.DomainsAttr(domains))
 
-	return c.obtain(ctx, logger, request, certRes)
+	cert, err := c.obtain(ctx, logger, request)
+	if err != nil {
+		return nil, err
+	}
+
+	certRes.Certificate = cert.Certificate
+	certRes.IssuerCertificate = cert.Issuer
+	certRes.CertURL = cert.CertURL
+	certRes.CertStableURL = cert.CertURL
+
+	return certRes, err
 }

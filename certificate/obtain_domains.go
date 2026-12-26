@@ -155,7 +155,7 @@ func createCSR(request ObtainRequest, privateKey crypto.Signer) ([]byte, error) 
 	// An IP cannot be a CommonName.
 	// https://www.rfc-editor.org/info/rfc8738#section-6
 
-	if len(request.Domains[0]) <= 64 && request.EnableCommonName && net.ParseIP(request.Domains[0]) == nil {
+	if request.EnableCommonName && len(request.Domains[0]) <= 64 && net.ParseIP(request.Domains[0]) == nil {
 		template.Subject.CommonName = request.Domains[0]
 
 		template.DNSNames = append(template.DNSNames, template.Subject.CommonName)

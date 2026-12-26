@@ -72,7 +72,7 @@ func TestCertifier_getCertificateData_orderProcessingRetryAfter(t *testing.T) {
 		Location: server.URL + "/order",
 	}
 
-	_, err = certifier.getCertificateData(t.Context(), log.Default(), order, []byte("test-csr"), false, "")
+	_, err = certifier.getCertificateData(t.Context(), log.Default(), order, []byte("test-csr"), obtainOptions{})
 	require.NoError(t, err)
 
 	assert.Equal(t, 3, int(counter.Load()))

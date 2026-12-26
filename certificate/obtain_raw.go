@@ -82,7 +82,7 @@ func (c *Certifier) obtainRaw(ctx context.Context, logger *slog.Logger, rawCSR [
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getCertificateData(ctx, logger, order, rawCSR, options.Bundle, options.PreferredChain)
+	cert, err := c.getCertificateData(ctx, logger, order, rawCSR, options)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -96,7 +96,7 @@ func (c *Certifier) obtainRaw(ctx context.Context, logger *slog.Logger, rawCSR [
 	return cert, failures.Join()
 }
 
-func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*certData, error) {
+func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger, order acme.ExtendedOrder, csr []byte, options obtainOptions) (*certData, error) {
 	respOrder, err := c.core.Orders.UpdateForCSR(ctx, order.Finalize, csr)
 	if err != nil {
 		return nil, err
@@ -106,7 +106,7 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 
 	if respOrder.Status == acme.StatusValid {
 		// if the certificate is available right away, shortcut!
-		ok, errR := c.checkResponse(ctx, logger, certRes, respOrder, bundle, preferredChain)
+		ok, errR := c.checkResponse(ctx, logger, certRes, respOrder, options.Bundle, options.PreferredChain)
 		if errR != nil {
 			return nil, errR
 		}
@@ -138,7 +138,7 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 			return false, 0, errW
 		}
 
-		done, errW := c.checkResponse(ctx, logger, certRes, ord, bundle, preferredChain)
+		done, errW := c.checkResponse(ctx, logger, certRes, ord, options.Bundle, options.PreferredChain)
 		if errW != nil {
 			return false, ord.RetryAfter, errW
 		}

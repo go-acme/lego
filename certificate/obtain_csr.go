@@ -91,7 +91,17 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 
 	logger := log.Default().With(log.DomainsAttr(domains))
 
-	cert, err := c.obtain(ctx, logger, request)
+	options := obtainOptions{
+		NotBefore:                      request.NotBefore,
+		NotAfter:                       request.NotBefore,
+		Bundle:                         request.Bundle,
+		PreferredChain:                 request.PreferredChain,
+		Profile:                        request.Profile,
+		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
+		ReplacesCertID:                 request.ReplacesCertID,
+	}
+
+	cert, err := c.obtain(ctx, logger, request.CSR.Raw, identifiersFromCSR(request.CSR), options)
 	if err != nil {
 		return nil, err
 	}

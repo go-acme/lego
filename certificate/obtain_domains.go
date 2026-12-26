@@ -88,18 +88,6 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		return nil, err
 	}
 
-	requestCSR := ObtainForCSRRequest{
-		CSR:                            csr,
-		PrivateKey:                     privateKey,
-		NotBefore:                      request.NotBefore,
-		NotAfter:                       request.NotAfter,
-		Bundle:                         request.Bundle,
-		PreferredChain:                 request.PreferredChain,
-		Profile:                        request.Profile,
-		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
-		ReplacesCertID:                 request.ReplacesCertID,
-	}
-
 	kt, err := request.EffectiveKeyType()
 	if err != nil {
 		return nil, err
@@ -119,7 +107,17 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	logger := log.Default().With(log.DomainsAttr(request.Domains))
 
-	cert, err := c.obtain(ctx, logger, requestCSR)
+	options := obtainOptions{
+		NotBefore:                      request.NotBefore,
+		NotAfter:                       request.NotBefore,
+		Bundle:                         request.Bundle,
+		PreferredChain:                 request.PreferredChain,
+		Profile:                        request.Profile,
+		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
+		ReplacesCertID:                 request.ReplacesCertID,
+	}
+
+	cert, err := c.obtain(ctx, logger, rawCSR, identifiersFromCSR(csr), options)
 	if err != nil {
 		return nil, err
 	}

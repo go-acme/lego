@@ -15,31 +15,48 @@ import (
 	"github.com/go-acme/lego/v5/internal/wait"
 )
 
+type obtainOptions struct {
+	NotBefore      time.Time
+	NotAfter       time.Time
+	Bundle         bool
+	PreferredChain string
+
+	// A string uniquely identifying the profile
+	// which will be used to affect issuance of the certificate requested by this Order.
+	// - https://datatracker.ietf.org/doc/html/draft-ietf-acme-profiles-03#name-extensions-to-the-order-res
+	Profile string
+
+	AlwaysDeactivateAuthorizations bool
+
+	// A string uniquely identifying a previously-issued certificate which this
+	// order is intended to replace.
+	// - https://www.rfc-editor.org/info/rfc9773/#section-5
+	ReplacesCertID string
+}
+
 type certData struct {
 	Certificate []byte
 	Issuer      []byte
 	CertURL     string
 }
 
-func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request ObtainForCSRRequest) (*certData, error) {
-	if request.CSR == nil {
+func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, rawCSR []byte, identifiers []acme.Identifier, options obtainOptions) (*certData, error) {
+	if len(rawCSR) == 0 {
 		return nil, errors.New("CSR is missing")
 	}
 
-	if request.Bundle {
+	if options.Bundle {
 		logger.Info("Obtaining bundled certificate.")
 	} else {
 		logger.Info("Obtaining certificate.")
 	}
 
 	orderOpts := &api.OrderOptions{
-		NotBefore:      request.NotBefore,
-		NotAfter:       request.NotAfter,
-		Profile:        request.Profile,
-		ReplacesCertID: request.ReplacesCertID,
+		NotBefore:      options.NotBefore,
+		NotAfter:       options.NotAfter,
+		Profile:        options.Profile,
+		ReplacesCertID: options.ReplacesCertID,
 	}
-
-	identifiers := identifiersFromCSR(request.CSR)
 
 	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
 	if err != nil {
@@ -49,14 +66,14 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 	authz, err := c.getAuthorizations(ctx, order)
 	if err != nil {
 		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
+		c.deactivateAuthorizations(ctx, order, options.AlwaysDeactivateAuthorizations)
 		return nil, err
 	}
 
 	err = c.resolver.Solve(ctx, authz)
 	if err != nil {
 		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
+		c.deactivateAuthorizations(ctx, order, options.AlwaysDeactivateAuthorizations)
 		return nil, err
 	}
 
@@ -64,14 +81,14 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getCertificateData(ctx, logger, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
+	cert, err := c.getCertificateData(ctx, logger, order, rawCSR, options.Bundle, options.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
 		}
 	}
 
-	if request.AlwaysDeactivateAuthorizations {
+	if options.AlwaysDeactivateAuthorizations {
 		c.deactivateAuthorizations(ctx, order, true)
 	}
 

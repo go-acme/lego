@@ -35,7 +35,7 @@ func (c *CertificateService) GetWithHeader(ctx context.Context, certURL string, 
 		return nil, nil, err
 	}
 
-	return cert, acme.ExtendedHeader(headers), nil
+	return cert, headers, nil
 }
 
 // GetAll the certificates and the alternate certificates.
@@ -71,7 +71,7 @@ func (c *CertificateService) Revoke(ctx context.Context, req acme.RevokeCertMess
 }
 
 // get Returns the certificate and the "up" link.
-func (c *CertificateService) get(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, http.Header, error) {
+func (c *CertificateService) get(ctx context.Context, certURL string, bundle bool) (*acme.RawCertificate, acme.ExtendedHeader, error) {
 	if certURL == "" {
 		return nil, nil, errors.New("certificate[get]: empty URL")
 	}
@@ -85,12 +85,12 @@ func (c *CertificateService) get(ctx context.Context, certURL string, bundle boo
 
 	data, err := io.ReadAll(http.MaxBytesReader(nil, resp.Body, maxBodySize))
 	if err != nil {
-		return nil, resp.Header, err
+		return nil, acme.ExtendedHeader(resp.Header), err
 	}
 
 	cert := c.getCertificateChain(data, bundle)
 
-	return cert, resp.Header, err
+	return cert, acme.ExtendedHeader(resp.Header), err
 }
 
 // getCertificateChain Returns the certificate and the issuer certificate.

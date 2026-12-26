@@ -189,7 +189,7 @@ func (d *DNSProvider) findZone(ctx context.Context, authZone string) (*bunny.DNS
 		z, err := d.client.DNSZone.Resolve(ctx, dom)
 		if err != nil {
 			httpError, ok := errors.AsType[*bunny.HTTPError](err)
-			if ok && httpError.StatusCode == http.StatusNotFound || httpError.StatusCode == http.StatusForbidden {
+			if ok && (httpError.StatusCode == http.StatusNotFound || httpError.StatusCode == http.StatusForbidden) {
 				continue
 			}
 

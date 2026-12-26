@@ -15,6 +15,7 @@ import (
 	"github.com/go-acme/lego/v5/internal/wait"
 )
 
+// TODO(ldez): when updating to go1.27, evaluate the fact to embed this struct inside ObtainRequest and ObtainForCSRRequest?
 type obtainOptions struct {
 	NotBefore      time.Time
 	NotAfter       time.Time

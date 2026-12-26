@@ -109,7 +109,7 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 
 	options := obtainOptions{
 		NotBefore:                      request.NotBefore,
-		NotAfter:                       request.NotBefore,
+		NotAfter:                       request.NotAfter,
 		Bundle:                         request.Bundle,
 		PreferredChain:                 request.PreferredChain,
 		Profile:                        request.Profile,

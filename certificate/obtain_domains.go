@@ -88,9 +88,26 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		return nil, err
 	}
 
-	requestCSR := ObtainForCSRRequest{
-		CSR:                            csr,
-		PrivateKey:                     privateKey,
+	kt, err := request.EffectiveKeyType()
+	if err != nil {
+		return nil, err
+	}
+
+	certRes := &Resource{
+		ID:             request.Domains[0],
+		Domains:        request.Domains,
+		KeyType:        kt,
+		PreferredChain: request.PreferredChain,
+		Profile:        request.Profile,
+		PrivateKey:     certcrypto.PEMEncode(privateKey),
+
+		// Add the CSR to the resource so that it can be used for renewals.
+		CSR: certcrypto.PEMEncode(csr),
+	}
+
+	logger := log.Default().With(log.DomainsAttr(request.Domains))
+
+	options := obtainOptions{
 		NotBefore:                      request.NotBefore,
 		NotAfter:                       request.NotAfter,
 		Bundle:                         request.Bundle,
@@ -100,14 +117,17 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		ReplacesCertID:                 request.ReplacesCertID,
 	}
 
-	certRes := &Resource{
-		ID:      request.Domains[0],
-		Domains: request.Domains,
+	cert, err := c.obtainRaw(ctx, logger, rawCSR, identifiersFromCSR(csr), options)
+	if err != nil {
+		return nil, err
 	}
 
-	logger := log.Default().With(log.DomainsAttr(request.Domains))
+	certRes.Certificate = cert.Certificate
+	certRes.IssuerCertificate = cert.Issuer
+	certRes.CertURL = cert.CertURL
+	certRes.CertStableURL = cert.CertURL
 
-	return c.obtainForCSR(ctx, logger, requestCSR, certRes)
+	return certRes, err
 }
 
 func getObtainRequestPrivateKey(request ObtainRequest) (crypto.Signer, error) {
@@ -135,7 +155,7 @@ func createCSR(request ObtainRequest, privateKey crypto.Signer) ([]byte, error) 
 	// An IP cannot be a CommonName.
 	// https://www.rfc-editor.org/info/rfc8738#section-6
 
-	if len(request.Domains[0]) <= 64 && request.EnableCommonName && net.ParseIP(request.Domains[0]) == nil {
+	if request.EnableCommonName && len(request.Domains[0]) <= 64 && net.ParseIP(request.Domains[0]) == nil {
 		template.Subject.CommonName = request.Domains[0]
 
 		template.DNSNames = append(template.DNSNames, template.Subject.CommonName)

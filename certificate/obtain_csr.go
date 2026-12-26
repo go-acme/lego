@@ -5,16 +5,9 @@ import (
 	"crypto"
 	"crypto/x509"
 	"errors"
-	"fmt"
-	"log/slog"
 	"time"
 
-	"github.com/go-acme/lego/v5/acme"
-	"github.com/go-acme/lego/v5/acme/api"
 	"github.com/go-acme/lego/v5/certcrypto"
-	"github.com/go-acme/lego/v5/challenge"
-	"github.com/go-acme/lego/v5/internal/errutils"
-	"github.com/go-acme/lego/v5/internal/wait"
 	"github.com/go-acme/lego/v5/log"
 )
 
@@ -76,226 +69,47 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 	// start with the common name
 	domains := certcrypto.ExtractDomainsCSR(request.CSR)
 
+	kt, err := request.EffectiveKeyType()
+	if err != nil {
+		return nil, err
+	}
+
 	certRes := &Resource{
-		ID:      domains[0],
-		Domains: domains,
-	}
-
-	logger := log.Default().With(log.DomainsAttr(domains))
-
-	return c.obtainForCSR(ctx, logger, request, certRes)
-}
-
-func (c *Certifier) obtainForCSR(ctx context.Context, logger *slog.Logger, request ObtainForCSRRequest, certRes *Resource) (*Resource, error) {
-	if request.CSR == nil {
-		return nil, errors.New("CSR is missing")
-	}
-
-	if request.Bundle {
-		logger.Info("Obtaining bundled certificate.")
-	} else {
-		logger.Info("Obtaining certificate.")
-	}
-
-	orderOpts := &api.OrderOptions{
-		NotBefore:      request.NotBefore,
-		NotAfter:       request.NotAfter,
+		ID:             domains[0],
+		Domains:        domains,
+		KeyType:        kt,
+		PreferredChain: request.PreferredChain,
 		Profile:        request.Profile,
-		ReplacesCertID: request.ReplacesCertID,
+
+		// Add the CSR to the resource so that it can be used for renewals.
+		CSR: certcrypto.PEMEncode(request.CSR),
 	}
-
-	identifiers := identifiersFromCSR(request.CSR)
-
-	order, err := c.core.Orders.NewWithIdentifiers(ctx, identifiers, orderOpts)
-	if err != nil {
-		return nil, err
-	}
-
-	authz, err := c.getAuthorizations(ctx, order)
-	if err != nil {
-		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
-		return nil, err
-	}
-
-	err = c.resolver.Solve(ctx, authz)
-	if err != nil {
-		// If any challenge fails, return. Do not generate partial SAN certificates.
-		c.deactivateAuthorizations(ctx, order, request.AlwaysDeactivateAuthorizations)
-		return nil, err
-	}
-
-	logger.Info("Validations succeeded; requesting certificates.")
-
-	failures := errutils.NewDomainsError("certificates")
 
 	if request.PrivateKey != nil {
 		certRes.PrivateKey = certcrypto.PEMEncode(request.PrivateKey)
 	}
 
-	cert, err := c.getForCSR(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
-	if err != nil {
-		for _, auth := range authz {
-			failures.Add(challenge.GetTargetedDomain(auth), err)
-		}
+	logger := log.Default().With(log.DomainsAttr(domains))
+
+	options := obtainOptions{
+		NotBefore:                      request.NotBefore,
+		NotAfter:                       request.NotAfter,
+		Bundle:                         request.Bundle,
+		PreferredChain:                 request.PreferredChain,
+		Profile:                        request.Profile,
+		AlwaysDeactivateAuthorizations: request.AlwaysDeactivateAuthorizations,
+		ReplacesCertID:                 request.ReplacesCertID,
 	}
 
-	if request.AlwaysDeactivateAuthorizations {
-		c.deactivateAuthorizations(ctx, order, true)
-	}
-
-	if cert != nil {
-		// Add the CSR to the certificate so that it can be used for renewals.
-		cert.CSR = certcrypto.PEMEncode(request.CSR)
-
-		cert.KeyType, err = request.EffectiveKeyType()
-		if err != nil {
-			return nil, err
-		}
-
-		cert.PreferredChain = request.PreferredChain
-		cert.Profile = request.Profile
-	}
-
-	return cert, failures.Join()
-}
-
-func (c *Certifier) getForCSR(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
-	respOrder, err := c.core.Orders.UpdateForCSR(ctx, order.Finalize, csr)
+	cert, err := c.obtainRaw(ctx, logger, request.CSR.Raw, identifiersFromCSR(request.CSR), options)
 	if err != nil {
 		return nil, err
 	}
 
-	certRes.CertURL = respOrder.Certificate
+	certRes.Certificate = cert.Certificate
+	certRes.IssuerCertificate = cert.Issuer
+	certRes.CertURL = cert.CertURL
+	certRes.CertStableURL = cert.CertURL
 
-	if respOrder.Status == acme.StatusValid {
-		// if the certificate is available right away, shortcut!
-		ok, errR := c.checkResponse(ctx, logger, certRes, respOrder, bundle, preferredChain)
-		if errR != nil {
-			return nil, errR
-		}
-
-		if ok {
-			return certRes, nil
-		}
-	}
-
-	timeout := c.options.Timeout
-	if c.options.Timeout <= 0 {
-		timeout = 30 * time.Second
-	}
-
-	interval := timeout / 60
-
-	logger.Info("Waiting for certificates.",
-		slog.Duration("timeout", timeout),
-		slog.Duration("interval", interval),
-	)
-
-	if respOrder.RetryAfter > 0 {
-		time.Sleep(respOrder.RetryAfter)
-	}
-
-	err = wait.ForNext(timeout, interval, func() (bool, time.Duration, error) {
-		ord, errW := c.core.Orders.Get(ctx, order.Location)
-		if errW != nil {
-			return false, 0, errW
-		}
-
-		done, errW := c.checkResponse(ctx, logger, certRes, ord, bundle, preferredChain)
-		if errW != nil {
-			return false, ord.RetryAfter, errW
-		}
-
-		return done, ord.RetryAfter, nil
-	})
-	if err != nil {
-		return nil, fmt.Errorf("acme: %w", err)
-	}
-
-	return certRes, nil
-}
-
-// checkResponse checks to see if the certificate is ready and a link is contained in the response.
-//
-// If so, loads it into certRes and returns true.
-// If the cert is not yet ready, it returns false.
-//
-// The certRes input should already have the Domain (common name) field populated.
-//
-// If bundle is true, the certificate will be bundled with the issuer's cert.
-func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, bundle bool, preferredChain string) (bool, error) {
-	valid, err := checkOrderStatus(order)
-	if err != nil || !valid {
-		return valid, err
-	}
-
-	certs, err := c.core.Certificates.GetAll(ctx, order.Certificate, bundle)
-	if err != nil {
-		return false, err
-	}
-
-	// Set the default certificate
-	certRes.IssuerCertificate = certs[order.Certificate].Issuer
-	certRes.Certificate = certs[order.Certificate].Cert
-	certRes.CertURL = order.Certificate
-	certRes.CertStableURL = order.Certificate
-
-	if preferredChain == "" {
-		logger.Info("Server responded with a certificate.")
-
-		return true, nil
-	}
-
-	for link, cert := range certs {
-		ok, err := hasPreferredChain(cert.Issuer, preferredChain)
-		if err != nil {
-			return false, err
-		}
-
-		if ok {
-			logger.Info("Server responded with a certificate.",
-				slog.String("preferredChain", preferredChain),
-			)
-
-			certRes.IssuerCertificate = cert.Issuer
-			certRes.Certificate = cert.Cert
-			certRes.CertURL = link
-			certRes.CertStableURL = link
-
-			return true, nil
-		}
-	}
-
-	logger.Warn("lego has been configured to prefer certificate chains with issuer, but no chain from the CA matched this issuer. Using the default certificate chain instead.",
-		slog.String("preferredChain", preferredChain),
-	)
-
-	return true, nil
-}
-
-func hasPreferredChain(issuer []byte, preferredChain string) (bool, error) {
-	certs, err := certcrypto.ParsePEMBundle(issuer)
-	if err != nil {
-		return false, err
-	}
-
-	topCert := certs[len(certs)-1]
-
-	if topCert.Issuer.CommonName == preferredChain {
-		return true, nil
-	}
-
-	return false, nil
-}
-
-func checkOrderStatus(order acme.ExtendedOrder) (bool, error) {
-	switch order.Status {
-	case acme.StatusValid:
-		return true, nil
-	case acme.StatusInvalid:
-		return false, fmt.Errorf("invalid order: %w", order.Err())
-	default:
-		return false, nil
-	}
+	return certRes, err
 }

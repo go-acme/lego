@@ -40,10 +40,11 @@ type Resource struct {
 	CertURL       string `json:"certUrl"`
 	CertStableURL string `json:"certStableUrl"`
 
-	PrivateKey        []byte `json:"-"`
 	Certificate       []byte `json:"-"`
 	IssuerCertificate []byte `json:"-"`
-	CSR               []byte `json:"-"`
+
+	PrivateKey []byte `json:"-"`
+	CSR        []byte `json:"-"`
 }
 
 type resolver interface {

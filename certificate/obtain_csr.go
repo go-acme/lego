@@ -101,7 +101,7 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 		ReplacesCertID:                 request.ReplacesCertID,
 	}
 
-	cert, err := c.obtain(ctx, logger, request.CSR.Raw, identifiersFromCSR(request.CSR), options)
+	cert, err := c.obtainRaw(ctx, logger, request.CSR.Raw, identifiersFromCSR(request.CSR), options)
 	if err != nil {
 		return nil, err
 	}

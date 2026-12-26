@@ -40,7 +40,7 @@ type certData struct {
 	CertURL     string
 }
 
-func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, rawCSR []byte, identifiers []acme.Identifier, options obtainOptions) (*certData, error) {
+func (c *Certifier) obtainRaw(ctx context.Context, logger *slog.Logger, rawCSR []byte, identifiers []acme.Identifier, options obtainOptions) (*certData, error) {
 	if len(rawCSR) == 0 {
 		return nil, errors.New("CSR is missing")
 	}

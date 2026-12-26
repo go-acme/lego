@@ -58,7 +58,7 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 
 	failures := errutils.NewDomainsError("certificates")
 
-	cert, err := c.getForCSR(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
+	cert, err := c.getCertificateData(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
 			failures.Add(challenge.GetTargetedDomain(auth), err)
@@ -72,7 +72,7 @@ func (c *Certifier) obtain(ctx context.Context, logger *slog.Logger, request Obt
 	return cert, failures.Join()
 }
 
-func (c *Certifier) getForCSR(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
+func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger, certRes *Resource, order acme.ExtendedOrder, csr []byte, bundle bool, preferredChain string) (*Resource, error) {
 	respOrder, err := c.core.Orders.UpdateForCSR(ctx, order.Finalize, csr)
 	if err != nil {
 		return nil, err

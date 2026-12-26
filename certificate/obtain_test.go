@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCertifier_getForCSR_orderProcessingRetryAfter(t *testing.T) {
+func TestCertifier_getCertificateData_orderProcessingRetryAfter(t *testing.T) {
 	start := time.Now()
 
 	var counter atomic.Int32
@@ -72,7 +72,7 @@ func TestCertifier_getForCSR_orderProcessingRetryAfter(t *testing.T) {
 		Location: server.URL + "/order",
 	}
 
-	_, err = certifier.getForCSR(t.Context(), log.Default(), &Resource{}, order, []byte("test-csr"), false, "")
+	_, err = certifier.getCertificateData(t.Context(), log.Default(), &Resource{}, order, []byte("test-csr"), false, "")
 	require.NoError(t, err)
 
 	assert.Equal(t, 3, int(counter.Load()))

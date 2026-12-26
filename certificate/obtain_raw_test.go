@@ -102,7 +102,7 @@ func TestCertifier_checkResponse(t *testing.T) {
 
 	certRes := &certData{}
 
-	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, obtainOptions{Bundle: true})
 	require.NoError(t, err)
 
 	assert.True(t, valid)
@@ -135,7 +135,7 @@ func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
 
 	certRes := &certData{}
 
-	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, obtainOptions{Bundle: true})
 	require.NoError(t, err)
 
 	assert.True(t, valid)
@@ -168,7 +168,7 @@ func TestCertifier_checkResponse_no_bundle(t *testing.T) {
 
 	certRes := &certData{}
 
-	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, false, "")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, obtainOptions{})
 	require.NoError(t, err)
 
 	assert.True(t, valid)
@@ -208,7 +208,7 @@ func TestCertifier_checkResponse_alternate(t *testing.T) {
 
 	certRes := &certData{}
 
-	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, true, "DST Root CA X3")
+	valid, err := certifier.checkResponse(t.Context(), log.Default(), certRes, order, obtainOptions{Bundle: true, PreferredChain: "DST Root CA X3"})
 	require.NoError(t, err)
 
 	assert.True(t, valid)

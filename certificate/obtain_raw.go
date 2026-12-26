@@ -106,7 +106,7 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 
 	if respOrder.Status == acme.StatusValid {
 		// if the certificate is available right away, shortcut!
-		ok, errR := c.checkResponse(ctx, logger, certRes, respOrder, options.Bundle, options.PreferredChain)
+		ok, errR := c.checkResponse(ctx, logger, certRes, respOrder, options)
 		if errR != nil {
 			return nil, errR
 		}
@@ -138,7 +138,7 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 			return false, 0, errW
 		}
 
-		done, errW := c.checkResponse(ctx, logger, certRes, ord, options.Bundle, options.PreferredChain)
+		done, errW := c.checkResponse(ctx, logger, certRes, ord, options)
 		if errW != nil {
 			return false, ord.RetryAfter, errW
 		}
@@ -160,13 +160,13 @@ func (c *Certifier) getCertificateData(ctx context.Context, logger *slog.Logger,
 // The certRes input should already have the Domain (common name) field populated.
 //
 // If bundle is true, the certificate will be bundled with the issuer's cert.
-func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, certRes *certData, order acme.ExtendedOrder, bundle bool, preferredChain string) (bool, error) {
+func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, certRes *certData, order acme.ExtendedOrder, options obtainOptions) (bool, error) {
 	valid, err := checkOrderStatus(order)
 	if err != nil || !valid {
 		return valid, err
 	}
 
-	certs, err := c.core.Certificates.GetAll(ctx, order.Certificate, bundle)
+	certs, err := c.core.Certificates.GetAll(ctx, order.Certificate, options.Bundle)
 	if err != nil {
 		return false, err
 	}
@@ -176,21 +176,21 @@ func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, cert
 	certRes.Certificate = certs[order.Certificate].Cert
 	certRes.CertURL = order.Certificate
 
-	if preferredChain == "" {
+	if options.PreferredChain == "" {
 		logger.Info("Server responded with a certificate.")
 
 		return true, nil
 	}
 
 	for link, cert := range certs {
-		ok, err := hasPreferredChain(cert.Issuer, preferredChain)
+		ok, err := hasPreferredChain(cert.Issuer, options.PreferredChain)
 		if err != nil {
 			return false, err
 		}
 
 		if ok {
 			logger.Info("Server responded with a certificate.",
-				slog.String("preferredChain", preferredChain),
+				slog.String("preferredChain", options.PreferredChain),
 			)
 
 			certRes.Issuer = cert.Issuer
@@ -202,7 +202,7 @@ func (c *Certifier) checkResponse(ctx context.Context, logger *slog.Logger, cert
 	}
 
 	logger.Warn("lego has been configured to prefer certificate chains with issuer, but no chain from the CA matched this issuer. Using the default certificate chain instead.",
-		slog.String("preferredChain", preferredChain),
+		slog.String("preferredChain", options.PreferredChain),
 	)
 
 	return true, nil

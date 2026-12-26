@@ -76,9 +76,24 @@ func (c *Certifier) ObtainForCSR(ctx context.Context, request ObtainForCSRReques
 	// start with the common name
 	domains := certcrypto.ExtractDomainsCSR(request.CSR)
 
+	kt, err := request.EffectiveKeyType()
+	if err != nil {
+		return nil, err
+	}
+
 	certRes := &Resource{
-		ID:      domains[0],
-		Domains: domains,
+		ID:             domains[0],
+		Domains:        domains,
+		KeyType:        kt,
+		PreferredChain: request.PreferredChain,
+		Profile:        request.Profile,
+
+		// Add the CSR to the resource so that it can be used for renewals.
+		CSR: certcrypto.PEMEncode(request.CSR),
+	}
+
+	if request.PrivateKey != nil {
+		certRes.PrivateKey = certcrypto.PEMEncode(request.PrivateKey)
 	}
 
 	logger := log.Default().With(log.DomainsAttr(domains))
@@ -129,10 +144,6 @@ func (c *Certifier) obtainForCSR(ctx context.Context, logger *slog.Logger, reque
 
 	failures := errutils.NewDomainsError("certificates")
 
-	if request.PrivateKey != nil {
-		certRes.PrivateKey = certcrypto.PEMEncode(request.PrivateKey)
-	}
-
 	cert, err := c.getForCSR(ctx, logger, certRes, order, request.CSR.Raw, request.Bundle, request.PreferredChain)
 	if err != nil {
 		for _, auth := range authz {
@@ -144,19 +155,6 @@ func (c *Certifier) obtainForCSR(ctx context.Context, logger *slog.Logger, reque
 		c.deactivateAuthorizations(ctx, order, true)
 	}
 
-	if cert != nil {
-		// Add the CSR to the certificate so that it can be used for renewals.
-		cert.CSR = certcrypto.PEMEncode(request.CSR)
-
-		cert.KeyType, err = request.EffectiveKeyType()
-		if err != nil {
-			return nil, err
-		}
-
-		cert.PreferredChain = request.PreferredChain
-		cert.Profile = request.Profile
-	}
-
 	return cert, failures.Join()
 }
 
@@ -165,8 +163,6 @@ func (c *Certifier) getForCSR(ctx context.Context, logger *slog.Logger, certRes 
 	if err != nil {
 		return nil, err
 	}
-
-	certRes.CertURL = respOrder.Certificate
 
 	if respOrder.Status == acme.StatusValid {
 		// if the certificate is available right away, shortcut!

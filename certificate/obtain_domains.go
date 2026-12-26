@@ -100,9 +100,21 @@ func (c *Certifier) Obtain(ctx context.Context, request ObtainRequest) (*Resourc
 		ReplacesCertID:                 request.ReplacesCertID,
 	}
 
+	kt, err := request.EffectiveKeyType()
+	if err != nil {
+		return nil, err
+	}
+
 	certRes := &Resource{
-		ID:      request.Domains[0],
-		Domains: request.Domains,
+		ID:             request.Domains[0],
+		Domains:        request.Domains,
+		KeyType:        kt,
+		PreferredChain: request.PreferredChain,
+		Profile:        request.Profile,
+		PrivateKey:     certcrypto.PEMEncode(privateKey),
+
+		// Add the CSR to the resource so that it can be used for renewals.
+		CSR: certcrypto.PEMEncode(csr),
 	}
 
 	logger := log.Default().With(log.DomainsAttr(request.Domains))

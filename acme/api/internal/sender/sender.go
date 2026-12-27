@@ -15,7 +15,7 @@ import (
 
 type RequestOption func(*http.Request) error
 
-func contentType(ct string) RequestOption {
+func ContentType(ct string) RequestOption {
 	return func(req *http.Request) error {
 		req.Header.Set("Content-Type", ct)
 		return nil
@@ -61,8 +61,8 @@ func (d *Doer) Head(ctx context.Context, url string) (*http.Response, error) {
 
 // Post performs a POST request with a proper User-Agent string.
 // If "response" is not provided, callers should close resp.Body when done reading from it.
-func (d *Doer) Post(ctx context.Context, url string, body io.Reader, bodyType string, response any) (*http.Response, error) {
-	req, err := d.newRequest(ctx, http.MethodPost, url, body, contentType(bodyType))
+func (d *Doer) Post(ctx context.Context, url string, body io.Reader, response any, opts ...RequestOption) (*http.Response, error) {
+	req, err := d.newRequest(ctx, http.MethodPost, url, body, opts...)
 	if err != nil {
 		return nil, err
 	}

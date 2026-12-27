@@ -211,7 +211,7 @@ func (a *Core) signedPost(ctx context.Context, uri string, content []byte, respo
 
 	signedBody := bytes.NewBufferString(signedContent.FullSerialize())
 
-	resp, err := a.doer.Post(ctx, uri, signedBody, "application/jose+json", response)
+	resp, err := a.doer.Post(ctx, uri, signedBody, response, sender.ContentType("application/jose+json"))
 
 	// nonceErr is ignored to keep the root error.
 	nonce, nonceErr := nonces.GetFromResponse(resp)

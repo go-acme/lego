@@ -53,7 +53,7 @@ func TestCertifier_getCertificateData_orderProcessingRetryAfter(t *testing.T) {
 			}),
 		).
 		Route("POST /certificate",
-			servermock.RawStringResponse(certResponseMock),
+			servermock.RawStringResponse(certBundleMock),
 		).
 		BuildHTTPS(t)
 
@@ -82,7 +82,7 @@ func TestCertifier_getCertificateData_orderProcessingRetryAfter(t *testing.T) {
 
 func TestCertifier_checkResponse(t *testing.T) {
 	server := tester.MockACMEServer().
-		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).
+		Route("POST /certificate", servermock.RawStringResponse(certBundleMock)).
 		BuildHTTPS(t)
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -109,13 +109,13 @@ func TestCertifier_checkResponse(t *testing.T) {
 
 	assert.NotNil(t, certRes)
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Equal(t, certResponseMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
+	assert.Equal(t, certBundleMock, string(certRes.Certificate), "Certificate")
+	assert.Equal(t, issuerBlockMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
 	server := tester.MockACMEServer().
-		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).
+		Route("POST /certificate", servermock.RawStringResponse(certBundleMock)).
 		BuildHTTPS(t)
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -142,13 +142,13 @@ func TestCertifier_checkResponse_issuerRelUp(t *testing.T) {
 
 	assert.NotNil(t, certRes)
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Equal(t, certResponseMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
+	assert.Equal(t, certBundleMock, string(certRes.Certificate), "Certificate")
+	assert.Equal(t, issuerBlockMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_no_bundle(t *testing.T) {
 	server := tester.MockACMEServer().
-		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).
+		Route("POST /certificate", servermock.RawStringResponse(certBundleMock)).
 		BuildHTTPS(t)
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -175,8 +175,8 @@ func TestCertifier_checkResponse_no_bundle(t *testing.T) {
 
 	assert.NotNil(t, certRes)
 	assert.Contains(t, certRes.CertURL, "/certificate")
-	assert.Equal(t, certResponseNoBundleMock, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock, string(certRes.Issuer), "IssuerCertificate")
+	assert.Equal(t, certBlockMock, string(certRes.Certificate), "Certificate")
+	assert.Equal(t, issuerBlockMock, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func TestCertifier_checkResponse_alternate(t *testing.T) {
@@ -186,9 +186,9 @@ func TestCertifier_checkResponse_alternate(t *testing.T) {
 				rw.Header().Add("Link",
 					fmt.Sprintf(`<https://%s/certificate/1>;title="foo";rel="alternate"`, req.Context().Value(http.LocalAddrContextKey)))
 
-				servermock.RawStringResponse(certResponseMock).ServeHTTP(rw, req)
+				servermock.RawStringResponse(certBundleMock).ServeHTTP(rw, req)
 			})).
-		Route("/certificate/1", servermock.RawStringResponse(certResponseMock2)).
+		Route("/certificate/1", servermock.RawStringResponse(certBundleMock2)).
 		BuildHTTPS(t)
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -215,8 +215,8 @@ func TestCertifier_checkResponse_alternate(t *testing.T) {
 
 	assert.NotNil(t, certRes)
 	assert.Contains(t, certRes.CertURL, "/certificate/1")
-	assert.Equal(t, certResponseMock2, string(certRes.Certificate), "Certificate")
-	assert.Equal(t, issuerMock2, string(certRes.Issuer), "IssuerCertificate")
+	assert.Equal(t, certBundleMock2, string(certRes.Certificate), "Certificate")
+	assert.Equal(t, issuerBlockMock2, string(certRes.Issuer), "IssuerCertificate")
 }
 
 func Test_checkOrderStatus(t *testing.T) {

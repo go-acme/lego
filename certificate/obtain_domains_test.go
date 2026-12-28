@@ -180,8 +180,8 @@ func TestCertifier_Obtain(t *testing.T) {
 			assert.Contains(t, res.CertURL, "/certificate")
 			assert.Contains(t, res.CertStableURL, "/certificate")
 			assert.NotEmpty(t, res.CSR)
-			assert.Equal(t, []byte(certResponseMock), res.Certificate)
-			assert.Equal(t, []byte(issuerMock), res.IssuerCertificate)
+			assert.Equal(t, []byte(certBundleMock), res.Certificate)
+			assert.Equal(t, []byte(issuerBlockMock), res.IssuerCertificate)
 
 			test.assertRes(t, res)
 		})

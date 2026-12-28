@@ -5,7 +5,6 @@ import (
 	"crypto/rsa"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/go-acme/lego/v5/acme"
@@ -15,7 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const certResponseMock = `-----BEGIN CERTIFICATE-----
+const (
+	certBlockMock = `-----BEGIN CERTIFICATE-----
 MIIDEDCCAfigAwIBAgIHPhckqW5fPDANBgkqhkiG9w0BAQsFADAoMSYwJAYDVQQD
 Ex1QZWJibGUgSW50ZXJtZWRpYXRlIENBIDM5NWU2MTAeFw0xODExMDcxNzQ2NTZa
 Fw0yMzExMDcxNzQ2NTZaMBMxETAPBgNVBAMTCGFjbWUud3RmMIIBIjANBgkqhkiG
@@ -34,7 +34,9 @@ HBJ7BW8XQKx67iHGx8ygHTDLbREL80Bck3oUm7wIYGMoNijD6RBl25p4gYl9dzOd
 TqGl5hW/1P5hMbgEzHbr4O3BfWqU2g7tV36TASy3jbC3ONFRNNYrpEZ1AL3+cUri
 OPPkKtAKAbQkKbUIfsHpBZjKZMU=
 -----END CERTIFICATE-----
------BEGIN CERTIFICATE-----
+`
+
+	issuerBlockMock = `-----BEGIN CERTIFICATE-----
 MIIDDDCCAfSgAwIBAgIIOV5hkYJx0JwwDQYJKoZIhvcNAQELBQAwIDEeMBwGA1UE
 AxMVUGViYmxlIFJvb3QgQ0EgNTBmZmJkMB4XDTE4MTEwNzE3NDY0N1oXDTQ4MTEw
 NzE3NDY0N1owKDEmMCQGA1UEAxMdUGViYmxlIEludGVybWVkaWF0ZSBDQSAzOTVl
@@ -55,26 +57,8 @@ rzFL1KZfz+HZdnFwFW2T2gVW8L3ii1l9AJDuKzlvjUH3p6bgihVq02sjT8mx+GM2
 -----END CERTIFICATE-----
 `
 
-const issuerMock = `-----BEGIN CERTIFICATE-----
-MIIDDDCCAfSgAwIBAgIIOV5hkYJx0JwwDQYJKoZIhvcNAQELBQAwIDEeMBwGA1UE
-AxMVUGViYmxlIFJvb3QgQ0EgNTBmZmJkMB4XDTE4MTEwNzE3NDY0N1oXDTQ4MTEw
-NzE3NDY0N1owKDEmMCQGA1UEAxMdUGViYmxlIEludGVybWVkaWF0ZSBDQSAzOTVl
-NjEwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCacwXN4LmyRTgYS8TT
-SZYgz758npHiPTBDKgeN5WVmkkwW0TuN4W2zXhEmcM82uxOEjWS2drvK0+iJKneh
-0fQR8ZF35dIYFe8WXTg3kEmqcizSgh4LxlOntsXvatfX/6GU/ADo3xAFoBKCijen
-SRBIY65yq5m00cWx3RMIcQq1B0X8nJS0O1P7MYE/Vvidz5St/36RXVu1oWLeS5Fx
-HAezW0lqxEUzvC+uLTFWC6f/CilzmI7SsPAkZBk7dO5Qs0d7m/zWF588vlGS+0pt
-D1on+lU85Ma2zuAd0qmB6LY66N8pEKKtMk93wF/o4Z5i58ahbwNvTKAzz4JSRWSu
-mB9LAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIChDAdBgNVHSUEFjAUBggrBgEFBQcD
-AQYIKwYBBQUHAwIwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEA
-upU0DjzvIvoCOYKbq1RRN7rPdYad39mfjxgkeV0iOF5JoIdO6y1C7XAm9lT69Wjm
-iUPvnCTMDYft40N2SvmXuuMaPOm4zjNwn4K33jw5XBnpwxC7By/Y0oV+Sl10fBsd
-QqXC6H7LcSGkv+4eJbgY33P4uH5ZAy+2TkHUuZDkpufkAshzBust7nDAjfv3AIuQ
-wlPoyZfI11eqyiOqRzOq+B5dIBr1JzKnEzSL6n0JLNQiPO7iN03rud/wYD3gbmcv
-rzFL1KZfz+HZdnFwFW2T2gVW8L3ii1l9AJDuKzlvjUH3p6bgihVq02sjT8mx+GM2
-7R4IbHGnj0BJA2vMYC4hSw==
------END CERTIFICATE-----
-`
+	certBundleMock = certBlockMock + issuerBlockMock
+)
 
 func mockCore(t *testing.T, server *httptest.Server) *Core {
 	t.Helper()
@@ -111,24 +95,24 @@ func TestCertificateService_Get(t *testing.T) {
 			desc:     "bundle",
 			path:     "/certificate",
 			bundle:   true,
-			route:    servermock.RawStringResponse(certResponseMock),
-			expected: &acme.RawCertificate{Cert: []byte(certResponseMock), Issuer: []byte(issuerMock)},
+			route:    servermock.RawStringResponse(certBundleMock),
+			expected: &acme.RawCertificate{Cert: []byte(certBundleMock), Issuer: []byte(issuerBlockMock)},
 		},
 		{
 			desc:   "no bundle",
 			path:   "/certificate",
 			bundle: false,
-			route:  servermock.RawStringResponse(certResponseMock),
+			route:  servermock.RawStringResponse(certBundleMock),
 			expected: &acme.RawCertificate{
-				Cert:   []byte(strings.TrimSuffix(certResponseMock, issuerMock)),
-				Issuer: []byte(issuerMock),
+				Cert:   []byte(certBlockMock),
+				Issuer: []byte(issuerBlockMock),
 			},
 		},
 		{
 			desc:   "empty URL",
 			path:   "",
 			bundle: true,
-			route:  servermock.RawStringResponse(certResponseMock),
+			route:  servermock.RawStringResponse(certBundleMock),
 			errMsg: "certificate[get]: empty URL",
 		},
 		{
@@ -170,7 +154,7 @@ func TestCertificateService_Get(t *testing.T) {
 func TestCertificateService_GetWithHeader(t *testing.T) {
 	server := tester.MockACMEServer().
 		Route("POST /certificate",
-			linkHandler(certResponseMock, func(base string) []string {
+			linkHandler(certBundleMock, func(base string) []string {
 				return []string{
 					`<` + base + `/dir>;rel="index"`,
 					`<` + base + `/alt1>;rel="alternate"`,
@@ -184,8 +168,8 @@ func TestCertificateService_GetWithHeader(t *testing.T) {
 	cert, header, err := core.Certificates.GetWithHeader(t.Context(), server.URL+"/certificate", true)
 	require.NoError(t, err)
 
-	assert.Equal(t, certResponseMock, string(cert.Cert))
-	assert.Equal(t, issuerMock, string(cert.Issuer))
+	assert.Equal(t, certBundleMock, string(cert.Cert))
+	assert.Equal(t, issuerBlockMock, string(cert.Issuer))
 	assert.Equal(t, map[string][]string{
 		"index":     {server.URL + "/dir"},
 		"alternate": {server.URL + "/alt1", server.URL + "/alt2"},
@@ -195,7 +179,7 @@ func TestCertificateService_GetWithHeader(t *testing.T) {
 func TestCertificateService_GetAll(t *testing.T) {
 	server := tester.MockACMEServer().
 		Route("POST /certificate",
-			linkHandler(certResponseMock, func(base string) []string {
+			linkHandler(certBundleMock, func(base string) []string {
 				return []string{
 					`<` + base + `/alt1>;rel="alternate"`,
 					`<` + base + `/alt2>;rel="alternate"`,
@@ -203,8 +187,8 @@ func TestCertificateService_GetAll(t *testing.T) {
 				}
 			}),
 		).
-		Route("POST /alt1", servermock.RawStringResponse(certResponseMock)).
-		Route("POST /alt2", servermock.RawStringResponse(issuerMock)).
+		Route("POST /alt1", servermock.RawStringResponse(certBundleMock)).
+		Route("POST /alt2", servermock.RawStringResponse(issuerBlockMock)).
 		BuildHTTPS(t)
 
 	core := mockCore(t, server)
@@ -212,22 +196,20 @@ func TestCertificateService_GetAll(t *testing.T) {
 	certs, err := core.Certificates.GetAll(t.Context(), server.URL+"/certificate", false)
 	require.NoError(t, err)
 
-	mainCert := strings.TrimSuffix(certResponseMock, issuerMock)
-
 	require.Len(t, certs, 3)
 
-	assert.Equal(t, mainCert, string(certs[server.URL+"/certificate"].Cert))
-	assert.Equal(t, issuerMock, string(certs[server.URL+"/certificate"].Issuer))
+	assert.Equal(t, certBlockMock, string(certs[server.URL+"/certificate"].Cert))
+	assert.Equal(t, issuerBlockMock, string(certs[server.URL+"/certificate"].Issuer))
 
-	assert.Equal(t, mainCert, string(certs[server.URL+"/alt1"].Cert))
-	assert.Equal(t, issuerMock, string(certs[server.URL+"/alt1"].Issuer))
+	assert.Equal(t, certBlockMock, string(certs[server.URL+"/alt1"].Cert))
+	assert.Equal(t, issuerBlockMock, string(certs[server.URL+"/alt1"].Issuer))
 
-	assert.Equal(t, issuerMock, string(certs[server.URL+"/alt2"].Cert))
+	assert.Equal(t, issuerBlockMock, string(certs[server.URL+"/alt2"].Cert))
 }
 
 func TestCertificateService_GetAll_noAlternate(t *testing.T) {
 	server := tester.MockACMEServer().
-		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).
+		Route("POST /certificate", servermock.RawStringResponse(certBundleMock)).
 		BuildHTTPS(t)
 
 	core := mockCore(t, server)
@@ -237,5 +219,5 @@ func TestCertificateService_GetAll_noAlternate(t *testing.T) {
 
 	require.Len(t, certs, 1)
 
-	assert.Equal(t, certResponseMock, string(certs[server.URL+"/certificate"].Cert))
+	assert.Equal(t, certBundleMock, string(certs[server.URL+"/certificate"].Cert))
 }

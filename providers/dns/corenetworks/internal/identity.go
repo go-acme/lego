@@ -14,7 +14,7 @@ const tokenKey token = "token"
 // CreateAuthenticationToken gets an authentication token.
 // https://beta.api.core-networks.de/doc/#functon_auth_token
 func (c *Client) CreateAuthenticationToken(ctx context.Context) (*Token, error) {
-	endpoint := c.baseURL.JoinPath("auth", "token")
+	endpoint := c.BaseURL.JoinPath("auth", "token")
 
 	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, Auth{Login: c.login, Password: c.password})
 	if err != nil {

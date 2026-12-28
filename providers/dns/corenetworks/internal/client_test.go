@@ -15,7 +15,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 	return servermock.NewBuilder[*Client](
 		func(server *httptest.Server) (*Client, error) {
 			client := NewClient("user", "secret")
-			client.baseURL, _ = url.Parse(server.URL)
+			client.BaseURL, _ = url.Parse(server.URL)
 			client.HTTPClient = server.Client()
 
 			return client, nil
@@ -28,7 +28,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 func TestClient_ListZone(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dnszones/",
-			servermock.ResponseFromFixture("ListZone.json"),
+			servermock.ResponseFromFixture("dnszones.json"),
 		).
 		Build(t)
 
@@ -48,7 +48,7 @@ func TestClient_ListZone(t *testing.T) {
 func TestClient_GetZoneDetails(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dnszones/example.com",
-			servermock.ResponseFromFixture("GetZoneDetails.json"),
+			servermock.ResponseFromFixture("dnszones_details.json"),
 		).
 		Build(t)
 
@@ -68,7 +68,7 @@ func TestClient_GetZoneDetails(t *testing.T) {
 func TestClient_ListRecords(t *testing.T) {
 	client := mockBuilder().
 		Route("GET /dnszones/example.com/records/",
-			servermock.ResponseFromFixture("ListRecords.json"),
+			servermock.ResponseFromFixture("dnszones_records.json"),
 		).
 		Build(t)
 
@@ -104,10 +104,11 @@ func TestClient_AddRecord(t *testing.T) {
 		Route("POST /dnszones/example.com/records/",
 			servermock.Noop().
 				WithStatusCode(http.StatusNoContent),
+			servermock.CheckRequestJSONBodyFromFixture("dnszones_records_add-request.json"),
 		).
 		Build(t)
 
-	record := Record{Name: "www", TTL: 3600, Type: "A", Data: "127.0.0.1"}
+	record := Record{Name: "_acme-challenge", TTL: 3600, Type: "TXT", Data: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"}
 
 	err := client.AddRecord(t.Context(), "example.com", record)
 	require.NoError(t, err)
@@ -118,10 +119,11 @@ func TestClient_DeleteRecords(t *testing.T) {
 		Route("POST /dnszones/example.com/records/delete",
 			servermock.Noop().
 				WithStatusCode(http.StatusNoContent),
+			servermock.CheckRequestJSONBodyFromFixture("dnszones_records_delete-request.json"),
 		).
 		Build(t)
 
-	record := Record{Name: "www", Type: "A", Data: "127.0.0.1"}
+	record := Record{Name: "_acme-challenge", TTL: 3600, Type: "TXT", Data: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"}
 
 	err := client.DeleteRecords(t.Context(), "example.com", record)
 	require.NoError(t, err)

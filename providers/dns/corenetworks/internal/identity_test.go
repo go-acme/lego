@@ -11,7 +11,7 @@ import (
 func TestClient_CreateAuthenticationToken(t *testing.T) {
 	client := mockBuilder().
 		Route("POST /auth/token",
-			servermock.ResponseFromFixture("auth.json"),
+			servermock.ResponseFromFixture("auth_token.json"),
 		).
 		Build(t)
 

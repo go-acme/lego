@@ -11,6 +11,8 @@ import (
 	"github.com/go-jose/go-jose/v4"
 )
 
+const maxPoolSize = 86
+
 // Manager Manages nonces.
 type Manager struct {
 	sync.Mutex
@@ -32,6 +34,10 @@ func NewManager(do *sender.Doer, nonceURL string) *Manager {
 func (n *Manager) Push(nonce string) {
 	n.Lock()
 	defer n.Unlock()
+
+	if len(n.nonces) >= maxPoolSize {
+		return
+	}
 
 	n.nonces = append(n.nonces, nonce)
 }

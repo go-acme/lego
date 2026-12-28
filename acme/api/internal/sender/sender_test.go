@@ -43,7 +43,7 @@ func TestDo_UserAgentOnAllHTTPMethod(t *testing.T) {
 		{
 			method: http.MethodPost,
 			call: func(ctx context.Context, u string) (*http.Response, error) {
-				return doer.Post(ctx, u, strings.NewReader("falalalala"), "text/plain", nil)
+				return doer.Post(ctx, u, strings.NewReader("falalalala"), nil, ContentType("text/plain"))
 			},
 		},
 	}
@@ -79,7 +79,7 @@ func TestDo_failWithHTTP(t *testing.T) {
 
 	sender := NewDoer(server.Client(), "test")
 
-	_, err := sender.Post(t.Context(), server.URL, strings.NewReader("data"), "text/plain", nil)
+	_, err := sender.Post(t.Context(), server.URL, strings.NewReader("data"), nil, ContentType("text/plain"))
 	require.ErrorContains(t, err, "HTTPS is required: http://")
 }
 

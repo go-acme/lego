@@ -98,16 +98,18 @@ func (l *QueryParameterLink) With(name, value string) *QueryParameterLink {
 	return l
 }
 
-func (l *QueryParameterLink) WithJSONFixture(name, filename string) *QueryParameterLink {
-	l.filenames[name] = filepath.Join("fixtures", filename)
+func (l *QueryParameterLink) WithJSONFile(name, filename string) *QueryParameterLink {
+	l.filenames[name] = filename
 
 	return l
 }
 
-func (l *QueryParameterLink) WithJSONInternal(name, filename string) *QueryParameterLink {
-	l.filenames[name] = filepath.Join("internal", "fixtures", filename)
+func (l *QueryParameterLink) WithJSONFixture(name, filename string) *QueryParameterLink {
+	return l.WithJSONFile(name, filepath.Join("fixtures", filename))
+}
 
-	return l
+func (l *QueryParameterLink) WithJSONInternal(name, filename string) *QueryParameterLink {
+	return l.WithJSONFile(name, filepath.Join("internal", "fixtures", filename))
 }
 
 func (l *QueryParameterLink) WithRegexp(name, exp string) *QueryParameterLink {

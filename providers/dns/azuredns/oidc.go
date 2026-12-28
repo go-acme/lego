@@ -42,7 +42,7 @@ func getOIDCAssertion(config *Config) func(ctx context.Context) (string, error) 
 			}
 
 			fileToken := strings.TrimSpace(string(fileTokenRaw))
-			if config.OIDCToken != fileToken {
+			if token != "" && token != fileToken {
 				return "", fmt.Errorf("azuredns: token file with path %s does not match token from environment variable", config.OIDCTokenFilePath)
 			}
 

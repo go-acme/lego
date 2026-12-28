@@ -1,0 +1,25 @@
+{
+  "data": {
+    "payload": [
+      {
+        "line_index": 1,
+        "type": "record",
+        "dname_b64": "ZXhhbXBsZS5jb20u",
+        "record_type": "SOA",
+        "ttl": 14400,
+        "data_b64": [
+          "bnMxLmV4YW1wbGUuY29tLg==",
+          "YWRtaW4uZXhhbXBsZS5jb20u",
+          "MTIzNDU2",
+          "MzYwMA=="
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "command": "parse_dns_zone",
+    "reason": "OK",
+    "result": 1,
+    "version": 1
+  }
+}

@@ -13,7 +13,7 @@ require (
 	github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/resourcegraph/armresourcegraph v0.10.0
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Myra-Security-GmbH/myrasec-go/v2 v2.69.0
-	github.com/akamai/AkamaiOPEN-edgegrid-golang/v14 v14.1.0
+	github.com/akamai/AkamaiOPEN-edgegrid-golang/v15 v15.1.0
 	github.com/alibabacloud-go/darabonba-openapi/v2 v2.2.7
 	github.com/alibabacloud-go/tea v1.5.4
 	github.com/aliyun/credentials-go v1.4.15

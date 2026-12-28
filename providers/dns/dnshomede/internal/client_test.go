@@ -28,7 +28,8 @@ func TestClient_Add(t *testing.T) {
 		Route("POST /",
 			servermock.RawStringResponse(fmt.Sprintf("%s %s", successCode, txtValue)),
 			servermock.CheckQueryParameter().Strict().
-				With("acme", addAction).With("txt", txtValue),
+				With("acme", addAction).
+				With("txt", txtValue),
 		).
 		Build(t)
 
@@ -43,7 +44,8 @@ func TestClient_Add_error(t *testing.T) {
 		Route("POST /",
 			servermock.RawStringResponse(fmt.Sprintf("%s %s", successCode, txtValue)),
 			servermock.CheckQueryParameter().Strict().
-				With("acme", addAction).With("txt", txtValue),
+				With("acme", addAction).
+				With("txt", txtValue),
 		).
 		Build(t)
 
@@ -59,7 +61,8 @@ func TestClient_Remove(t *testing.T) {
 		Route("POST /",
 			servermock.RawStringResponse(fmt.Sprintf("%s %s", successCode, txtValue)),
 			servermock.CheckQueryParameter().Strict().
-				With("acme", removeAction).With("txt", txtValue),
+				With("acme", removeAction).
+				With("txt", txtValue),
 		).
 		Build(t)
 
@@ -104,7 +107,8 @@ func TestClient_Remove_error(t *testing.T) {
 				Route("POST /",
 					servermock.RawStringResponse(test.response),
 					servermock.CheckQueryParameter().Strict().
-						With("acme", removeAction).With("txt", txtValue),
+						With("acme", removeAction).
+						With("txt", txtValue),
 				).
 				Build(t)
 

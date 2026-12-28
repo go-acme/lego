@@ -33,7 +33,7 @@ const (
 	EnvHTTPTimeout        = envNamespace + "HTTP_TIMEOUT"
 )
 
-// according to https://www.name.com/api-docs/DNS#CreateRecord
+// according to https://docs.name.com/api/v1/reference/dns/create-record#body-ttl
 const minTTL = 300
 
 var _ challenge.ProviderTimeout = (*DNSProvider)(nil)

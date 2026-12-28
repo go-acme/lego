@@ -38,7 +38,7 @@ func newObtainTestCertifier(t *testing.T, resolverErr error, identifiers ...acme
 				Certificate: fmt.Sprintf("https://%s/certificate", req.Host),
 			}).ServeHTTP(rw, req)
 		})).
-		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).
+		Route("POST /certificate", servermock.RawStringResponse(certBundleMock)).
 		BuildHTTPS(t)
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -78,8 +78,8 @@ func TestCertifier_ObtainForCSR(t *testing.T) {
 
 				assert.Equal(t, "example.com", res.ID)
 				assert.Equal(t, []string{"example.com"}, res.Domains)
-				assert.Equal(t, []byte(certResponseMock), res.Certificate)
-				assert.Equal(t, []byte(issuerMock), res.IssuerCertificate)
+				assert.Equal(t, []byte(certBundleMock), res.Certificate)
+				assert.Equal(t, []byte(issuerBlockMock), res.IssuerCertificate)
 
 				assert.Equal(t, certcrypto.PEMEncode(key), res.PrivateKey)
 			},
@@ -94,8 +94,8 @@ func TestCertifier_ObtainForCSR(t *testing.T) {
 
 				assert.Equal(t, "127.0.0.1", res.ID)
 				assert.Equal(t, []string{"127.0.0.1"}, res.Domains)
-				assert.Equal(t, []byte(certResponseMock), res.Certificate)
-				assert.Equal(t, []byte(issuerMock), res.IssuerCertificate)
+				assert.Equal(t, []byte(certBundleMock), res.Certificate)
+				assert.Equal(t, []byte(issuerBlockMock), res.IssuerCertificate)
 
 				assert.Equal(t, certcrypto.PEMEncode(key), res.PrivateKey)
 			},
@@ -110,8 +110,8 @@ func TestCertifier_ObtainForCSR(t *testing.T) {
 
 				assert.Equal(t, "example.com", res.ID)
 				assert.Equal(t, []string{"example.com"}, res.Domains)
-				assert.Equal(t, []byte(certResponseMock), res.Certificate)
-				assert.Equal(t, []byte(issuerMock), res.IssuerCertificate)
+				assert.Equal(t, []byte(certBundleMock), res.Certificate)
+				assert.Equal(t, []byte(issuerBlockMock), res.IssuerCertificate)
 
 				assert.Nil(t, res.PrivateKey)
 			},

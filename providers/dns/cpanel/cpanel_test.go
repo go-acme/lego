@@ -1,10 +1,13 @@
 package cpanel
 
 import (
+	"net/http/httptest"
+	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/go-acme/lego/v5/internal/tester"
+	"github.com/go-acme/lego/v5/internal/tester/servermock"
 	"github.com/go-acme/lego/v5/providers/dns/cpanel/internal/shared"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -305,4 +308,128 @@ func TestLiveCleanUp(t *testing.T) {
 
 	err = provider.CleanUp(t.Context(), envTest.GetDomain(), "", "123d==")
 	require.NoError(t, err)
+}
+
+func mockBuilder(mode, authorization string) *servermock.Builder[*DNSProvider] {
+	return servermock.NewBuilder(
+		func(server *httptest.Server) (*DNSProvider, error) {
+			config := NewDefaultConfig()
+			config.Mode = mode
+			config.Username = "user"
+			config.Token = "secret"
+			config.BaseURL = server.URL
+			config.HTTPClient = server.Client()
+
+			return NewDNSProviderConfig(config)
+		},
+		servermock.CheckHeader().
+			WithJSONHeaders().
+			WithAuthorization(authorization),
+	)
+}
+
+func TestDNSProvider_Present(t *testing.T) {
+	testCases := []struct {
+		desc    string
+		builder *servermock.Builder[*DNSProvider]
+	}{
+		{
+			desc: "cpanel",
+			builder: mockBuilder("cpanel", "cpanel user:secret").
+				Route("GET /execute/DNS/parse_zone",
+					servermock.ResponseFromFixture("cpanel_zone-info_present.json"),
+					servermock.CheckQueryParameter().Strict().
+						With("zone", "example.com"),
+				).
+				Route("GET /execute/DNS/mass_edit_zone",
+					servermock.ResponseFromFile(fromInternalFile("cpanel", "update-zone.json")),
+					servermock.CheckQueryParameter().Strict().
+						WithJSONFile("add", fromInternalFile("cpanel", "update-zone-query-add.json")).
+						With("serial", "123456").
+						With("zone", "example.com"),
+				),
+		},
+		{
+			desc: "whm",
+			builder: mockBuilder("whm", "whm user:secret").
+				Route("GET /json-api/parse_dns_zone",
+					servermock.ResponseFromFixture("whm_zone-info_present.json"),
+					servermock.CheckQueryParameter().Strict().
+						With("api.version", "1").
+						With("zone", "example.com"),
+				).
+				Route("GET /json-api/mass_edit_dns_zone",
+					servermock.ResponseFromFile(fromInternalFile("whm", "update-zone.json")),
+					servermock.CheckQueryParameter().Strict().
+						With("api.version", "1").
+						WithJSONFile("add", fromInternalFile("whm", "update-zone-query-add.json")).
+						With("serial", "123456").
+						With("zone", "example.com"),
+				),
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			provider := test.builder.Build(t)
+
+			err := provider.Present(t.Context(), "example.com", "", "123d==")
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestDNSProvider_CleanUp(t *testing.T) {
+	testCases := []struct {
+		desc    string
+		builder *servermock.Builder[*DNSProvider]
+	}{
+		{
+			desc: "cpanel",
+			builder: mockBuilder("cpanel", "cpanel user:secret").
+				Route("GET /execute/DNS/parse_zone",
+					servermock.ResponseFromFixture("cpanel_zone-info_cleanup.json"),
+					servermock.CheckQueryParameter().Strict().
+						With("zone", "example.com"),
+				).
+				Route("GET /execute/DNS/mass_edit_zone",
+					servermock.ResponseFromFile(fromInternalFile("cpanel", "update-zone.json")),
+					servermock.CheckQueryParameter().Strict().
+						With("remove", "9").
+						With("serial", "123456").
+						With("zone", "example.com"),
+				),
+		},
+		{
+			desc: "whm",
+			builder: mockBuilder("whm", "whm user:secret").
+				Route("GET /json-api/parse_dns_zone",
+					servermock.ResponseFromFixture("whm_zone-info_cleanup.json"),
+					servermock.CheckQueryParameter().Strict().
+						With("api.version", "1").
+						With("zone", "example.com"),
+				).
+				Route("GET /json-api/mass_edit_dns_zone",
+					servermock.ResponseFromFile(fromInternalFile("whm", "update-zone.json")),
+					servermock.CheckQueryParameter().Strict().
+						With("api.version", "1").
+						With("remove", "9").
+						With("serial", "123456").
+						With("zone", "example.com"),
+				),
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			provider := test.builder.Build(t)
+
+			err := provider.CleanUp(t.Context(), "example.com", "", "123d==")
+			require.NoError(t, err)
+		})
+	}
+}
+
+func fromInternalFile(mode, filename string) string {
+	return filepath.Join("internal", mode, "fixtures", filename)
 }

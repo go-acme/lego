@@ -110,7 +110,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		Type:     "TXT",
 		Data:     `"` + info.Value + `"`,
 		TTL:      d.config.TTL,
-		Priority: func(v int) *int { return &v }(0),
+		Priority: new(0),
 	}
 
 	_, resp, err := d.client.DomainRecord.Create(ctx, zoneDomain, &req)

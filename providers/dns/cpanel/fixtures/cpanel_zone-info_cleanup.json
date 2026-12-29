@@ -1,0 +1,34 @@
+{
+  "status": 1,
+  "errors": null,
+  "messages": null,
+  "warnings": null,
+  "metadata": {
+    "transformed": 1
+  },
+  "data": [
+    {
+      "line_index": 1,
+      "type": "record",
+      "dname_b64": "ZXhhbXBsZS5jb20u",
+      "record_type": "SOA",
+      "ttl": 14400,
+      "data_b64": [
+        "bnMxLmV4YW1wbGUuY29tLg==",
+        "YWRtaW4uZXhhbXBsZS5jb20u",
+        "MTIzNDU2",
+        "MzYwMA=="
+      ]
+    },
+    {
+      "line_index": 9,
+      "type": "record",
+      "dname_b64": "X2FjbWUtY2hhbGxlbmdlLmV4YW1wbGUuY29tLg==",
+      "record_type": "TXT",
+      "ttl": 300,
+      "data_b64": [
+        "QUR3MnNFZDgyRFVnWGNROWhOQlpUaEpzN3pWSmtSNXY5SmVTYkFiOW1aWQ=="
+      ]
+    }
+  ]
+}

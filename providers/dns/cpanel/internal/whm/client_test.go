@@ -79,10 +79,10 @@ func TestClient_AddRecord(t *testing.T) {
 		Build(t)
 
 	record := shared.Record{
-		DName:      "example",
-		TTL:        14400,
+		DName:      "_acme-challenge.example.com.",
+		TTL:        300,
 		RecordType: "TXT",
-		Data:       []string{"string1", "string2"},
+		Data:       []string{"ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY"},
 	}
 
 	zoneSerial, err := client.AddRecord(t.Context(), 123456, "example.com", record)

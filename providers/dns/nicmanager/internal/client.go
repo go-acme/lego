@@ -47,7 +47,7 @@ type Client struct {
 
 	mode string
 
-	baseURL    *url.URL
+	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
@@ -61,7 +61,7 @@ func NewClient(opts Options) *Client {
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}
 
-	c.baseURL, _ = url.Parse(defaultBaseURL)
+	c.BaseURL, _ = url.Parse(defaultBaseURL)
 
 	if opts.Mode != "" {
 		c.mode = opts.Mode
@@ -74,8 +74,11 @@ func NewClient(opts Options) *Client {
 	return c
 }
 
+// GetZone gets zone details.
+// https://api.nicmanager.com/docs/v1/#zones-anycastdns-zone
+// https://api.nicmanager.com/docs/v1/#zones-freedns-zone
 func (c *Client) GetZone(ctx context.Context, name string) (*Zone, error) {
-	endpoint := c.baseURL.JoinPath(c.mode, name)
+	endpoint := c.BaseURL.JoinPath(c.mode, name)
 
 	req, err := newJSONRequest(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -92,19 +95,32 @@ func (c *Client) GetZone(ctx context.Context, name string) (*Zone, error) {
 	return zone, nil
 }
 
-func (c *Client) AddRecord(ctx context.Context, zone string, payload RecordCreateUpdate) error {
-	endpoint := c.baseURL.JoinPath(c.mode, zone, "records")
+// AddRecord creates a new resource record.
+// https://api.nicmanager.com/docs/v1/#zones-anycastdns-create-resource-record
+// https://api.nicmanager.com/docs/v1/#zones-freedns-create-resource-record
+func (c *Client) AddRecord(ctx context.Context, zone string, payload RecordCreateUpdate) (*Record, error) {
+	endpoint := c.BaseURL.JoinPath(c.mode, zone, "records")
 
 	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, payload)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	return c.do(req, http.StatusAccepted, nil)
+	result := new(Record)
+
+	err = c.do(req, http.StatusAccepted, result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }
 
+// DeleteRecord deletes a resource record.
+// https://api.nicmanager.com/docs/v1/#zones-anycastdns-resource-record-delete-resource-record
+// https://api.nicmanager.com/docs/v1/#zones-freedns-resource-record-delete-resource-record
 func (c *Client) DeleteRecord(ctx context.Context, zone string, record int) error {
-	endpoint := c.baseURL.JoinPath(c.mode, zone, "records", strconv.Itoa(record))
+	endpoint := c.BaseURL.JoinPath(c.mode, zone, "records", strconv.Itoa(record))
 
 	req, err := newJSONRequest(ctx, http.MethodDelete, endpoint, nil)
 	if err != nil {

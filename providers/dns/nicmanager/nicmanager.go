@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strings"
+	"sync"
 	"time"
 
 	"github.com/go-acme/lego/v5/challenge"
@@ -69,6 +69,10 @@ func NewDefaultConfig() *Config {
 type DNSProvider struct {
 	client *internal.Client
 	config *Config
+
+	zoneNames   map[string]string
+	recordIDs   map[string]int
+	recordIDsMu sync.Mutex
 }
 
 // NewDNSProvider returns a DNSProvider instance configured for nicmanager.
@@ -134,7 +138,12 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 
 	client.HTTPClient = clientdebug.Wrap(client.HTTPClient)
 
-	return &DNSProvider{client: client, config: config}, nil
+	return &DNSProvider{
+		client:    client,
+		config:    config,
+		zoneNames: make(map[string]string),
+		recordIDs: make(map[string]int),
+	}, nil
 }
 
 // Timeout returns the timeout and interval to use when checking for DNS propagation.
@@ -154,7 +163,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 
 	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(rootDomain))
 	if err != nil {
-		return fmt.Errorf("nicmanager: failed to get zone %q: %w", rootDomain, err)
+		return fmt.Errorf("nicmanager: get zone: %w", err)
 	}
 
 	// The way nic manager deals with record with multiple values is that they are completely different records with unique ids
@@ -166,10 +175,15 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		Value: info.Value,
 	}
 
-	err = d.client.AddRecord(ctx, zone.Name, record)
+	result, err := d.client.AddRecord(ctx, zone.Name, record)
 	if err != nil {
-		return fmt.Errorf("nicmanager: failed to create record [zone: %q, fqdn: %q]: %w", zone.Name, info.EffectiveFQDN, err)
+		return fmt.Errorf("nicmanager: create record: %w", err)
 	}
+
+	d.recordIDsMu.Lock()
+	d.zoneNames[token] = zone.Name
+	d.recordIDs[token] = result.ID
+	d.recordIDsMu.Unlock()
 
 	return nil
 }
@@ -178,36 +192,28 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	rootDomain, err := dns01.DefaultClient().FindZoneByFqdn(ctx, info.EffectiveFQDN)
+	d.recordIDsMu.Lock()
+	recordID, recordOK := d.recordIDs[token]
+	zoneName, zoneOK := d.zoneNames[token]
+	d.recordIDsMu.Unlock()
+
+	if !recordOK {
+		return fmt.Errorf("nicmanager: unknown record ID for '%s' '%s'", info.EffectiveFQDN, token)
+	}
+
+	if !zoneOK {
+		return fmt.Errorf("nicmanager: unknown zone name for '%s' '%s'", info.EffectiveFQDN, token)
+	}
+
+	err := d.client.DeleteRecord(ctx, zoneName, recordID)
 	if err != nil {
-		return fmt.Errorf("nicmanager: could not find zone for domain %q: %w", domain, err)
+		return fmt.Errorf("nicmanager: delete record: %w", err)
 	}
 
-	zone, err := d.client.GetZone(ctx, dns01.UnFqdn(rootDomain))
-	if err != nil {
-		return fmt.Errorf("nicmanager: failed to get zone %q: %w", rootDomain, err)
-	}
+	d.recordIDsMu.Lock()
+	delete(d.zoneNames, token)
+	delete(d.recordIDs, token)
+	d.recordIDsMu.Unlock()
 
-	name := dns01.UnFqdn(info.EffectiveFQDN)
-
-	var (
-		existingRecord      internal.Record
-		existingRecordFound bool
-	)
-
-	for _, record := range zone.Records {
-		if strings.EqualFold(record.Type, "TXT") && strings.EqualFold(record.Name, name) && record.Content == info.Value {
-			existingRecord = record
-			existingRecordFound = true
-		}
-	}
-
-	if existingRecordFound {
-		err = d.client.DeleteRecord(ctx, zone.Name, existingRecord.ID)
-		if err != nil {
-			return fmt.Errorf("nicmanager: failed to delete record [zone: %q, domain: %q]: %w", zone.Name, name, err)
-		}
-	}
-
-	return errors.New("nicmanager: no record found to clean up")
+	return nil
 }

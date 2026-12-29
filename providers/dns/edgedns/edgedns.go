@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	edgegriddns "github.com/akamai/AkamaiOPEN-edgegrid-golang/v14/pkg/dns"
-	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v14/pkg/edgegrid"
-	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v14/pkg/session"
+	edgegriddns "github.com/akamai/AkamaiOPEN-edgegrid-golang/v15/pkg/dns"
+	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v15/pkg/edgegrid"
+	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v15/pkg/session"
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/platform/env"

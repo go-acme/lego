@@ -13,7 +13,7 @@ require (
 	github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/resourcegraph/armresourcegraph v0.10.0
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Myra-Security-GmbH/myrasec-go/v2 v2.69.0
-	github.com/akamai/AkamaiOPEN-edgegrid-golang/v14 v14.1.0
+	github.com/akamai/AkamaiOPEN-edgegrid-golang/v15 v15.1.0
 	github.com/alibabacloud-go/darabonba-openapi/v2 v2.2.7
 	github.com/alibabacloud-go/tea v1.5.4
 	github.com/aliyun/credentials-go v1.4.15
@@ -50,7 +50,7 @@ require (
 	github.com/joho/godotenv v1.5.1
 	github.com/labbsr0x/bindman-dns-webhook v1.0.2
 	github.com/ldez/grignotin v0.10.1
-	github.com/linode/linodego/v2 v2.11.0
+	github.com/linode/linodego/v3 v3.1.0
 	github.com/liquidweb/liquidweb-go v1.6.4
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mattn/go-zglob v0.0.9
@@ -186,6 +186,7 @@ require (
 	github.com/leodido/go-urn v1.5.0 // indirect
 	github.com/liquidweb/liquidweb-cli v0.6.10 // indirect
 	github.com/magiconair/properties v1.18.12 // indirect
+	github.com/maxatome/go-testdeep v1.14.0 // indirect
 	github.com/mitchellh/go-homedir v1.1.0 // indirect
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect

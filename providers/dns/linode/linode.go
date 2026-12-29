@@ -15,7 +15,7 @@ import (
 	"github.com/go-acme/lego/v5/log"
 	"github.com/go-acme/lego/v5/platform/env"
 	"github.com/go-acme/lego/v5/providers/dns/internal/clientdebug"
-	"github.com/linode/linodego/v2"
+	"github.com/linode/linodego/v3"
 	"golang.org/x/oauth2"
 )
 

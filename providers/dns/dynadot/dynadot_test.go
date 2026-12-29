@@ -173,11 +173,11 @@ func mockBuilder() *servermock.Builder[*DNSProvider] {
 
 func TestDNSProvider_Present(t *testing.T) {
 	provider := mockBuilder().
-		Route("POST /restful/v2/domains/example.com/records",
+		Route("POST /restful/v2/domains/example.com./records",
 			servermock.ResponseFromInternal("success.json"),
 			servermock.CheckRequestJSONBodyFromInternal("set_dns-request.json"),
 			servermock.CheckHeader().
-				With("X-Signature", "5ajUPToqQdGz4QrXzXueT/QGWK94YbfX/tG8GRn8JRM="),
+				With("X-Signature", "TNm0o6XsHE3FcbrChlTxUMCpT1GfKmwFqJiTdqHTTLE="),
 		).
 		Build(t)
 
@@ -187,11 +187,11 @@ func TestDNSProvider_Present(t *testing.T) {
 
 func TestDNSProvider_CleanUp(t *testing.T) {
 	provider := mockBuilder().
-		Route("DELETE /restful/v2/domains/example.com/records",
+		Route("DELETE /restful/v2/domains/example.com./records",
 			servermock.ResponseFromInternal("success.json"),
 			servermock.CheckRequestJSONBodyFromInternal("remove_dns-request.json"),
 			servermock.CheckHeader().
-				With("X-Signature", "ybrN00UL8nWclU1AmvyoIGb7uJURud5UPKFuOkGNtuI="),
+				With("X-Signature", "i05CNpr7UlAc35c332/9N6MCIIE/ERffweoVBXo1yLc="),
 		).
 		Build(t)
 

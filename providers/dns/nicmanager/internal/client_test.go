@@ -23,7 +23,7 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 			client := NewClient(opts)
 			client.HTTPClient = server.Client()
-			client.baseURL, _ = url.Parse(server.URL)
+			client.BaseURL, _ = url.Parse(server.URL)
 
 			return client, nil
 		},
@@ -75,26 +75,37 @@ func TestClient_GetZone_error(t *testing.T) {
 
 func TestClient_AddRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /anycast/zonedomain.tld/records",
-			servermock.Noop().
+		Route("POST /anycast/example.com/records",
+			servermock.ResponseFromFixture("create_resource_record.json").
 				WithStatusCode(http.StatusAccepted),
+			servermock.CheckRequestJSONBodyFromFixture("create_resource_record-request.json"),
 		).
 		Build(t)
 
 	record := RecordCreateUpdate{
 		Type:  "TXT",
-		Name:  "lego",
-		Value: "content",
-		TTL:   3600,
+		Name:  "_acme-challenge.example.com.",
+		Value: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		TTL:   900,
 	}
 
-	err := client.AddRecord(t.Context(), "zonedomain.tld", record)
+	result, err := client.AddRecord(t.Context(), "example.com", record)
 	require.NoError(t, err)
+
+	expected := &Record{
+		ID:      16420,
+		Name:    "_acme-challenge.example.com.",
+		Type:    "TXT",
+		Content: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		TTL:     900,
+	}
+
+	assert.Equal(t, expected, result)
 }
 
 func TestClient_AddRecord_error(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /anycast/zonedomain.tld/records",
+		Route("POST /anycast/example.com/records",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusUnauthorized),
 		).
@@ -102,35 +113,35 @@ func TestClient_AddRecord_error(t *testing.T) {
 
 	record := RecordCreateUpdate{
 		Type:  "TXT",
-		Name:  "zonedomain.tld",
-		Value: "content",
-		TTL:   3600,
+		Name:  "_acme-challenge.example.com.",
+		Value: "ADw2sEd82DUgXcQ9hNBZThJs7zVJkR5v9JeSbAb9mZY",
+		TTL:   900,
 	}
 
-	err := client.AddRecord(t.Context(), "zonedomain.tld", record)
+	_, err := client.AddRecord(t.Context(), "example.com", record)
 	require.EqualError(t, err, "401: Not Found")
 }
 
 func TestClient_DeleteRecord(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /anycast/zonedomain.tld/records/6",
+		Route("DELETE /anycast/example.com/records/6",
 			servermock.Noop().
 				WithStatusCode(http.StatusAccepted),
 		).
 		Build(t)
 
-	err := client.DeleteRecord(t.Context(), "zonedomain.tld", 6)
+	err := client.DeleteRecord(t.Context(), "example.com", 6)
 	require.NoError(t, err)
 }
 
 func TestClient_DeleteRecord_error(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /anycast/zonedomain.tld/records/6",
+		Route("DELETE /anycast/example.com/records/6",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusNotFound),
 		).
 		Build(t)
 
-	err := client.DeleteRecord(t.Context(), "zonedomain.tld", 6)
+	err := client.DeleteRecord(t.Context(), "example.com", 6)
 	require.EqualError(t, err, "404: Not Found")
 }

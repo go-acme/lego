@@ -122,7 +122,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		AddDNSToCurrent: true,
 	}
 
-	err = d.client.SetDNS(ctx, dns01.UnFqdn(authZone), request)
+	err = d.client.SetDNS(ctx, authZone, request)
 	if err != nil {
 		return fmt.Errorf("dynadot: set DNS record: %w", err)
 	}
@@ -154,7 +154,7 @@ func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string
 		}},
 	}
 
-	err = d.client.RemoveDNS(ctx, dns01.UnFqdn(authZone), request)
+	err = d.client.RemoveDNS(ctx, authZone, request)
 	if err != nil {
 		return fmt.Errorf("dynadot: remove DNS record: %w", err)
 	}

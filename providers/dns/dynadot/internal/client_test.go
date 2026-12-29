@@ -32,11 +32,11 @@ func mockBuilder() *servermock.Builder[*Client] {
 
 func TestClient_SetDNS(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /restful/v2/domains/example.com/records",
+		Route("POST /restful/v2/domains/example.com./records",
 			servermock.ResponseFromFixture("success.json"),
 			servermock.CheckRequestJSONBodyFromFixture("set_dns-request.json"),
 			servermock.CheckHeader().
-				With("X-Signature", "5ajUPToqQdGz4QrXzXueT/QGWK94YbfX/tG8GRn8JRM="),
+				With("X-Signature", "TNm0o6XsHE3FcbrChlTxUMCpT1GfKmwFqJiTdqHTTLE="),
 		).
 		Build(t)
 
@@ -52,13 +52,13 @@ func TestClient_SetDNS(t *testing.T) {
 		AddDNSToCurrent: true,
 	}
 
-	err := client.SetDNS(t.Context(), "example.com", payload)
+	err := client.SetDNS(t.Context(), "example.com.", payload)
 	require.NoError(t, err)
 }
 
 func TestClient_SetDNS_error(t *testing.T) {
 	client := mockBuilder().
-		Route("POST /restful/v2/domains/example.com/records",
+		Route("POST /restful/v2/domains/example.com./records",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusForbidden),
 		).
@@ -76,17 +76,17 @@ func TestClient_SetDNS_error(t *testing.T) {
 		AddDNSToCurrent: true,
 	}
 
-	err := client.SetDNS(t.Context(), "example.com", payload)
+	err := client.SetDNS(t.Context(), "example.com.", payload)
 	require.EqualError(t, err, "[code: 403] Forbidden: The domain doesn't have main dns.")
 }
 
 func TestClient_RemoveDNS(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /restful/v2/domains/example.com/records",
+		Route("DELETE /restful/v2/domains/example.com./records",
 			servermock.ResponseFromFixture("success.json"),
 			servermock.CheckRequestJSONBodyFromFixture("remove_dns-request.json"),
 			servermock.CheckHeader().
-				With("X-Signature", "ybrN00UL8nWclU1AmvyoIGb7uJURud5UPKFuOkGNtuI="),
+				With("X-Signature", "i05CNpr7UlAc35c332/9N6MCIIE/ERffweoVBXo1yLc="),
 		).
 		Build(t)
 
@@ -100,13 +100,13 @@ func TestClient_RemoveDNS(t *testing.T) {
 		}},
 	}
 
-	err := client.RemoveDNS(t.Context(), "example.com", payload)
+	err := client.RemoveDNS(t.Context(), "example.com.", payload)
 	require.NoError(t, err)
 }
 
 func TestClient_RemoveDNS_error(t *testing.T) {
 	client := mockBuilder().
-		Route("DELETE /restful/v2/domains/example.com/records",
+		Route("DELETE /restful/v2/domains/example.com./records",
 			servermock.ResponseFromFixture("error.json").
 				WithStatusCode(http.StatusForbidden),
 		).
@@ -122,6 +122,6 @@ func TestClient_RemoveDNS_error(t *testing.T) {
 		}},
 	}
 
-	err := client.RemoveDNS(t.Context(), "example.com", payload)
+	err := client.RemoveDNS(t.Context(), "example.com.", payload)
 	require.EqualError(t, err, "[code: 403] Forbidden: The domain doesn't have main dns.")
 }

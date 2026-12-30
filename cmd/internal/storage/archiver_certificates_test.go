@@ -199,7 +199,7 @@ func generateFakeCertificateFiles(t *testing.T, dir, domain string) []string {
 
 	var filenames []string
 
-	for _, ext := range []string{ExtIssuer, ExtCert, ExtKey, ExtPEM, ExtPFX} {
+	for _, ext := range []string{ExtIssuer, ExtCert, ExtCSR, ExtKey, ExtPEM, ExtPFX} {
 		filename := filepath.Join(dir, domain+ext)
 
 		err = os.WriteFile(filename, []byte("test"), 0o666)

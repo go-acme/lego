@@ -20,6 +20,7 @@ func TestCertificatesStorage_Save(t *testing.T) {
 
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.crt"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.issuer"))
+	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.csr"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.key"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.json"))
 
@@ -42,6 +43,7 @@ func TestCertificatesStorage_Save(t *testing.T) {
 
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.crt"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.issuer.crt"))
+	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.csr"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.key"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.json"))
 
@@ -68,6 +70,7 @@ func TestCertificatesStorage_Save_pem(t *testing.T) {
 
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.crt"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.issuer"))
+	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.csr"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.key"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.json"))
 	require.NoFileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.pem"))
@@ -93,12 +96,14 @@ func TestCertificatesStorage_Save_pem(t *testing.T) {
 
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.crt"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.issuer.crt"))
+	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.csr"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.key"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.json"))
 	require.FileExists(t, filepath.Join(basePath, baseCertificatesFolderName, "example.com.pem"))
 
 	assertCertificateFileContent(t, basePath, "example.com.crt")
 	assertCertificateFileContent(t, basePath, "example.com.issuer.crt")
+	assertCertificateFileContent(t, basePath, "example.com.csr")
 	assertCertificateFileContent(t, basePath, "example.com.key")
 
 	actual, err := os.ReadFile(filepath.Join(basePath, baseCertificatesFolderName, "example.com.json"))

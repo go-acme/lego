@@ -19,6 +19,7 @@ import (
 const (
 	ExtIssuer   = ".issuer.crt"
 	ExtCert     = ".crt"
+	ExtCSR      = ".csr"
 	ExtKey      = ".key"
 	ExtPEM      = ".pem"
 	ExtPFX      = ".pfx"

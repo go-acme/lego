@@ -29,6 +29,7 @@ type SaveOptions struct {
 // - the certificate file
 // - the private key file (if any)
 // - the issuer certificate file (if any)
+// - the CSR (if any)
 // - the PFX file (if needed)
 // - the PEM file (if needed).
 func (s *CertificatesStorage) Save(certRes *Certificate, opts *SaveOptions) error {
@@ -42,15 +43,22 @@ func (s *CertificatesStorage) Save(certRes *Certificate, opts *SaveOptions) erro
 		return fmt.Errorf("unable to save the certificate for %q: %w", certRes.ID, err)
 	}
 
-	if certRes.IssuerCertificate != nil {
+	if len(certRes.IssuerCertificate) > 0 {
 		err = s.writeFile(certRes.ID, ExtIssuer, certRes.IssuerCertificate)
 		if err != nil {
 			return fmt.Errorf("unable to save the issuer certificate for %q: %w", certRes.ID, err)
 		}
 	}
 
+	if len(certRes.CSR) > 0 {
+		err = s.writeFile(certRes.ID, ExtCSR, certRes.CSR)
+		if err != nil {
+			return fmt.Errorf("unable to save the CSR for %q: %w", certRes.ID, err)
+		}
+	}
+
 	// if we were given a CSR, we don't know the private key
-	if certRes.PrivateKey != nil {
+	if len(certRes.PrivateKey) > 0 {
 		err = s.writeCertificateFiles(certRes, opts)
 		if err != nil {
 			return fmt.Errorf("unable to save the private key for %q: %w", certRes.ID, err)

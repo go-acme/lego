@@ -5,6 +5,7 @@
     "privateKey": "fixtures/certs/localhost/key.pem",
     "httpPort": 5006,
     "tlsPort": 5005,
+    "domainBlocklist": ["blocked-domain.example"],
     "externalAccountBindingRequired": true,
     "externalAccountMACKeys": {
       "kid-1": "zWNDZM6eQGHWpSRTPal5eIUYFTu7EajVIoguysqZ9wG44nMEtx3MUAsUDkMTQ12W",

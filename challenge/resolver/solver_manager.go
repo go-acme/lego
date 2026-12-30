@@ -122,8 +122,17 @@ func (c *SolverManager) chooseSolver(authz acme.Authorization) solver {
 	return nil
 }
 
+// validate validates a challenge by sending the empty JSON payload "{}".
 func validate(ctx context.Context, core *api.Core, domain string, chlg acme.Challenge) error {
-	chlng, err := core.Challenges.New(ctx, chlg.URL)
+	// Challenge initiation is done by sending a JWS payload containing the trivial JSON object `{}`.
+	// We use an empty struct instance as the postJSON payload here to achieve this result.
+	// https://www.rfc-editor.org/info/rfc8555/#section-7.5.1
+	return validateWithPayload(ctx, core, domain, chlg, struct{}{})
+}
+
+// validateWithPayload validates a challenge by sending a specific JSON payload.
+func validateWithPayload(ctx context.Context, core *api.Core, domain string, chlg acme.Challenge, payload any) error {
+	chlng, err := core.Challenges.NewWithPayload(ctx, chlg.URL, payload)
 	if err != nil {
 		return fmt.Errorf("failed to initiate the challenge: %w", err)
 	}

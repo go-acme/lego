@@ -9,7 +9,7 @@ challenges:
       envFile: ./fixtures/.env.lego.mychallenge
 
 certificates:
-  'dns.localhost':
+  mycert:
     challenge: mychallenge
     domains:
       - dns.localhost

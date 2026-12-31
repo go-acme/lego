@@ -22,22 +22,13 @@ func createRevoke() *cli.Command {
 	return &cli.Command{
 		Name:   "revoke",
 		Usage:  "Revoke a certificate",
-		Action: revokeFromConfig,
+		Action: revoke,
 		Flags:  flags.CreateRevokeFlags(),
 	}
 }
 
-func revokeFromConfig(ctx context.Context, cmd *cli.Command) error {
-	cfg, err := loadConfiguration(cmd)
-	if err == nil {
-		log.Debug("Configuration loaded from a file.", slog.String("cmd", "revoke"))
-
-		if len(cmd.StringSlice(flags.FlgCertName)) == 0 && !prompt.Confirm("Are you sure you want to revoke all certificates defined in the configuration file?") {
-			return nil
-		}
-
-		return root.Revoke(ctx, cmd, cfg)
-	}
+func revoke(ctx context.Context, cmd *cli.Command) error {
+	err := revokeFromConfig(ctx, cmd)
 
 	_, ok := errors.AsType[*configuration.FileNotFoundError](err)
 	if !ok {
@@ -48,10 +39,25 @@ func revokeFromConfig(ctx context.Context, cmd *cli.Command) error {
 		return errors.New("no certificate names/IDs specified")
 	}
 
-	return revoke(ctx, cmd)
+	return revokeFromCLI(ctx, cmd)
 }
 
-func revoke(ctx context.Context, cmd *cli.Command) error {
+func revokeFromConfig(ctx context.Context, cmd *cli.Command) error {
+	cfg, err := loadConfiguration(cmd)
+	if err != nil {
+		return err
+	}
+
+	log.Debug("Configuration loaded from a file.", slog.String("cmd", "revoke"))
+
+	if len(cmd.StringSlice(flags.FlgCertName)) == 0 && !prompt.Confirm("Are you sure you want to revoke all certificates defined in the configuration file?") {
+		return nil
+	}
+
+	return root.Revoke(ctx, cmd, cfg)
+}
+
+func revokeFromCLI(ctx context.Context, cmd *cli.Command) error {
 	keyType, err := certcrypto.ToKeyType(cmd.String(flags.FlgKeyType))
 	if err != nil {
 		return err

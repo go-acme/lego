@@ -187,6 +187,7 @@ func accountMapping(cfg *configuration.Configuration) (map[string]map[string]str
 	return accountTree, nil
 }
 
+// isManagedAccount reads the account file and check if the account is managed (from configuration or migration).
 func isManagedAccount(filename string) bool {
 	account, err := ReadJSONFile[Account](filename)
 	if err != nil {

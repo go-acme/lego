@@ -1,10 +1,12 @@
 package configuration
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"testing"
 
 	"github.com/go-acme/lego/v5/e2e/loader"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -16,6 +18,39 @@ func TestChallengeHTTP_Run_simple(t *testing.T) {
 		"--log.level", "debug",
 	)
 	require.NoError(t, err)
+}
+
+func TestChallengeHTTP_Run_blocked_domains(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	err := load.RunLego(t.Context(),
+		"--config", filepath.Join("fixtures", "lego_http-blocked-domains.yml"),
+		"--log.level", "debug",
+	)
+	require.Error(t, err)
+
+	raw, err := load.RunLegoCombinedOutput(t.Context(),
+		"certificates", "list",
+		"--json",
+		"--config", filepath.Join("fixtures", "lego_http-blocked-domains.yml"),
+	)
+	require.NoError(t, err)
+
+	type resource struct {
+		Name string
+	}
+
+	var certs []resource
+
+	err = json.Unmarshal(raw, &certs)
+	require.NoError(t, err)
+
+	expected := []resource{
+		{Name: "good-1"},
+		{Name: "good-2"},
+	}
+
+	assert.ElementsMatch(t, expected, certs)
 }
 
 func TestChallengeHTTP_Run_update(t *testing.T) {

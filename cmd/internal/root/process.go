@@ -43,10 +43,14 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 
 	store := storage.New(cfg.Storage)
 
+	var errAccounts error
+
 	for _, accountNode := range configuration.LookupChallenges(cfg, nil) {
 		account, err := store.Account.Get(accountNode.ServerConfig.URL, accountNode.KeyType, accountNode.Email, accountNode.ID)
 		if err != nil {
-			return err
+			errAccounts = errors.Join(errAccounts, fmt.Errorf("get account (%s): %w", accountNode.ID, err))
+
+			continue
 		}
 
 		lazyClient := sync.OnceValues(func() (*lego.Client, error) {
@@ -55,7 +59,9 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 
 		err = handleRegistration(ctx, lazyClient, accountNode.Account, store.Account, account, true)
 		if err != nil {
-			return fmt.Errorf("registration: %w", err)
+			errAccounts = errors.Join(errAccounts, fmt.Errorf("registration (%s): %w", accountNode.ID, err))
+
+			continue
 		}
 
 		hm := hook.NewManager(
@@ -64,15 +70,21 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 			hook.WithAccountMetadata(account),
 		)
 
+		var errChallenges error
+
 		for _, chlgNode := range accountNode.Children {
 			err := processChallenges(ctx, lazyClient, chlgNode, store, hm, networkStack)
 			if err != nil {
-				return err
+				errChallenges = errors.Join(errChallenges, err)
+
+				continue
 			}
 		}
+
+		errAccounts = errors.Join(errAccounts, errChallenges)
 	}
 
-	return nil
+	return errAccounts
 }
 
 func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *configuration.ChallengeNode, store *storage.Storage, hm *hook.Manager, networkStack challenge.NetworkStack) error {
@@ -102,6 +114,8 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 		return client, nil
 	})
 
+	var errCertificates error
+
 	for _, cert := range chlgNode.Certificates {
 		// Clone the hook manager for each certificate because:
 		// each certificate is different, so the metadata is different, except for the account information.
@@ -111,7 +125,9 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 		if err != nil {
 			_, ok := errors.AsType[*fs.PathError](err)
 			if !ok {
-				return fmt.Errorf("reading certificate resource file for %q: %w", cert.ID, err)
+				errCertificates = errors.Join(errCertificates, fmt.Errorf("reading certificate resource file for %q: %w", cert.ID, err))
+
+				continue
 			}
 		}
 
@@ -119,7 +135,7 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 			// Run
 			err = obtain(ctx, lazySetup, cert.ID, cert, store.Certificate, hookManager)
 			if err != nil {
-				return err
+				errCertificates = errors.Join(errCertificates, fmt.Errorf("obtain (%s): %w", cert.ID, err))
 			}
 
 			continue
@@ -136,11 +152,13 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 
 		err = rp.renew(ctx, cert.ID, resource)
 		if err != nil {
-			return err
+			errCertificates = errors.Join(errCertificates, fmt.Errorf("renew (%s): %w", cert.ID, err))
+
+			continue
 		}
 	}
 
-	return nil
+	return errCertificates
 }
 
 func getNetworkStack(cfg *configuration.Configuration) challenge.NetworkStack {

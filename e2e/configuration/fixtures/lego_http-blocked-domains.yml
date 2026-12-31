@@ -1,0 +1,25 @@
+servers:
+  pebble:
+    url: https://localhost:17000/dir
+
+challenges:
+  mychallenge:
+    http:
+      address: ":5009"
+
+certificates:
+  good-1:
+    challenge: mychallenge
+    domains: [a.example]
+  blocked:
+    challenge: mychallenge
+    domains: [blocked-domain.example]
+  good-2:
+    challenge: mychallenge
+    domains: [b.example]
+
+accounts:
+  foo:
+    server: pebble
+    acceptsTermsOfService: true
+

@@ -2,6 +2,7 @@ package root
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -21,10 +22,14 @@ func Revoke(ctx context.Context, cmd *cli.Command, cfg *configuration.Configurat
 
 	accountNodes := configuration.LookupCertificates(cfg, cmd.StringSlice(flags.FlgCertName))
 
+	var errAccounts error
+
 	for _, accountNode := range accountNodes {
 		account, err := store.Account.Get(accountNode.ServerConfig.URL, accountNode.KeyType, accountNode.Email, accountNode.ID)
 		if err != nil {
-			return fmt.Errorf("set up account: %w", err)
+			errAccounts = errors.Join(errAccounts, fmt.Errorf("set up account (%s): %w", accountNode.ID, err))
+
+			continue
 		}
 
 		lazyClient := sync.OnceValues(func() (*lego.Client, error) {
@@ -33,23 +38,31 @@ func Revoke(ctx context.Context, cmd *cli.Command, cfg *configuration.Configurat
 
 		err = handleRegistration(ctx, lazyClient, accountNode.Account, store.Account, account, false)
 		if err != nil {
-			return fmt.Errorf("registration: %w", err)
+			errAccounts = errors.Join(errAccounts, fmt.Errorf("registration (%s): %w", accountNode.ID, err))
+
+			continue
 		}
 
 		client, err := lazyClient()
 		if err != nil {
-			return fmt.Errorf("new client: %w", err)
+			errAccounts = errors.Join(errAccounts, fmt.Errorf("new client (%s): %w", accountNode.ID, err))
+
+			continue
 		}
+
+		var errCertificates error
 
 		for _, cert := range accountNode.Children {
 			err = revokeCertificate(ctx, client, store, cert.ID, reason, keep)
-			if err != nil {
-				return err
-			}
+			errCertificates = errors.Join(errCertificates, err)
+
+			continue
 		}
+
+		errAccounts = errors.Join(errAccounts, errCertificates)
 	}
 
-	return nil
+	return errAccounts
 }
 
 // TODO(ldez): duplication of `cmd/cmd_certificates_revoke.go`. I need to think about that.

@@ -6,6 +6,7 @@
     "privateKey": "fixtures/certs/localhost/key.pem",
     "httpPort": 5004,
     "tlsPort": 5003,
+    "domainBlocklist": ["blocked-domain.example"],
     "profiles": {
       "default": {
         "description": "The profile you know and love",

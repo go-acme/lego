@@ -8,7 +8,7 @@ challenges:
       address: ":5009"
 
 certificates:
-  'example.localhost':
+  mycert:
     challenge: mychallenge
     domains:
       - acme.localhost

@@ -53,6 +53,10 @@ func getOrDefaultSecond(name string, defaultValue time.Duration) time.Duration {
 	return getOneWithFallback(name, defaultValue, env.ParseSecond)
 }
 
+func getOrDefaultBool(name string, defaultValue bool) bool {
+	return getOneWithFallback(name, defaultValue, strconv.ParseBool)
+}
+
 func getOrDefaultInt(name string, defaultValue int) int {
 	return getOneWithFallback(name, defaultValue, strconv.Atoi)
 }

@@ -2,9 +2,7 @@ package storage
 
 import (
 	"crypto"
-	"encoding/json"
 	"fmt"
-	"os"
 
 	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/certcrypto"
@@ -96,20 +94,4 @@ func GetEffectiveAccountID(email, id string) string {
 	}
 
 	return configuration.DefaultAccountID
-}
-
-func ReadJSONFile[T any](filename string) (*T, error) {
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		return nil, err
-	}
-
-	result := new(T)
-
-	err = json.Unmarshal(data, result)
-	if err != nil {
-		return nil, err
-	}
-
-	return result, nil
 }

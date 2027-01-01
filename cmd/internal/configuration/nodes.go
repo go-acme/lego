@@ -1,8 +1,11 @@
 package configuration
 
 import (
+	"log/slog"
 	"maps"
 	"slices"
+
+	"github.com/go-acme/lego/v5/log"
 )
 
 type AccountNode[T any] struct {
@@ -24,6 +27,10 @@ func LookupCertificates(cfg *Configuration, certIDs []string) []*AccountNode[*Ce
 	for _, certID := range certIDs {
 		cert, ok := cfg.Certificates[certID]
 		if !ok {
+			log.Warn("Certificate not found in the configuration, skipping.",
+				slog.String("certificate", certID),
+			)
+
 			continue
 		}
 
@@ -84,10 +91,19 @@ func createCertificatesMapping(cfg *Configuration, filter *Filter) map[string]ma
 
 	for certID, certDesc := range cfg.Certificates {
 		if filter != nil && len(filter.CertificateIDs) > 0 && !slices.Contains(filter.CertificateIDs, certID) {
+			log.Debug("Certificate excluded by the certificate filter.",
+				slog.String("certificate", certID),
+			)
+
 			continue
 		}
 
 		if filter != nil && len(filter.AccountIDs) > 0 && !slices.Contains(filter.AccountIDs, certDesc.Account) {
+			log.Debug("Certificate excluded by the account filter.",
+				slog.String("certificate", certID),
+				slog.String("account", certDesc.Account),
+			)
+
 			continue
 		}
 

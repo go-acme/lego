@@ -26,3 +26,8 @@ The API token requires the `zones.read` and `records.write` scopes.
 
 [Links]
   API = "https://nexdns.tech/docs/api"
+
+[Deprecation]
+  Description = '''
+  NexDNS ceased its operations in 2026.
+  '''

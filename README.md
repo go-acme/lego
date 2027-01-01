@@ -268,7 +268,7 @@ If your DNS provider is not supported, please open an [issue](https://github.com
   <td><a href="https://go-acme.github.io/lego/dns/netlify/">Netlify</a></td>
 </tr><tr>
   <td><a href="https://go-acme.github.io/lego/dns/netnod/">Netnod</a></td>
-  <td><a href="https://go-acme.github.io/lego/dns/nexdns/">NexDNS</a></td>
+  <td><a href="https://go-acme.github.io/lego/dns/nexdns/"><s>NexDNS</s></a></td>
   <td><a href="https://go-acme.github.io/lego/dns/ngenix/">Ngenix</a></td>
   <td><a href="https://go-acme.github.io/lego/dns/nicmanager/">Nicmanager</a></td>
 </tr><tr>

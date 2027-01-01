@@ -3507,6 +3507,10 @@ func displayDNSHelp(w io.Writer, name string) error {
 	case "nexdns":
 		// generated from: providers/dns/nexdns/nexdns.toml
 		ew.writeln(`Configuration for NexDNS.`)
+		ew.writeln()
+		ew.writeln(`Deprecation Notice:`)
+		ew.writeln(`NexDNS ceased its operations in 2026.`)
+		ew.writeln()
 		ew.writeln(`Code:	'nexdns'`)
 		ew.writeln(`Since:	'v5.4.0'`)
 		ew.writeln()

@@ -13,8 +13,10 @@ dnsprovider:
 <!-- providers/dns/nexdns/nexdns.toml -->
 <!-- THIS DOCUMENTATION IS AUTO-GENERATED. PLEASE DO NOT EDIT. -->
 
-
-Configuration for [NexDNS](https://nexdns.tech/).
+{{% callout style="warning" title="Deprecation Notice" %}}
+  NexDNS ceased its operations in 2026.
+  
+{{% /callout %}}
 
 
 <!--more-->

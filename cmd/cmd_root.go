@@ -6,7 +6,6 @@ import (
 
 	"github.com/go-acme/lego/v5/cmd/internal/flags"
 	"github.com/go-acme/lego/v5/cmd/internal/root"
-	"github.com/go-acme/lego/v5/cmd/internal/storage"
 	"github.com/urfave/cli/v3"
 )
 
@@ -50,12 +49,7 @@ func rootRun(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	err = root.Process(ctx, cfg)
-	if err != nil {
-		return err
-	}
+	processor := root.NewProcessor(cfg)
 
-	store := storage.NewConfigurationStorage(cfg.Storage)
-
-	return store.Backup(cfg)
+	return processor.Process(ctx)
 }

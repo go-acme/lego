@@ -89,6 +89,8 @@ func createCertificatesMapping(cfg *Configuration, filter *Filter) map[string]ma
 	// Accounts -> Challenges -> Certificates
 	certsMappings := make(map[string]map[string][]string)
 
+	validateFilter(cfg, filter)
+
 	for certID, certDesc := range cfg.Certificates {
 		if filter != nil && len(filter.CertificateIDs) > 0 && !slices.Contains(filter.CertificateIDs, certID) {
 			log.Debug("Certificate excluded by the certificate filter.",
@@ -115,4 +117,22 @@ func createCertificatesMapping(cfg *Configuration, filter *Filter) map[string]ma
 	}
 
 	return certsMappings
+}
+
+func validateFilter(cfg *Configuration, filter *Filter) {
+	if filter == nil {
+		return
+	}
+
+	for _, certID := range filter.CertificateIDs {
+		if _, found := cfg.Certificates[certID]; !found {
+			log.Warn("Certificate not found in the configuration.", slog.String("certificate", certID))
+		}
+	}
+
+	for _, accountID := range filter.AccountIDs {
+		if _, found := cfg.Accounts[accountID]; !found {
+			log.Warn("Account not found in the configuration.", slog.String("account", accountID))
+		}
+	}
 }

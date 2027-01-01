@@ -1,0 +1,24 @@
+- account:
+    server: srv
+    email: acc1@example.com
+  serverconfig:
+    url: https://example.com/dir
+  children:
+    - domains:
+        - one.example.com
+      challenge: chlg1
+      account: acc1
+    - domains:
+        - two.example.com
+      challenge: chlg1
+      account: acc1
+- account:
+    server: srv
+    email: acc2@example.com
+  serverconfig:
+    url: https://example.com/dir
+  children:
+    - domains:
+        - four.example.com
+      challenge: chlg2
+      account: acc2

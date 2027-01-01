@@ -1,0 +1,26 @@
+- account:
+    server: srv
+    email: acc1@example.com
+  serverconfig:
+    url: https://example.com/dir
+  children:
+    - challenge:
+        http:
+            webroot: /tmp/www
+      certificates:
+        - domains:
+            - one.example.com
+          challenge: chlg1
+          account: acc1
+        - domains:
+            - two.example.com
+          challenge: chlg1
+          account: acc1
+    - challenge:
+        dns:
+            provider: manual
+      certificates:
+        - domains:
+            - three.example.com
+          challenge: chlg2
+          account: acc1

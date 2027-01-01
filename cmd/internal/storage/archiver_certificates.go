@@ -72,6 +72,9 @@ func (m *Archiver) archiveCertificates(skip func(resourceID string) bool, manage
 
 		// If managedOnly is true, only archive managed certificates (aka created from the configuration file or migrated).
 		if managedOnly && !isManaged(resource.Origin) {
+			log.Info("The certificate has been created by the command line and not defined in the configuration: skipping the archive.",
+				log.CertNameAttr(resource.ID))
+
 			continue
 		}
 

@@ -185,6 +185,7 @@ func parseArchiveDate(filename string) (time.Time, error) {
 	return time.Unix(unixRaw, 0), nil
 }
 
+// isManaged returns true is the origin of the element is from configuration or migration.
 func isManaged(origin string) bool {
 	return origin == OriginConfiguration || origin == OriginMigration
 }

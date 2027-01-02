@@ -7,6 +7,14 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
+func RootFlagsValidation(ctx context.Context, cmd *cli.Command) (context.Context, error) {
+	if len(cmd.StringSlice(FlgAccountFilter)) > 0 && len(cmd.StringSlice(FlgCertFilter)) > 0 {
+		return ctx, fmt.Errorf("please specify either '--%s' or '--%s', but not both", FlgAccountFilter, FlgCertFilter)
+	}
+
+	return ctx, nil
+}
+
 func RunFlagsValidation(ctx context.Context, cmd *cli.Command) (context.Context, error) {
 	if cmd.IsSet(FlgConfig) {
 		return ctx, fmt.Errorf("the flag '--%s' cannot be used with the 'run' command ", FlgConfig)
@@ -53,7 +61,7 @@ func validateChallengeRequirements(cmd *cli.Command) error {
 			FlgHTTP, FlgTLS, FlgDNS, FlgDNSPersist)
 	}
 
-	if isSetBool(cmd, FlgDNS) {
+	if cmd.IsSet(FlgDNS) {
 		err := validatePropagationExclusiveOptions(cmd, FlgDNSPropagationWait, FlgDNSPropagationDisableANS, FlgDNSPropagationDisableRNS)
 		if err != nil {
 			return err

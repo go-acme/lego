@@ -24,6 +24,27 @@ import (
 func CreateRootFlags() []cli.Flag {
 	flags := []cli.Flag{
 		createConfigFlag(),
+		&cli.BoolFlag{
+			Category: categoryRenew,
+			Name:     FlgRenewForce,
+			Sources:  cli.EnvVars(toEnvName(FlgRenewForce)),
+			Usage:    "Force the renewal of the selected certificates even if they are not due for renewal yet.",
+			Local:    true,
+		},
+		&cli.StringSliceFlag{
+			Category: categoryConfiguration,
+			Name:     FlgAccountFilter,
+			Sources:  cli.EnvVars(toEnvName(FlgAccountFilter)),
+			Usage:    "Only process the certificates of the given account IDs. For multiple values either repeat the flag or provide a comma-separated list.",
+			Local:    true,
+		},
+		&cli.StringSliceFlag{
+			Category: categoryConfiguration,
+			Name:     FlgCertFilter,
+			Sources:  cli.EnvVars(toEnvName(FlgCertFilter)),
+			Usage:    "Only process the given certificate IDs. For multiple values either repeat the flag or provide a comma-separated list.",
+			Local:    true,
+		},
 	}
 
 	flags = append(flags, createLogFlags()...)

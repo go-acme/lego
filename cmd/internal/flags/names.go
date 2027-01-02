@@ -147,7 +147,9 @@ const (
 
 // Flag names related to the configuration file.
 const (
-	FlgConfig = "config"
+	FlgConfig        = "config"
+	FlgAccountFilter = "account-filter"
+	FlgCertFilter    = "cert-filter"
 )
 
 // Flag names related to the specific run command.

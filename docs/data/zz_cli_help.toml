@@ -20,6 +20,12 @@ lego [options]
 |------|-------|-------|
 | `--help`, `-h` |  | show help  |
 
+#### Flags related to certificate renewal:
+
+| Flag | Env Var | Usage |
+|------|-------|-------|
+| `--renew-force` | `LEGO_RENEW_FORCE` | Force the renewal of the selected certificates even if they are not due for renewal yet.  |
+
 #### Flags related to logs:
 
 | Flag | Env Var | Usage |
@@ -31,6 +37,8 @@ lego [options]
 
 | Flag | Env Var | Usage |
 |------|-------|-------|
+| `--account-filter string` | `LEGO_ACCOUNT_FILTER` | Only process the certificates of the given account IDs. For multiple values either repeat the flag or provide a comma-separated list.  |
+| `--cert-filter string` | `LEGO_CERT_FILTER` | Only process the given certificate IDs. For multiple values either repeat the flag or provide a comma-separated list.  |
 | `--config string` | `LEGO_CONFIG` | Path to the configuration file.  |
 """
 

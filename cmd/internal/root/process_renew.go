@@ -33,6 +33,9 @@ type renewProcessor struct {
 	hookManager  *hook.Manager
 
 	renewClock *clock.RenewClock
+
+	// force the renewal even if the certificate is not due for renewal yet.
+	force bool
 }
 
 func (p *renewProcessor) renew(ctx context.Context, certID string, resource *storage.Certificate) error {
@@ -65,14 +68,14 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, cha
 
 	// If the domains are different, this must create a new certificate, then the renewal constraints must be skipped.
 	if !changed && sameDomains(certDomains, renewalDomains) {
-		var ariRenewalTime *time.Time
+		var ok bool
 
-		ariRenewalTime, replacesCertID, err = p.getARIInfo(ctx, certID, cert)
+		ok, replacesCertID, err = p.shouldRenew(ctx, certID, cert)
 		if err != nil {
 			return err
 		}
 
-		if ariRenewalTime == nil && !p.renewClock.IsInRenewalPeriod(cert, certID, p.certConfig.Renew.Days) {
+		if !ok {
 			return nil
 		}
 	} else {
@@ -116,7 +119,8 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, cha
 	}
 
 	// If the domains are different, this must create a new certificate, then the renewal constraints must be skipped.
-	if !changed && sameDomains(certDomains, renewalDomains) && (p.certConfig.Renew == nil || !p.certConfig.Renew.DisableRandomSleep) {
+	// A forced renewal is a manual action, so the random sleep is skipped.
+	if !p.force && !changed && sameDomains(certDomains, renewalDomains) && (p.certConfig.Renew == nil || !p.certConfig.Renew.DisableRandomSleep) {
 		clock.RandomSleep()
 	}
 
@@ -165,14 +169,14 @@ func (p *renewProcessor) renewForCSR(ctx context.Context, certID string, changed
 
 	// If the domains are different, this must create a new certificate, then the renewal constraints must be skipped.
 	if !changed && sameDomainsCertificate(cert, csr) {
-		var ariRenewalTime *time.Time
+		var ok bool
 
-		ariRenewalTime, replacesCertID, err = p.getARIInfo(ctx, certID, cert)
+		ok, replacesCertID, err = p.shouldRenew(ctx, certID, cert)
 		if err != nil {
 			return fmt.Errorf("CSR: %w", err)
 		}
 
-		if ariRenewalTime == nil && !p.renewClock.IsInRenewalPeriod(cert, certID, p.certConfig.Renew.Days) {
+		if !ok {
 			return nil
 		}
 	} else {
@@ -236,9 +240,34 @@ func (p *renewProcessor) renewForCSR(ctx context.Context, certID string, changed
 	return p.hookManager.Deploy(ctx, certRes, options)
 }
 
+// shouldRenew checks if the certificate must be renewed,
+// and returns the ARI CertID of the certificate to replace (if ARI is enabled).
+func (p *renewProcessor) shouldRenew(ctx context.Context, certID string, cert *x509.Certificate) (bool, string, error) {
+	if p.force {
+		log.Info("Forced renewal.", log.CertNameAttr(certID))
+
+		replacesCertID, err := p.getReplacesCertID(certID, cert)
+		if err != nil {
+			return false, "", err
+		}
+
+		return true, replacesCertID, nil
+	}
+
+	ariRenewalTime, replacesCertID, err := p.getARIInfo(ctx, certID, cert)
+	if err != nil {
+		return false, "", err
+	}
+
+	if ariRenewalTime == nil && !p.renewClock.IsInRenewalPeriod(cert, certID, p.certConfig.Renew.Days) {
+		return false, "", nil
+	}
+
+	return true, replacesCertID, nil
+}
+
 func (p *renewProcessor) getARIInfo(ctx context.Context, certID string, cert *x509.Certificate) (*time.Time, string, error) {
-	// renewConfig and renewConfig.ARI cannot be nil: they are always defined in the default.
-	if p.certConfig.Renew == nil || p.certConfig.Renew.ARI == nil || p.certConfig.Renew.ARI.Disable {
+	if p.isARIDisabled() {
 		return nil, "", nil
 	}
 
@@ -252,12 +281,30 @@ func (p *renewProcessor) getARIInfo(ctx context.Context, certID string, cert *x5
 		clock.ARISleep(certID, ariRenewalTime)
 	}
 
-	replacesCertID, err := api.MakeARICertID(cert)
+	replacesCertID, err := p.getReplacesCertID(certID, cert)
 	if err != nil {
-		return nil, "", fmt.Errorf("error while constructing the ARI CertID for domain %q: %w", certID, err)
+		return nil, "", err
 	}
 
 	return ariRenewalTime, replacesCertID, nil
+}
+
+func (p *renewProcessor) getReplacesCertID(certID string, cert *x509.Certificate) (string, error) {
+	if p.isARIDisabled() {
+		return "", nil
+	}
+
+	replacesCertID, err := api.MakeARICertID(cert)
+	if err != nil {
+		return "", fmt.Errorf("error while constructing the ARI CertID for domain %q: %w", certID, err)
+	}
+
+	return replacesCertID, nil
+}
+
+func (p *renewProcessor) isARIDisabled() bool {
+	// renewConfig and renewConfig.ARI cannot be nil: they are always defined in the default.
+	return p.certConfig.Renew == nil || p.certConfig.Renew.ARI == nil || p.certConfig.Renew.ARI.Disable
 }
 
 // getARIRenewalTime checks if the certificate needs to be renewed using the renewalInfo endpoint.

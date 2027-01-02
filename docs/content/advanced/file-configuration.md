@@ -108,6 +108,50 @@ Please read the dedicated [documentation]({{% ref "obtain/dnspersist01" %}}).
 {{% /tab %}}
 {{< /tabs >}}
 
+## Filtering
+
+By default, `lego` processes all the certificates defined in the configuration file:
+missing certificates are obtained, and existing certificates are renewed only when they are due for renewal.
+
+The following flags of the `lego` command limit the certificates to process:
+
+| Flag               | Description                                                                       |
+|--------------------|-----------------------------------------------------------------------------------|
+| `--account-filter` | Only processes the certificates that belong to the given account IDs.             |
+| `--cert-filter`    | Only processes the given certificate IDs (they can belong to different accounts). |
+
+`--account-filter` and `--cert-filter` are mutually exclusive.
+Both accept multiple values: either repeat the flag or provide a comma-separated list.
+
+The filters limit which certificates are processed (obtained or renewed).
+They don't affect the archive behavior, which still applies to the whole configuration file.
+
+```bash
+# Processes only the certificates of the account "myaccount".
+lego --account-filter myaccount
+
+# Processes only the certificates "foo" and "bar".
+lego --cert-filter foo,bar
+```
+
+## Forcing Renewal
+
+The `--renew-force` flag of the `lego` command renews the certificates even if they are not due for renewal yet.
+A forced renewal is a manual action, so the random sleep before the renewal is skipped.
+
+By default, all the certificates are renewed; it can be combined with the [filters](#filtering) to only renew some certificates.
+
+```bash
+# Forces the renewal of all the certificates.
+lego --renew-force
+
+# Forces the renewal of the certificates "foo" and "bar".
+lego --renew-force --cert-filter foo,bar
+
+# Forces the renewal of all the certificates of the account "myaccount".
+lego --renew-force --account-filter myaccount
+```
+
 ## Archive Behavior
 
 The configuration file drives lifecycle management:

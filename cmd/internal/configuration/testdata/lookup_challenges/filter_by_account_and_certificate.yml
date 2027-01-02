@@ -1,0 +1,14 @@
+- account:
+    server: srv
+    email: acc2@example.com
+  serverconfig:
+    url: https://example.com/dir
+  children:
+    - challenge:
+        dns:
+            provider: manual
+      certificates:
+        - domains:
+            - four.example.com
+          challenge: chlg2
+          account: acc2

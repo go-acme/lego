@@ -22,31 +22,60 @@ import (
 	"github.com/go-acme/lego/v5/registration"
 )
 
-func Process(ctx context.Context, cfg *configuration.Configuration) error {
-	archiver := storage.NewArchiver(cfg.Storage)
+type Options struct {
+	// RenewForce forces the renewal of the selected certificates even if they are not due for renewal yet.
+	RenewForce bool
 
-	err := archiver.Accounts(cfg)
-	if err != nil {
-		return err
-	}
-
-	err = archiver.Certificates(cfg.Certificates)
-	if err != nil {
-		return err
-	}
-
-	return process(ctx, cfg)
+	// Filter limits the certificates to process.
+	// If nil, all the certificates are processed.
+	Filter *configuration.Filter
 }
 
-func process(ctx context.Context, cfg *configuration.Configuration) error {
-	networkStack := getNetworkStack(cfg)
+type Processor struct {
+	store        *storage.Storage
+	archiver     *storage.Archiver
+	cfgStore     *storage.ConfigurationStorage
+	networkStack challenge.NetworkStack
 
-	store := storage.New(cfg.Storage)
+	cfg  *configuration.Configuration
+	opts Options
+}
 
+func NewProcessor(cfg *configuration.Configuration, opts Options) *Processor {
+	return &Processor{
+		store:        storage.New(cfg.Storage),
+		archiver:     storage.NewArchiver(cfg.Storage),
+		cfgStore:     storage.NewConfigurationStorage(cfg.Storage),
+		networkStack: getNetworkStack(cfg),
+		cfg:          cfg,
+		opts:         opts,
+	}
+}
+
+func (p *Processor) Process(ctx context.Context) error {
+	err := p.archiver.Accounts(p.cfg)
+	if err != nil {
+		return err
+	}
+
+	err = p.archiver.Certificates(p.cfg.Certificates)
+	if err != nil {
+		return err
+	}
+
+	err = p.process(ctx)
+	if err != nil {
+		return err
+	}
+
+	return p.cfgStore.Backup(p.cfg)
+}
+
+func (p *Processor) process(ctx context.Context) error {
 	var errAccounts error
 
-	for _, accountNode := range configuration.LookupChallenges(cfg, nil) {
-		account, err := store.Account.Get(accountNode.ServerConfig.URL, accountNode.KeyType, accountNode.Email, accountNode.ID)
+	for _, accountNode := range configuration.LookupChallenges(p.cfg, p.opts.Filter) {
+		account, err := p.store.Account.Get(accountNode.ServerConfig.URL, accountNode.KeyType, accountNode.Email, accountNode.ID)
 		if err != nil {
 			errAccounts = errors.Join(errAccounts, fmt.Errorf("get account (%s): %w", accountNode.ID, err))
 
@@ -54,10 +83,10 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 		}
 
 		lazyClient := sync.OnceValues(func() (*lego.Client, error) {
-			return lego.NewClient(newClientConfig(accountNode.ServerConfig, account, cfg.UserAgent))
+			return lego.NewClient(newClientConfig(accountNode.ServerConfig, account, p.cfg.UserAgent))
 		})
 
-		err = handleRegistration(ctx, lazyClient, accountNode.Account, store.Account, account, true)
+		err = handleRegistration(ctx, lazyClient, accountNode.Account, p.store.Account, account, true)
 		if err != nil {
 			errAccounts = errors.Join(errAccounts, fmt.Errorf("registration (%s): %w", accountNode.ID, err))
 
@@ -65,15 +94,15 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 		}
 
 		hm := hook.NewManager(
-			store.Certificate,
-			withHooks(cfg.Hooks),
+			p.store.Certificate,
+			withHooks(p.cfg.Hooks),
 			hook.WithAccountMetadata(account),
 		)
 
 		var errChallenges error
 
 		for _, chlgNode := range accountNode.Children {
-			err := processChallenges(ctx, lazyClient, chlgNode, store, hm, networkStack)
+			err := p.processChallenges(ctx, lazyClient, chlgNode, hm)
 			if err != nil {
 				errChallenges = errors.Join(errChallenges, err)
 
@@ -87,7 +116,7 @@ func process(ctx context.Context, cfg *configuration.Configuration) error {
 	return errAccounts
 }
 
-func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *configuration.ChallengeNode, store *storage.Storage, hm *hook.Manager, networkStack challenge.NetworkStack) error {
+func (p *Processor) processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *configuration.ChallengeNode, hm *hook.Manager) error {
 	if chlgNode.DNS != nil {
 		cleanUp, err := dotenv.Load(chlgNode.DNS.EnvFile)
 
@@ -106,7 +135,7 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 
 		client.Challenge.ResetSolvers()
 
-		errC = setupChallenges(client, chlgNode.Challenge, networkStack)
+		errC = setupChallenges(client, chlgNode.Challenge, p.networkStack)
 		if errC != nil {
 			return nil, fmt.Errorf("setup challenges: %w", errC)
 		}
@@ -121,7 +150,7 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 		// each certificate is different, so the metadata is different, except for the account information.
 		hookManager := hm.Clone()
 
-		resource, err := store.Certificate.ReadResource(cert.ID)
+		resource, err := p.store.Certificate.ReadResource(cert.ID)
 		if err != nil {
 			_, ok := errors.AsType[*fs.PathError](err)
 			if !ok {
@@ -133,7 +162,7 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 
 		if resource == nil {
 			// Run
-			err = obtain(ctx, lazySetup, cert.ID, cert, store.Certificate, hookManager)
+			err = obtain(ctx, lazySetup, cert.ID, cert, p.store.Certificate, hookManager)
 			if err != nil {
 				errCertificates = errors.Join(errCertificates, fmt.Errorf("obtain (%s): %w", cert.ID, err))
 			}
@@ -145,9 +174,10 @@ func processChallenges(ctx context.Context, lazyClient lzSetUp, chlgNode *config
 		rp := &renewProcessor{
 			certConfig:   cert,
 			lazyClient:   lazySetup,
-			certsStorage: store.Certificate,
+			certsStorage: p.store.Certificate,
 			hookManager:  hookManager,
 			renewClock:   clock.NewRenewClock(0),
+			force:        p.opts.RenewForce,
 		}
 
 		err = rp.renew(ctx, cert.ID, resource)

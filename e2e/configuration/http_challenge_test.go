@@ -87,6 +87,25 @@ func TestChallengeHTTP_Run_profile_changed(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestChallengeHTTP_Run_renew_force(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	err := load.RunLego(t.Context(),
+		"--config", filepath.Join("fixtures", "lego_http-simple.yml"),
+		"--log.level", "debug",
+	)
+	require.NoError(t, err)
+
+	// The certificate is not due for renewal, but the renewal is forced.
+	err = load.RunLego(t.Context(),
+		"--config", filepath.Join("fixtures", "lego_http-simple.yml"),
+		"--renew-force",
+		"--cert-filter", "mycert",
+		"--log.level", "debug",
+	)
+	require.NoError(t, err)
+}
+
 func TestChallengeHTTP_Run_file_server(t *testing.T) {
 	loader.CleanLegoFiles(t.Context())
 

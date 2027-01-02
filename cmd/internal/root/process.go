@@ -22,22 +22,33 @@ import (
 	"github.com/go-acme/lego/v5/registration"
 )
 
+type Options struct {
+	// RenewForce forces the renewal of the selected certificates even if they are not due for renewal yet.
+	RenewForce bool
+
+	// Filter limits the certificates to process.
+	// If nil, all the certificates are processed.
+	Filter *configuration.Filter
+}
+
 type Processor struct {
 	store        *storage.Storage
 	archiver     *storage.Archiver
 	cfgStore     *storage.ConfigurationStorage
 	networkStack challenge.NetworkStack
 
-	cfg *configuration.Configuration
+	cfg  *configuration.Configuration
+	opts Options
 }
 
-func NewProcessor(cfg *configuration.Configuration) *Processor {
+func NewProcessor(cfg *configuration.Configuration, opts Options) *Processor {
 	return &Processor{
 		store:        storage.New(cfg.Storage),
 		archiver:     storage.NewArchiver(cfg.Storage),
 		cfgStore:     storage.NewConfigurationStorage(cfg.Storage),
 		networkStack: getNetworkStack(cfg),
 		cfg:          cfg,
+		opts:         opts,
 	}
 }
 
@@ -63,7 +74,7 @@ func (p *Processor) Process(ctx context.Context) error {
 func (p *Processor) process(ctx context.Context) error {
 	var errAccounts error
 
-	for _, accountNode := range configuration.LookupChallenges(p.cfg, nil) {
+	for _, accountNode := range configuration.LookupChallenges(p.cfg, p.opts.Filter) {
 		account, err := p.store.Account.Get(accountNode.ServerConfig.URL, accountNode.KeyType, accountNode.Email, accountNode.ID)
 		if err != nil {
 			errAccounts = errors.Join(errAccounts, fmt.Errorf("get account (%s): %w", accountNode.ID, err))
@@ -166,6 +177,7 @@ func (p *Processor) processChallenges(ctx context.Context, lazyClient lzSetUp, c
 			certsStorage: p.store.Certificate,
 			hookManager:  hookManager,
 			renewClock:   clock.NewRenewClock(0),
+			force:        p.opts.RenewForce,
 		}
 
 		err = rp.renew(ctx, cert.ID, resource)

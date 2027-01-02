@@ -278,18 +278,24 @@ func (s *AccountsStorage) getAccount(server *url.URL, keyType certcrypto.KeyType
 
 		// The private key was regenerated, so the registration is no longer valid.
 		account.Registration = nil
+		account.KeyType = keyType
 
 		account.key, err = s.createPrivateKey(server, keyType, effectiveAccountID)
 		if err != nil {
 			return nil, fmt.Errorf("new private key creation: %w", err)
 		}
 
-		err := s.Save(account)
+		err = s.Save(account)
 		if err != nil {
 			return nil, fmt.Errorf("could not save the account file: %w", err)
 		}
 
 		return account, nil
+	}
+
+	err = s.syncKeyType(account, keyType)
+	if err != nil {
+		return nil, err
 	}
 
 	if account.Registration != nil && account.Registration.Status != "" {
@@ -378,6 +384,36 @@ func (s *AccountsStorage) readPrivateKey(server *url.URL, effectiveAccountID str
 	}
 
 	return privateKey, nil
+}
+
+// syncKeyType ensures that the account key type matches the type of the existing private key.
+// The existing private key is the source of truth: a different requested key type is ignored (with a warning).
+func (s *AccountsStorage) syncKeyType(account *Account, requested certcrypto.KeyType) error {
+	actual, err := certcrypto.GetKeyType(account.key)
+	if err != nil {
+		return err
+	}
+
+	if actual != requested {
+		log.Warn("The requested key type differs from the type of the existing account private key: the existing key is kept.",
+			slog.String("accountID", account.GetID()),
+			slog.Any("requestedKeyType", requested),
+			slog.Any("actualKeyType", actual),
+		)
+	}
+
+	if account.KeyType == actual {
+		return nil
+	}
+
+	account.KeyType = actual
+
+	err = s.Save(account)
+	if err != nil {
+		return fmt.Errorf("could not save the account file: %w", err)
+	}
+
+	return nil
 }
 
 // existsAccountFile checks if the account file exists.

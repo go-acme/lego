@@ -259,6 +259,57 @@ func TestAccountsStorage_Get_existingAccount_withoutRegistration(t *testing.T) {
 	assert.NotNil(t, account.GetPrivateKey())
 }
 
+func TestAccountsStorage_Get_existingAccount_differentKeyType(t *testing.T) {
+	tests := []struct {
+		desc        string
+		accountType certcrypto.KeyType
+	}{
+		{
+			desc:        "legacy account without key type",
+			accountType: "",
+		},
+		{
+			desc:        "account with a wrong key type",
+			accountType: certcrypto.RSA4096,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.desc, func(t *testing.T) {
+			storage := NewAccountsStorage(t.TempDir())
+
+			accountID := "test@example.com"
+
+			server, err := url.Parse("https://example.com/dir")
+			require.NoError(t, err)
+
+			privateKey, err := certcrypto.GeneratePrivateKey(certcrypto.EC256)
+			require.NoError(t, err)
+
+			createFakeAccountFile(t, storage, server, accountID, &Account{
+				ID:      accountID,
+				KeyType: test.accountType,
+				Server:  server.String(),
+				Registration: &acme.ExtendedAccount{
+					Account: acme.Account{Status: "valid"},
+				},
+				key: privateKey,
+			})
+
+			account, err := storage.Get(server.String(), certcrypto.RSA2048, "", accountID)
+			require.NoError(t, err)
+
+			assert.Equal(t, certcrypto.EC256, account.KeyType)
+			assert.Equal(t, privateKey, account.GetPrivateKey())
+
+			saved, err := ReadJSONFile[Account](storage.getAccountFilePath(server, accountID))
+			require.NoError(t, err)
+
+			assert.Equal(t, certcrypto.EC256, saved.KeyType)
+		})
+	}
+}
+
 func TestAccountsStorage_Exists(t *testing.T) {
 	const serverURL = "https://example.com/dir"
 
